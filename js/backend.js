@@ -23,7 +23,8 @@
       try{ localStorage.setItem(DEV_LIST, JSON.stringify(L)); }catch(e){ L.splice(0, L.length - 3); try{ localStorage.setItem(DEV_LIST, JSON.stringify(L)); }catch(e2){} }
     }catch(e){}
   }
-  try{ Object.keys(DEV_KEYS).forEach(sl => keepDeviceCopy(sl, localStorage.getItem(DEV_KEYS[sl]))); }catch(e){}
+  try{ Object.keys(DEV_KEYS).forEach(sl => keepDeviceCopy(sl, localStorage.getItem(DEV_KEYS[sl])));
+    for(let i = 2; i < 30; i++){ const raw = localStorage.getItem("angel-audit-v1-next" + i); if(!raw) break; keepDeviceCopy("next" + i, raw); } }catch(e){}
   // Did this page open from a sign-in email link? Read it before the library tidies the address.
   const linkErr = (() => { const h = new URLSearchParams(location.hash.slice(1) + "&" + location.search.slice(1)); return h.get("error_description") || h.get("error"); })();
   const fromLink = /access_token=|[?&]code=|token_hash=/.test(location.href);
@@ -127,7 +128,14 @@
     if(!hasBase){ const r = await sb.from("drafts").upsert({ slot, data: pub, updated_at: at }); if(r.error) throw fail(r.error); }
     else if(v.baseAt === 0){
       const r = await sb.from("drafts").insert({ slot, data: pub, updated_at: at });
-      if(r.error){ if(r.error.code === "23505") throw conflict(); throw fail(r.error); }
+      if(r.error){
+        if(r.error.code !== "23505") throw fail(r.error);
+        // the row is there but was emptied when its week was approved: take it over only if it is still empty
+        const cur = await sb.from("drafts").select("data,updated_at").eq("slot", slot).maybeSingle();
+        if(!cur.data || (cur.data.data && Object.keys(cur.data.data).length)) throw conflict();
+        const u = await sb.from("drafts").update({ data: pub, updated_at: at }).eq("slot", slot).eq("updated_at", cur.data.updated_at).select("slot");
+        if(u.error) throw fail(u.error); if(!u.data || !u.data.length) throw conflict();
+      }
     } else {
       const r = await sb.from("drafts").update({ data: pub, updated_at: at }).eq("slot", slot).eq("updated_at", v.baseAt).select("slot");
       if(r.error) throw fail(r.error);
@@ -204,17 +212,20 @@
     return { backups: r.data || [], history: hist, historyOk: !h.error };
   }
 
+  const SLOT_RE = /^(draft|next\d*)$/;
+  async function slotNames(){ const r = await sb.from("drafts").select("slot"); if(r.error) throw fail(r.error); return (r.data || []).map(x => x.slot); }
+
   const db = {
     doc(path){
       const [col, id] = path.split("/");
       return {
         async get(){
-          if(col === "audit" && (id === "draft" || id === "next")) return getDraft(id);
+          if(col === "audit" && SLOT_RE.test(id)) return getDraft(id);
           if(col === "config") return getCfg();
           return snap(null);
         },
         async set(v){
-          if(col === "audit" && (id === "draft" || id === "next")) return setDraft(id, v);
+          if(col === "audit" && SLOT_RE.test(id)) return setDraft(id, v);
           if(col === "config") return setCfg(v);
           if(col === "weeks") return setWeek(id, v);
           if(col === "log") return writeLog(v);
@@ -280,7 +291,7 @@
 
   /* ---------- sign in, store manager mode, people ---------- */
   window.AUTH = {
-    sb, ready, get me(){ return me; }, refreshMe, MEMBER, CAN_EDIT, listBackups, keepDeviceCopy, sendDeviceCopies,
+    sb, ready, get me(){ return me; }, refreshMe, MEMBER, CAN_EDIT, listBackups, slotNames, keepDeviceCopy, sendDeviceCopies,
     async sendCode(email){
       const r = await sb.auth.signInWithOtp({ email: email.trim().toLowerCase(), options: { shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname } });
       if(r.error) throw fail(r.error);

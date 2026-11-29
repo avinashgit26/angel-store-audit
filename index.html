@@ -958,7 +958,7 @@ body:not([data-role]) .panel{visibility:hidden}
 
 <script src="config.js?v=4ae33b4376"></script>
 <script src="vendor/supabase.js?v=34035ac76d"></script>
-<script src="js/backend.js?v=7c7c21bcc7"></script>
+<script src="js/backend.js?v=21f157ddab"></script>
 <script>
 const SECTIONS = [
  {n:"Sales & revenue performance",w:10,c:["Weekly sales target achieved, compared with actual sales","Sales compared with previous week and same week last year","Sales by all retail categories reviewed","Commission income reported separately from shop sales","Average transaction value and transaction count reviewed","Top-selling and underperforming products identified","Peak-hour and overnight sales performance reviewed","Actions agreed to improve next week's sales"]},
@@ -1028,12 +1028,20 @@ const blank = () => ({store:"Angel Supermarket",manager:"",auditor:"",date:today
 const STAGES = ["Recorded informal warning","First written warning","Final written warning","Dismissal"];
 const DEF_PEN = "Management will penalise the Store Manager for this week's result, in line with the company's performance policy.";
 const defCfg = () => ({taskOwner:"Store manager",passMark:95,penaltyText:DEF_PEN,budget:"25000",cats:DEF_CATS.slice(),catBudget:{},dsrFields:DEF_DSR.slice(),updatedAt:0});
-const normalize = S => { S.photos ||= {}; S.dsr ||= {}; S.ol ||= {}; S.pur = Object.assign({rows:[],counts:[]}, S.pur||{}); S.carry ||= []; S.extra ||= []; S.act ||= {}; S.notes ||= {}; S.s ||= {}; S.kpi ||= {}; delete S.crit; return S; };
+const legacyId = (p, x, i) => { const t=JSON.stringify(x); let h=5381; for(let j=0;j<t.length;j++) h=((h<<5)+h+t.charCodeAt(j))|0; return p+i+"_"+(h>>>0).toString(36); };
+const normalize = S => { if(S.pur){ ["rows","counts"].forEach(f=>{ if(Array.isArray(S.pur[f])) S.pur[f].forEach((x,i)=>{ if(x && typeof x==="object" && x.id==null) x.id=legacyId(f[0],x,i); }); }); } S.photos ||= {}; S.dsr ||= {}; S.ol ||= {}; S.pur = Object.assign({rows:[],counts:[]}, S.pur||{}); S.carry ||= []; S.extra ||= []; S.act ||= {}; S.notes ||= {}; S.s ||= {}; S.kpi ||= {}; delete S.crit; return S; };
 const lsGet = k => { try{ const r=localStorage.getItem(k); return r?JSON.parse(r):null; }catch(e){ return null; } };
 const lsSet = (k,v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
 let st = normalize(Object.assign(blank(), lsGet(KEY)||{}));
-let slot = "draft"; const DOC = () => "audit/"+slot; const LSK = () => slot==="draft" ? KEY : KEY+"-next";
+let slot = "draft"; const DOC = () => "audit/"+slot; const slotKey = sl => sl==="draft" ? KEY : KEY+"-"+sl; const LSK = () => slotKey(slot);
 let draftDate = st.date, nextDate = (lsGet(KEY+"-next")||{}).date || null;
+// Weeks after "next" (next2, next3, ...) so the team can keep going while earlier weeks wait for approval.
+const extraDates = {}; try{ for(let i=2;i<30;i++){ const x=lsGet(KEY+"-next"+i); if(!x) break; extraDates["next"+i]=x.date; } }catch(e){}
+const extraSlots = () => Object.keys(extraDates).sort((a,b)=>(+a.slice(4))-(+b.slice(4)));
+const openSlots = () => ["draft"].concat(nextDate ? ["next"] : [], nextDate ? extraSlots() : []);
+const slotDate = sl => sl==="draft" ? draftDate : sl==="next" ? nextDate : extraDates[sl];
+const setSlotDate = (sl, d) => { if(sl==="draft") draftDate=d; else if(sl==="next") nextDate=d; else if(d) extraDates[sl]=d; else delete extraDates[sl]; };
+const prevSlotOf = sl => { const L=openSlots(); const i=L.indexOf(sl); return i>0 ? L[i-1] : (sl==="next" ? "draft" : sl==="next2" ? "next" : "next"+(+sl.slice(4)-1)); };
 let cfg = Object.assign(defCfg(), lsGet(CKEY)||{}); if(cfg.budget==="35000") cfg.budget="25000";
 let weeks = Array.isArray(lsGet(WKEY)) ? lsGet(WKEY) : [];
 const $ = id => document.getElementById(id);
@@ -1131,9 +1139,12 @@ function setSync(s, code){
 }
 const errCode = e => (e && typeof e==="object" && e.code) ? e.code : "unavailable";
 let quiet=false;
-function save(){ if(quiet) return; if(!canEditNow() && !SUPER()) return; st.updatedAt = Date.now(); lsSet(LSK(), st); if(slot==="draft") draftDate=st.date; else nextDate=st.date; queueRemote("draft"); }
+function save(){ if(quiet) return; if(!canEditNow() && !SUPER()) return; st.updatedAt = Date.now(); lsSet(LSK(), st); setSlotDate(slot, st.date); queueRemote("draft"); }
 function saveCfg(){ cfg.updatedAt = Date.now(); lsSet(CKEY, cfg); queueRemote("cfg"); }
-function queueRemote(w){ if(!db || role==="viewer" || (w==="cfg" && !OWNER())) return; clearTimeout(timers[w]); timers[w]=setTimeout(()=>pushRemote(w),1200); }
+const pendingW = {};
+function queueRemote(w){ if(!db || role==="viewer" || (w==="cfg" && !OWNER())) return; clearTimeout(timers[w]); pendingW[w]=true; timers[w]=setTimeout(()=>{ pendingW[w]=false; pushRemote(w); },1200); }
+function flushNow(){ ["draft","cfg"].forEach(w=>{ if(pendingW[w]){ clearTimeout(timers[w]); pendingW[w]=false; pushRemote(w); } }); }
+document.addEventListener("visibilitychange", ()=>{ if(document.hidden) flushNow(); }); window.addEventListener("pagehide", flushNow);
 /* photos kept only on this device (not uploaded) never go into the account copy as raw image data */
 function lean(obj){ return JSON.stringify(obj, (k,v)=> (k==="data" && typeof v==="string" && v.startsWith("data:")) ? undefined : v); }
 function remoteWeek(w){ const sum=JSON.parse(lean(w.sum)); let json=w.json; try{ json=lean(JSON.parse(w.json)); }catch(e){} const o={id:w.id, savedAt:w.savedAt||Date.now(), sum, json}; if(w.submitted){ o.submitted=true; o.submittedAt=w.submittedAt||Date.now(); } if(w.approved){ o.approved=true; o.approvedAt=w.approvedAt||Date.now(); } return o; }
@@ -1185,8 +1196,8 @@ async function renderLog(){
    someone else changed meanwhile is kept too. Only when two people change the very same box does the
    person saving last win. The database refuses a save made on top of an out-of-date copy, so the page
    reads the newer copy, combines it and tries again. */
-const BASEK = sl => (sl==="draft" ? KEY : KEY+"-next")+"-base";
-const bases = { draft: lsGet(BASEK("draft")), next: lsGet(BASEK("next")) };
+const BASEK = sl => slotKey(sl)+"-base";
+const bases = new Proxy({}, { get:(o,k)=>{ if(!(k in o)) o[k]=lsGet(BASEK(k)); return o[k]; } });
 // A base only counts for the same kind of access it was read with: a view-only or store manager copy has no
 // sales, purchases or KPI figures, so it must never be used as the starting point for a super admin or HR save.
 const roleGroup = () => (role==="owner"||role==="super") ? "member" : role;
@@ -1244,7 +1255,7 @@ function combine0(sl, mine, remote, rowAt){
 }
 async function readSlot(sl){ const d=await db.doc("audit/"+sl).get(); const v=d.data()||{}; let r=null; try{ r=v.json ? JSON.parse(v.json) : null; }catch(e){} return {remote:r, rowAt:+v.rowAt||0}; }
 // Bring a newer copy into the page without disturbing typing.
-function applyCombined(S){ const before=JSON.stringify(st); st=S; lsSet(LSK(), st); if(slot==="draft") draftDate=st.date; else nextDate=st.date;
+function applyCombined(S){ const before=JSON.stringify(st); st=S; lsSet(LSK(), st); setSlotDate(slot, st.date);
   if(JSON.stringify(st)!==before){ quiet=true; try{ init(); } finally{ quiet=false; } applyLock(); } }
 let lastSavedAt=0, lastErr="";
 async function pushDraft(){
@@ -1320,11 +1331,14 @@ async function connect(){
       if(!c.push && r) setBase("draft", c.rowAt, r);
       if(c.push) pushRemote("draft"); }
     draftDate = st.date;
-    try{ const {remote:r, rowAt} = await readSlot("next"); const loc=lsGet(KEY+"-next");
-      if(r){ const c=combine("next", loc, r, rowAt); lsSet(KEY+"-next", c.S); nextDate=c.S.date; if(!c.push) setBase("next", rowAt, r);
-        else if(slot!=="next"){ const keep=slot; slot="next"; const keepSt=st; st=c.S; try{ await pushDraft(); }catch(e){} st=keepSt; slot=keep; } }
-      else if(rowAt){ if(loc && loc.updatedAt) try{ AUTH.keepDeviceCopy("next", JSON.stringify(loc), "next week was closed in the database"); }catch(e){}
-        try{ localStorage.removeItem(KEY+"-next"); }catch(e){} setBase("next", 0, null); nextDate=null; } }catch(e){}
+    let names=["next"]; try{ names = names.concat((await AUTH.slotNames()).filter(n=>/^next\d+$/.test(n)).sort((a,b)=>(+a.slice(4))-(+b.slice(4)))); }catch(e){}
+    extraSlots().forEach(n=>{ if(!names.includes(n)) names.push(n); });
+    for(const sl of names){
+      try{ const {remote:r, rowAt} = await readSlot(sl); const loc=lsGet(slotKey(sl));
+        if(r){ const c=combine(sl, loc, r, rowAt); lsSet(slotKey(sl), c.S); setSlotDate(sl, c.S.date); if(!c.push) setBase(sl, rowAt, r);
+          else if(slot!==sl){ const keep=slot; slot=sl; const keepSt=st; st=c.S; try{ await pushDraft(); }catch(e){} st=keepSt; slot=keep; } }
+        else { if(rowAt && loc && loc.updatedAt) try{ AUTH.keepDeviceCopy(sl, JSON.stringify(loc), "that week was closed in the database"); }catch(e){}
+          try{ localStorage.removeItem(slotKey(sl)); }catch(e){} setBase(sl, 0, null); setSlotDate(sl, null); } }catch(e){} }
     if(changed) init();
     lastLogged=JSON.parse(lean(st));
     renderSlotBar();
@@ -2181,7 +2195,7 @@ function computeSum(S){
 }
 async function saveWeek(quiet, submit){
   if(!OWNER()){ if(!quiet) toast("Only a super admin can approve a visit."); return null; }
-  if(slot==="next"){ toast("Switch to the earlier week to approve it first."); return null; }
+  if(slot!=="draft"){ toast("Switch to the earlier week to approve it first."); return null; }
   if(blockIfMissing()) return null;
   const prev = weeks.find(x=>x.id===(st.date||today()));
   const w = {id: st.date||today(), savedAt: Date.now(), sum: computeSum(st), json: JSON.stringify(st)};
@@ -2196,39 +2210,44 @@ async function saveWeek(quiet, submit){
   return w;
 }
 function draftApproved(){ const w=weeks.find(x=>x.id===draftDate); return !!(w && (w.approved||w.submitted)); }
-const canStartNext = () => role!=="viewer" && role!=="loading" && !nextDate && draftDate && today() >= plusDays(weekStart(draftDate),7);
+const lastOpenDate = () => { const L=openSlots(); return slotDate(L[L.length-1]); };
+// The team can start the following week as soon as the latest open week has ended, whether or not earlier weeks are approved.
+const canStartNext = () => role!=="viewer" && role!=="loading" && !!draftDate && !!lastOpenDate() && today() >= plusDays(weekStart(lastOpenDate()),7);
 // Hover text: which super admin approved the week, and when.
 function apprTip(w, chg){ if(!w || !(w.approved||w.submitted)) return "Not approved yet. A super admin approves it.";
   const who = (role==="owner"||role==="super") && w.approvedBy ? w.approvedBy : "a super admin";
   const when = w.approvedAt ? new Date(w.approvedAt).toLocaleString("en-GB",{timeZone:"Europe/London",weekday:"short",day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}) : "";
   return `Approved by ${who}${when?" on "+when:""}` + (chg ? ". Changed since then, so it needs approving again." : ""); }
-function renderSlotBar(){ const el=$("slotbar"); if(!el) return; document.body.classList.toggle("slot-next", slot==="next");
+function renderSlotBar(){ const el=$("slotbar"); if(!el) return; document.body.classList.toggle("slot-next", slot!=="draft");
   const ap=draftApproved(); const wd=weeks.find(x=>x.id===draftDate)||{}; const ds = slot==="draft" ? st : (lsGet(KEY)||{});
   const chg = ap && (ds.updatedAt||0) > (wd.savedAt||0)+2000;
   let h=`<button type="button" class="slotbtn" data-slot="draft" aria-pressed="${slot==="draft"}"><b>${esc(wkRange(weekStart(draftDate)))}</b> <span>${(!ap||chg)?"Awaiting approval":"Approved"}</span></button>`.replace('class="slotbtn"', `class="slotbtn" title="${esc(apprTip(wd,chg))}"`);
-  if(nextDate) h+=`<button type="button" class="slotbtn" data-slot="next" aria-pressed="${slot==="next"}"><b>${esc(wkRange(weekStart(nextDate)))}</b> <span>Next week, draft</span></button>`;
-  else if(canStartNext()) h+=`<button type="button" class="slotbtn new" id="slotnew">+ Start next week (${esc(wkRange(plusDays(weekStart(draftDate),7)))})</button>`;
-  if(!ap && draftDate && today() >= plusDays(weekStart(draftDate),14)) h+=`<span class="slotwarn">The week of ${esc(wkRange(weekStart(draftDate)))} still needs ${OWNER()?"your":"the super admin's"} approval. No further week can start until it's approved.</span>`;
-  if(slot==="next") h+=`<span class="slotnote" title="The earlier week is still waiting for approval. Its tasks are under Actions &amp; tasks to check now, and your ticks are kept when it's approved.">Entering next week</span>`;
+  openSlots().slice(1).forEach(sl=>{ h+=`<button type="button" class="slotbtn" data-slot="${sl}" aria-pressed="${slot===sl}"><b>${esc(wkRange(weekStart(slotDate(sl))))}</b> <span>${sl==="next"?"Next week, draft":"Draft"}</span></button>`; });
+  if(canStartNext()) h+=`<button type="button" class="slotbtn new" id="slotnew">+ Start next week (${esc(wkRange(plusDays(weekStart(lastOpenDate()),7)))})</button>`;
+  if(!ap && draftDate && today() >= plusDays(weekStart(draftDate),14)) h+=`<span class="slotwarn">The week of ${esc(wkRange(weekStart(draftDate)))} still needs ${OWNER()?"your":"the super admin's"} approval.</span>`;
+  if(slot!=="draft") h+=`<span class="slotnote" title="The earlier week is still waiting for approval. Its tasks are under Actions &amp; tasks to check now, and your ticks are kept when it's approved.">Entering next week</span>`;
   if(el.innerHTML!==h) el.innerHTML=h; }
-async function loadSlot(sl){ let S=lsGet(sl==="draft"?KEY:KEY+"-next");
+async function loadSlot(sl){ let S=lsGet(slotKey(sl));
   if(db){ try{ const {remote:r, rowAt}=await readSlot(sl); if(r){ const c=combine(sl, S, r, rowAt); S=c.S; if(!c.push) setBase(sl, rowAt, r); } }catch(e){} }
   return S; }
 async function switchSlot(to){ if(to===slot) return;
   clearTimeout(timers.draft); if(db && role!=="viewer" && st.updatedAt){ try{ await pushDraft(); }catch(e){ setSync("error", errCode(e)); toast("This week couldn't be saved to the database, so you stay on it. Try again in a moment."); return; } }
   const S=await loadSlot(to); if(!S){ toast("That week couldn't be loaded."); return; }
-  if(to==="next"){ try{ const D = slot==="draft" ? st : (await loadSlot("draft")); if(D) S.carry = mergeCarry(buildCarry(normalize(Object.assign(blank(), JSON.parse(JSON.stringify(D))))), S.carry); }catch(e){} }
+  if(to!=="draft"){ try{ const pv=prevSlotOf(to); const D = slot===pv ? st : (await loadSlot(pv)); if(D) S.carry = mergeCarry(buildCarry(normalize(Object.assign(blank(), JSON.parse(JSON.stringify(D))))), S.carry); }catch(e){} }
   slot=to; st=normalize(Object.assign(blank(), S)); lsSet(LSK(), st); prevCache={id:null,st:null}; firstShown=true; lastLogged=JSON.parse(lean(st));
   init(); renderMgmt(); applyLock(); renderSlotBar(); window.scrollTo(0,0);
-  if(to==="next" && (st.carry||[]).length && typeof firstCheck==="function"){ firstShown=false; setTimeout(()=>firstCheck(),400); }
-  toast(to==="next" ? `Now entering next week: ${wkRange(weekStart(st.date))}.` : `Back to the week of ${wkRange(weekStart(st.date))}.`); }
+  if(to!=="draft" && (st.carry||[]).length && typeof firstCheck==="function"){ firstShown=false; setTimeout(()=>firstCheck(),400); }
+  toast(to!=="draft" ? `Now entering next week: ${wkRange(weekStart(st.date))}.` : `Back to the week of ${wkRange(weekStart(st.date))}.`); }
 async function startNextWeek(){ if(!canStartNext()) return;
-  const base = slot==="draft" ? st : (lsGet(KEY)||st);
-  const nx = blank(); Object.assign(nx, {store:base.store, manager:base.manager, auditor:base.auditor, kpi:{target:(base.kpi||{}).target||"50000"}, date:plusDays(draftDate,7), updatedAt:Date.now()});
-  lsSet(KEY+"-next", nx); nextDate=nx.date;
-  if(db){ try{ const at=await db.doc("audit/next").set({json:lean(nx), updatedAt:nx.updatedAt}); setBase("next", typeof at==="number"?at:nx.updatedAt, JSON.parse(lean(nx))); }catch(e){ toast("Next week was saved on this device only."); } }
-  logEvent(`Started entering next week (${wkRange(weekStart(nx.date))}) while ${wkRange(weekStart(draftDate))} awaits approval`);
-  await switchSlot("next"); }
+  const L=openSlots(), last=L[L.length-1], sl = !nextDate ? "next" : "next"+(L.length);
+  const base = slot===last ? st : (lsGet(slotKey(last))||st);
+  const nx = blank(); Object.assign(nx, {store:base.store, manager:base.manager, auditor:base.auditor, kpi:{target:(base.kpi||{}).target||"50000"}, date:plusDays(slotDate(last),7), updatedAt:Date.now()});
+  if(db){ try{ const at=await db.doc("audit/"+sl).set({json:lean(nx), updatedAt:nx.updatedAt, baseAt:0}); setBase(sl, typeof at==="number"?at:nx.updatedAt, JSON.parse(lean(nx))); }
+    catch(e){ if(e && e.code==="conflict"){ toast("Someone else has just started that week. Opening it."); setTimeout(()=>location.reload(),1500); return; }
+      toast(sl==="next" ? "Next week was saved on this device only." : "That week couldn't be started yet: a super admin needs to run the database update for extra weeks."); if(sl!=="next") return; } }
+  lsSet(slotKey(sl), nx); setSlotDate(sl, nx.date);
+  logEvent(`Started entering the week of ${wkRange(weekStart(nx.date))} while ${wkRange(weekStart(draftDate))} awaits approval`);
+  await switchSlot(sl); }
 // Tasks a week hands on to the next one. Works on any week's data (S), so next week can preview them early.
 function buildCarry(S){
   const prev = S.carry||[]; const pm = carryMap(S); const tasks = taskList(S); const due = nextSat(S.date);
@@ -2244,14 +2263,21 @@ function mergeCarry(fresh, old){ const m={}; (old||[]).forEach(c=>m[c.k]=c);
   return fresh.map(c=>{ const o=m[c.k]; return o ? Object.assign({}, c, {status:o.status||"", comment:o.comment||""}) : c; }); }
 async function startNext(){
   if(!OWNER()){ toast("Only a super admin can approve and finish a visit."); return; }
-  if(slot==="next"){ toast("Switch to the earlier week to approve it. Next week is approved after that."); return; }
+  if(slot!=="draft"){ toast("Switch to the earlier week to approve it. Next week is approved after that."); return; }
   if(blockIfMissing()) return;
   await saveWeek(true, lockInfo().phase==="locked");
   const carry = buildCarry(st);
   let next; const pending = nextDate ? await loadSlot("next") : null;
   if(pending){ next = normalize(Object.assign(blank(), pending)); next.carry = mergeCarry(carry, next.carry);
     if(!next.manager) next.manager=st.manager; if(!next.auditor) next.auditor=st.auditor;
-    try{ localStorage.removeItem(KEY+"-next"); }catch(e){} nextDate=null; setBase("next", 0, null); if(db){ try{ await db.doc("audit/next").set({json:"", updatedAt:Date.now(), merged:true}); }catch(e){} } }
+    // weeks after "next" move up one place: next2 becomes next, next3 becomes next2, ...
+    const chain=["next"].concat(extraSlots()); let moved=false;
+    for(let i=1;i<chain.length;i++){ const S=await loadSlot(chain[i]); if(!S) continue; const to=chain[i-1];
+      if(db){ try{ const at=await db.doc("audit/"+to).set({json:lean(S), updatedAt:Date.now()}); setBase(to, typeof at==="number"?at:Date.now(), JSON.parse(lean(S))); }catch(e){} }
+      lsSet(slotKey(to), S); setSlotDate(to, S.date); moved=true; }
+    const lastSl=chain[chain.length-1];
+    try{ localStorage.removeItem(slotKey(lastSl)); }catch(e){} setSlotDate(lastSl, null); setBase(lastSl, 0, null);
+    if(db){ try{ await db.doc("audit/"+lastSl).set({json:"", updatedAt:Date.now(), merged:true}); }catch(e){} } }
   else { next = blank(); const nd = today()===st.date ? plusDays(st.date,7) : today();
     Object.assign(next, {store:st.store, manager:st.manager, auditor:st.auditor, kpi:{target:st.kpi.target||"50000"}, carry, date:nd}); }
   logEvent(`Approved the visit of ${fmtDate(st.date)} and started the next week`); lastLogged=null;
@@ -2690,12 +2716,12 @@ $("syncnow").addEventListener("click", syncNow);
 $("photonow").addEventListener("click", uploadPhotosNow);
 if($("addpur")) $("addpur").addEventListener("click", ()=>{
   const a=n0($("pa").value); if(a===null || a<=0){ toast("Enter the invoice amount in £."); $("pa").focus(); return; }
-  st.pur.rows.push({date:$("pd").value||st.date, sup:$("ps").value.trim(), cat:$("pc").value, ref:$("pr").value.trim(), amt:a});
+  st.pur.rows.push({id:"r"+Date.now().toString(36)+Math.random().toString(36).slice(2,6), date:$("pd").value||st.date, sup:$("ps").value.trim(), cat:$("pc").value, ref:$("pr").value.trim(), amt:a});
   ["ps","pr","pa"].forEach(k=>$(k).value=""); save(); renderPur(false); renderKpiOut(); $("ps").focus(); toast("Purchase added.");
 });
 $("addcnt").addEventListener("click", ()=>{
   const line=$("sl").value.trim(); if(!line){ toast("Enter the product name."); $("sl").focus(); return; }
-  st.pur.counts.push({line, sys:$("ss").value, cnt:$("sc").value, cost:$("su").value});
+  st.pur.counts.push({id:"c"+Date.now().toString(36)+Math.random().toString(36).slice(2,6), line, sys:$("ss").value, cnt:$("sc").value, cost:$("su").value});
   ["sl","ss","sc","su"].forEach(k=>$(k).value=""); save(); renderPur(false); $("sl").focus();
 });
 $("addobs").addEventListener("click", ()=>{ const o={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5), text:"", by: role==="team" ? "sm" : "am", pri:"normal"}; st.extra.push(o); save(); renderObs(); const ta=$("xt"+kk("x."+o.id)); if(ta) ta.focus(); });
@@ -2814,7 +2840,7 @@ async function pullRemote(){
 }
 setInterval(pullRemote, 30000);
 // Warn before closing the page while a save is still on its way or has failed.
-window.addEventListener("beforeunload", e=>{ if(role!=="viewer" && (busy.draft || lastErr)){ e.preventDefault(); e.returnValue=""; } }); document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) pullRemote(); });
+window.addEventListener("beforeunload", e=>{ if(role!=="viewer" && (pendingW.draft || busy.draft || lastErr)){ flushNow(); e.preventDefault(); e.returnValue=""; } }); document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) pullRemote(); });
 
 /* ---------- account: sign in, store manager mode, people ---------- */
 function renderAccount(){
