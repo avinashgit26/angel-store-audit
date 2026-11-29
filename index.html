@@ -1277,8 +1277,13 @@ async function pushDraft(){
   }
   throw Object.assign(new Error("busy"), {code:"resource_exhausted"});
 }
+// After a week's edit window closes, only super admins can change it. Other roles don't try to save it
+// (the database would refuse); anything this browser holds for it is kept as a copy a super admin can recover.
+const windowOpenHere = () => OWNER() || lockInfo().phase==="open";
+function keepLocalCopy(why){ try{ if(st && st.updatedAt && window.AUTH && AUTH.CAN_EDIT()){ AUTH.keepDeviceCopy(slot, JSON.stringify(JSON.parse(lean(st))), why); AUTH.sendDeviceCopies(); } }catch(e){} }
 async function pushRemote(w){
   if(!db || role==="viewer" || (w==="cfg" && role!=="owner")) return;
+  if(w==="draft" && role!=="loading" && !windowOpenHere()){ keepLocalCopy("edit window closed"); setSync("synced"); return; }
   if(role==="loading"){ clearTimeout(timers["retry"+w]); timers["retry"+w]=setTimeout(()=>pushRemote(w),1500); return; }
   if(busy[w]){ busy[w]="again"; return; } busy[w]=true;
   if(w==="draft") setSync("busy");
@@ -2231,7 +2236,8 @@ async function loadSlot(sl){ let S=lsGet(slotKey(sl));
   if(db){ try{ const {remote:r, rowAt}=await readSlot(sl); if(r){ const c=combine(sl, S, r, rowAt); S=c.S; if(!c.push) setBase(sl, rowAt, r); } }catch(e){} }
   return S; }
 async function switchSlot(to){ if(to===slot) return;
-  clearTimeout(timers.draft); if(db && role!=="viewer" && st.updatedAt){ try{ await pushDraft(); }catch(e){ setSync("error", errCode(e)); toast("This week couldn't be saved to the database, so you stay on it. Try again in a moment."); return; } }
+  clearTimeout(timers.draft); pendingW.draft=false;
+  if(db && role!=="viewer" && st.updatedAt && windowOpenHere()){ try{ await pushDraft(); }catch(e){ keepLocalCopy("not saved before switching week: "+errCode(e)); setSync("error", errCode(e)); } }
   const S=await loadSlot(to); if(!S){ toast("That week couldn't be loaded."); return; }
   if(to!=="draft"){ try{ const pv=prevSlotOf(to); const D = slot===pv ? st : (await loadSlot(pv)); if(D) S.carry = mergeCarry(buildCarry(normalize(Object.assign(blank(), JSON.parse(JSON.stringify(D))))), S.carry); }catch(e){} }
   slot=to; st=normalize(Object.assign(blank(), S)); lsSet(LSK(), st); prevCache={id:null,st:null}; firstShown=true; lastLogged=JSON.parse(lean(st));
