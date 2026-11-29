@@ -402,3 +402,18 @@ grant select on public.drafts_history to authenticated;
 -- quick check: should show 2 tables and 2 history triggers
 select (select count(*) from information_schema.tables where table_schema = 'public' and table_name in ('device_backups','drafts_history')) as new_tables,
        (select count(*) from pg_trigger where tgname in ('drafts_history_keep','drafts_private_history_keep')) as history_triggers;
+
+-- ================================================================ update 29 Nov 2026: more than two open weeks
+-- The store manager and HR can start the following week whenever the latest open week has ended,
+-- even while earlier weeks wait for approval. Open weeks are stored as draft, next, next2, next3, ...
+do $$ declare c record; begin
+  for c in select conname, conrelid::regclass::text as tbl from pg_constraint
+           where contype = 'c' and conrelid in ('public.drafts'::regclass, 'public.drafts_private'::regclass)
+             and pg_get_constraintdef(oid) ilike '%slot%'
+  loop execute format('alter table %s drop constraint %I', c.tbl, c.conname); end loop;
+end $$;
+alter table public.drafts         add constraint drafts_slot_check         check (slot ~ '^(draft|next[0-9]*)$');
+alter table public.drafts_private add constraint drafts_private_slot_check check (slot ~ '^(draft|next[0-9]*)$');
+
+-- quick check: should show 2
+select count(*) as slot_rules from pg_constraint where conname in ('drafts_slot_check','drafts_private_slot_check');
