@@ -592,7 +592,7 @@ body:not([data-role]) .panel{visibility:hidden}
         <span class="secscore num" id="opsscore"></span>
         <span class="secsub"><span class="progress"><i id="opsprog"></i></span><span class="tiny muted num" id="opsdone"></span></span>
       </div>
-      <div class="guidebox secinfo" id="giops" hidden><div><b>What this covers:</b> day-to-day running checks that sit outside the 100-point audit: keys, screens, daily sales record, purchases and promotions.</div><div><b>How to fill it in:</b> answer Yes or No for each check (was it done?), add a comment and a photo or document as proof.</div><div><b>Not scored:</b> these checks don't count towards the audit score, don't become tasks and aren't carried into next week.</div></div>
+      <div class="guidebox secinfo" id="giops" hidden><div><b>What this covers:</b> day-to-day running checks that sit outside the 100-point audit: keys, screens, daily sales record, purchases and promotions.</div><div><b>How to fill it in:</b> answer Yes or No for each check (was it done?), add a comment and a photo or document as proof.</div><div><b>Must do weekly, no carry forward:</b> these checks don't count towards the audit score, don't become tasks and aren't carried into next week.</div></div>
       <div class="fbrow" data-fbk="ops"></div>
       <div class="secbody" id="opschecks"></div>
     </div>
@@ -602,7 +602,7 @@ body:not([data-role]) .panel{visibility:hidden}
       <div class="guidebox secinfo" id="gidsr" hidden><div><b>What this covers:</b> the store's daily sales record for each day of the audit week, Monday to Sunday.</div><div><b>How to fill it in:</b> HR checks every day's record, then ticks the box. Note anything wrong: missing days, figures that don't match the till reports, or unexplained cash differences.</div></div>
       <div class="fbrow" data-fbk="dsr"></div>
       <p class="tiny muted" style="margin:0">Completed by HR. Answer Yes when the daily sales record has been checked for the week, note any issues found and add proof.</p>
-      <div class="f"><span>Daily sales record checked for every day of the audit week (Monday to Sunday)?</span><div class="scores" role="group" aria-label="Daily sales record checked?"><button type="button" class="yn yes" data-dsrv="yes" aria-pressed="false">Yes</button><button type="button" class="yn no" data-dsrv="no" aria-pressed="false">No</button><span class="chklabel">Check, not scored</span></div></div>
+      <div class="f"><span>Daily sales record checked for every day of the audit week (Monday to Sunday)?</span><div class="scores" role="group" aria-label="Daily sales record checked?"><button type="button" class="yn yes" data-dsrv="yes" aria-pressed="false">Yes</button><button type="button" class="yn no" data-dsrv="no" aria-pressed="false">No</button><span class="chklabel">Must do weekly · no carry forward</span></div></div>
       <label class="f" for="dsr_issues">Issues found (till variances, missing days, refunds, anything unusual)<textarea id="dsr_issues" rows="3" placeholder="e.g. Tuesday till 2 short by £12.40, no Z-read on Thursday"></textarea></label>
       <label class="f" for="dsr_by" style="max-width:320px">Checked by (HR)<input type="text" id="dsr_by" placeholder="Name"></label>
       <div class="proofrow"><span class="tiny muted">Proof: add a photo or document</span><div class="media" id="pho_dsr"></div></div>
@@ -732,7 +732,7 @@ body:not([data-role]) .panel{visibility:hidden}
         <thead><tr><th>Section</th><th class="r">Scored</th><th class="r">Score</th><th class="r">Out of</th></tr></thead>
         <tbody id="sumbody"></tbody>
         <tfoot><tr><th>Audit score (sections 3 to 15, scaled to 100)</th><th class="r num" id="sumdone"></th><th class="r num" id="sumtotal"></th><th class="r">100</th></tr>
-        <tr class="opsrow"><th>Operations checks (not scored)</th><th class="r num" id="sumopsdone"></th><th class="r num" id="sumops"></th><th class="r">–</th></tr></tfoot>
+        <tr class="opsrow"><th>Operations checks (must do weekly, no carry forward)</th><th class="r num" id="sumopsdone"></th><th class="r num" id="sumops"></th><th class="r">–</th></tr></tfoot>
       </table></div>
     </div>
     <textarea class="report" id="reporttext" readonly hidden aria-label="Audit report text"></textarea>
@@ -1733,7 +1733,7 @@ const GUIDES = {
 
 const GEN_GUIDE = SCALE;
 function guideHtml(k){ const f=FIG[k]||{}; const G=GUIDES[k];
-  if(CHECKK(k)){ if(G && !f.formula) f.what=G[0]; return `${G&&G[0]?`<div><b>What to check:</b> ${esc(G[0])}</div>`:""}${f.formula?`<div><b>How to work it out:</b> ${esc(f.formula)}</div>`:""}<div><b>Yes</b> if the check was done, <b>No</b> if it wasn't. Add a comment and a photo or document as proof. Not scored, and not carried into next week.</div>`; }
+  if(CHECKK(k)){ if(G && !f.formula) f.what=G[0]; return `${G&&G[0]?`<div><b>What to check:</b> ${esc(G[0])}</div>`:""}${f.formula?`<div><b>How to work it out:</b> ${esc(f.formula)}</div>`:""}<div><b>Yes</b> if the check was done, <b>No</b> if it wasn't. Add a comment and a photo or document as proof. Must do weekly, no carry forward (not scored).</div>`; }
   const g=f.guide || (G ? [[4,G[1]],[3,"Good, minor issue"],[2,"Partial, needs improvement"],[1,"Significant problem"],[0,G[2]]] : GEN_GUIDE);
   if(G && !f.formula) f.what=G[0];
   return `${G&&G[0]?`<div><b>What to check:</b> ${esc(G[0])}</div>`:""}${f.formula?`<div><b>How to work it out:</b> ${esc(f.formula)}</div>`:""}${f.text?`<div>Comment box only, not scored.</div>`:`<table class="gtab"><tbody>${g.map(([n,t])=>`<tr><td><b class="num">${n}</b></td><td>${esc(t)}</td></tr>`).join("")}<tr><td><b>N/A</b></td><td>Doesn't apply to this audit week (left out of the score)</td></tr></tbody></table>`}`; }
@@ -1752,7 +1752,7 @@ function scoringGuideHtml(){
   <p class="formula">Section score = (points earned ÷ (4 × checks scored, excluding N/A)) × section weight<br>Audit score = sum of the section scores for sections 3 to 15 (the store manager's sections, ${SCORED_W} points) ÷ ${SCORED_W} × 100</p><p>Sections 1 and 2 (Sales and Profit) and the Operations checks are HR/Ops yes/no checks. They are not scored.</p>
   <table class="gtab"><tbody>${SCALE.map(([n,t])=>`<tr><td><b class="num">${n}</b></td><td>${esc(t)}</td></tr>`).join("")}</tbody></table>
   <p class="tiny muted">Tap the <b>i</b> next to any check to see its own guide.</p>
-  ${SECTIONS.map((S,i)=>`<details style="margin-top:10px"${i<2?" open":""}><summary>${i+1}. ${esc(S.n)} ${SCORED_SEC(i)?`(worth ${S.w})`:"(checks, not scored)"}</summary>${S.c.map((c,j)=>{ const k=i+"."+j; return `<div class="gitem"><b>${i+1}.${j+1} ${esc(c)}</b>${guideHtml(k)}</div>`; }).join("")}</details>`).join("")}<details style="margin-top:10px"><summary>Operations checks (yes/no, not scored)</summary>${OPS.map((o,j)=>`<div class="gitem"><b>OP${j+1} ${esc(o[0])}</b>${guideHtml("o."+j)}</div>`).join("")}</details>`; }
+  ${SECTIONS.map((S,i)=>`<details style="margin-top:10px"${i<2?" open":""}><summary>${i+1}. ${esc(S.n)} ${SCORED_SEC(i)?`(worth ${S.w})`:"(must do weekly, no carry forward)"}</summary>${S.c.map((c,j)=>{ const k=i+"."+j; return `<div class="gitem"><b>${i+1}.${j+1} ${esc(c)}</b>${guideHtml(k)}</div>`; }).join("")}</details>`).join("")}<details style="margin-top:10px"><summary>Operations checks (must do weekly, no carry forward)</summary>${OPS.map((o,j)=>`<div class="gitem"><b>OP${j+1} ${esc(o[0])}</b>${guideHtml("o."+j)}</div>`).join("")}</details>`; }
 
 /* ---------- items and scoring ---------- */
 function allItems(){
@@ -1837,7 +1837,7 @@ function checkHtml(k, code, text, hint, cm){
     ${TEXTONLY.has(k) ? "" : CHECKK(k) ? `<div class="scores" role="group" aria-label="Check ${code} done?">
       <button type="button" class="yn yes" data-k="${k}" data-v="yes" aria-pressed="${v==="yes"}">Yes</button>
       <button type="button" class="yn no" data-k="${k}" data-v="no" aria-pressed="${v==="no"}">No</button>
-      <span class="chklabel">Check, not scored</span>
+      <span class="chklabel">Must do weekly · no carry forward</span>
     </div>` : `<div class="scores" role="group" aria-label="Score for ${code}">
       ${[0,1,2,3,4].map(n=>`<button type="button" class="v${n}" data-k="${k}" data-v="${n}" aria-pressed="${v===n}">${n}</button>`).join("")}
       <button type="button" class="na" data-k="${k}" data-v="na" aria-pressed="${v==="na"}">N/A</button>
@@ -1875,7 +1875,7 @@ function renderSections(){
 }
 const SECINFO = [["How the store's sales performed in the audit week: against target, last week and last year, by category, commission income, basket size, best and worst sellers, and busy hours.", "Enter the figures for the weekly KPI table. Each check is a Yes or No (was it done?), with a comment and a photo or document as proof. 1.8 is a comment box only.", "Area manager or HR, from the till reports and weekly sales summary."], ["Whether the store is making money on what it sells: gross margin, supplier prices and invoices, VAT, low-margin lines, price increases, markdowns, wastage and labour.", "Enter the figures for the weekly KPI table. Each check is a Yes or No (was it done?), with a comment and a photo or document as proof.", "Area manager or HR, from the back office, invoices and payroll."], ["Whether customers can find what they want: gaps on shelf, the out-of-stock rate, the stockroom, ordering, deliveries and overnight fill.", "Walk the shop floor and stockroom. 4 means everything in place with records to prove it. 0 means not done or no record. Enter the out-of-stock rate in 3.2 for a suggested score.", "Store manager, checked at the visit."], ["Stock that is lost or thrown away: out-of-date stock, wastage records, reductions, damages and known loss.", "Check a sample of dates and the wastage log for the audit week. Out-of-date food on sale scores 0.", "Store manager, checked at the visit."], ["How clean and hygienic the shop, chillers, stockroom, toilets and outside areas are, and whether cleaning schedules are kept.", "Score what you see on the day and the cleaning records for the audit week. 4 means spotless with signed schedules.", "Store manager, checked at the visit."], ["How the shop looks to customers: shelf layout, facings, promotions, signage, planograms and front-of-store displays.", "Score against the planogram and promotion plan. 4 means everything faced up, ticketed and on plan.", "Store manager, checked at the visit."], ["How customers are treated: greeting, queue times, staff knowledge, complaints and how they're handled.", "Watch the tills and shop floor, and check the complaints log. Enter the number of complaints in 7.4 for the KPI table.", "Store manager, checked at the visit."], ["Whether the team is working well: rotas, attendance, training, uniforms, briefings and tasks done on time.", "Check the rota, training records and how the team works during the visit.", "Store manager, checked at the visit."], ["Money handling: till counts, the safe, banking, refunds and voids, and commission services like PayPoint and lottery.", "Count a till and the safe with the manager and check the records. Any unexplained shortfall scores 0 or 1.", "Store manager, checked at the visit."], ["The law and food safety: temperature checks, allergens, age-restricted sales, licences, fire safety and health and safety records.", "Check the logs for every day of the audit week. A missing record or a blocked fire exit scores 0.", "Store manager, checked at the visit."], ["Protecting stock, cash and people: CCTV working and recording, alarms, door security, incident logs and theft prevention.", "Check CCTV playback and the incident log for the audit week.", "Store manager, checked at the visit."], ["Whether prices are right: shelf-edge labels match the till, promotions scan correctly, and price changes are actioned.", "Scan a sample of 20 lines at the till. 4 means every one correct.", "Store manager, checked at the visit."], ["Tills, scanners, card machines, back-office systems and internet all working, with faults reported.", "Check every till and device is working and any faults have a reference number.", "Store manager, checked at the visit."], ["Online and delivery orders (website and apps such as Deliveroo and Just Eat): picked on time, accurately, with stock and prices kept up to date.", "Check the order history and complaints for the audit week.", "Store manager, checked at the visit."], ["Equipment and building: chillers, freezers, lights, doors, waste collection and repairs reported and followed up.", "Walk the building and check the repairs log. A chiller out of temperature range scores 0.", "Store manager, checked at the visit."]];
 function secInfoHtml(i){ const x=SECINFO[i]; if(!x) return ""; const S=SECTIONS[i];
-  if(!SCORED_SEC(i)) return `<div><b>What this section means:</b> ${esc(x[0])}</div><div><b>How to fill it in:</b> ${esc(x[1])}</div><div><b>Not scored:</b> these are HR/Ops checks. They don't count towards the audit score, don't become tasks and aren't carried into next week. <b>Filled in by:</b> ${esc(x[2])}</div>`;
+  if(!SCORED_SEC(i)) return `<div><b>What this section means:</b> ${esc(x[0])}</div><div><b>How to fill it in:</b> ${esc(x[1])}</div><div><b>Must do weekly, no carry forward:</b> these are HR/Ops checks. They don't count towards the audit score, don't become tasks and aren't carried into next week. <b>Filled in by:</b> ${esc(x[2])}</div>`;
   return `<div><b>What this section means:</b> ${esc(x[0])}</div><div><b>How to score:</b> ${esc(x[1])} Every check is scored 0 to 4 (4 is fully compliant with evidence, 0 is failed or missing), or N/A when it doesn't apply. Any 0, 1, 2 or N/A needs a comment.</div><div><b>Worth:</b> ${S.w} points, across ${S.c.length} checks. The audit score adds up sections 3 to 15 (${SCORED_W} points) and shows it out of 100. <b>Filled in by:</b> ${esc(x[2])}</div>`; }
 function noteBox(k,note){ return `<textarea id="n${kk(k)}" data-nk="${k}" rows="1" placeholder="${needsNote(k)?"Comment required: what did you find?":CHECKK(k)?"Comment":"What did you find?"}" aria-label="Note for ${k}">${esc(note)}</textarea><button type="button" class="notebtn clearnote" data-clearnote="${k}"${note?"":" hidden"}>Clear comment</button><span class="needc" id="nc${kk(k)}"${needComment(st,k)?"":" hidden"}>Comment needed: scores of 0, 1, 2 and N/A must be explained</span>`; }
 const needsNote = (k,S=st) => { if(UNSCORED(k)) return false; const v=S.s[k]; return v==="na" || (typeof v==="number" && v<=2); };
@@ -1897,7 +1897,7 @@ function refresh(){ try{ renderFillBy(); }catch(e){}
   brandSub();
   const ac=auditCalc(); const total=ac.total, done=ac.done;
   SECTIONS.forEach((s,i)=>{ const r=secCalc(i);
-    $("ss"+i).textContent = r.checks ? "Not scored" : r.score.toFixed(1)+" / "+s.w;
+    $("ss"+i).textContent = r.checks ? "Must do weekly · no carry forward" : r.score.toFixed(1)+" / "+s.w;
     $("sd"+i).textContent = r.done+"/"+r.n;
     $("sp"+i).style.width = (r.done/r.n*100)+"%";
     const el=$("sec"+i); el.classList.remove("s-good","s-amber","s-bad");
@@ -1914,7 +1914,7 @@ function refresh(){ try{ renderFillBy(); }catch(e){}
       $("penbody").textContent = pn ? penText(st.date,total)+(done<TOTAL?` (Provisional: ${done} of ${TOTAL} checks scored.)`:"") : `The Store Manager has met the required standard of ${pm} out of 100.`; } }
   const o=opsCalc();
   $("opsbar").textContent = "· Operations checks "+o.done+"/"+o.n;
-  $("opsscore").textContent = "Not scored";
+  $("opsscore").textContent = "Must do weekly · no carry forward";
   $("opsdone").textContent = o.done+"/"+o.n;
   $("opsprog").style.width = (o.done/o.n*100)+"%";
 
@@ -2083,7 +2083,7 @@ function taskText(){
 
 /* ---------- summary & KPIs (unchanged logic) ---------- */
 function renderSummary(total,done){
-  $("sumbody").innerHTML = SECTIONS.map((s,i)=>{ const r=secCalc(i); return r.checks ? `<tr class="privrow"><td>${i+1}. ${esc(s.n)} <span class="tiny muted">(checks, not scored)</span></td><td class="r num">${r.done}/${r.n}</td><td class="r num">${r.yes} yes</td><td class="r num">–</td></tr>` : `<tr><td>${i+1}. ${esc(s.n)}</td><td class="r num">${r.done}/${r.n}</td><td class="r num">${r.score.toFixed(1)}</td><td class="r num">${s.w}</td></tr>`; }).join("");
+  $("sumbody").innerHTML = SECTIONS.map((s,i)=>{ const r=secCalc(i); return r.checks ? `<tr class="privrow"><td>${i+1}. ${esc(s.n)} <span class="tiny muted">(must do weekly, no carry forward)</span></td><td class="r num">${r.done}/${r.n}</td><td class="r num">${r.yes} yes</td><td class="r num">–</td></tr>` : `<tr><td>${i+1}. ${esc(s.n)}</td><td class="r num">${r.done}/${r.n}</td><td class="r num">${r.score.toFixed(1)}</td><td class="r num">${s.w}</td></tr>`; }).join("");
   $("sumdone").textContent = done+"/"+TOTAL; $("sumtotal").textContent = total.toFixed(1); $("sumhead").textContent = `${total.toFixed(1)} / 100`;
   const o=opsCalc(); $("sumopsdone").textContent=o.done+"/"+o.n; $("sumops").textContent=o.yes+" yes";
 }
@@ -2415,7 +2415,7 @@ function renderMgmt(){
   $("mgmttiles").innerHTML = `<p class="tiny muted" style="margin:0">${cur.cur?"This visit, not approved yet":"Latest approved week"}: audit week ${esc(wk(cur.date))}, visited ${esc(cur.label)}${prev?`. Compared with ${esc(prev.label)}`:""}.</p>
     <div class="tiles">
       <div class="tile ${tone(cur.total,95,80)}">${tic("star")}<span>Audit score</span><strong class="num">${cur.total}</strong> <b class="pill ${rating(cur.total)[1]}" style="display:inline-block;vertical-align:4px">${rating(cur.total)[0]}</b>${delta!==null?`<em class="tdelta ${delta>=0?"up":"down"}">${delta>=0?"+":""}${delta.toFixed(1)} on last week</em>`:""}</div>
-      ${typeof cur.ops==="number" ? `<div class="tile ${tone(cur.ops,90,70)}">${tic("cog")}<span>Operations</span><strong class="num">${cur.ops}%</strong>${prev?`<em class="tdelta ${cur.ops>=prev.ops?"up":"down"}">was ${opsTxt(prev)}</em>`:""}</div>` : `<div class="tile ${cur.opsN?tone((cur.opsDone||0)/cur.opsN,.9,.6):"t-info"}">${tic("cog")}<span>Operations checks</span><strong class="num">${cur.opsN?`${cur.opsDone||0}/${cur.opsN}`:"–"}</strong><em class="tdelta">checked, not scored</em></div>`}
+      ${typeof cur.ops==="number" ? `<div class="tile ${tone(cur.ops,90,70)}">${tic("cog")}<span>Operations</span><strong class="num">${cur.ops}%</strong>${prev?`<em class="tdelta ${cur.ops>=prev.ops?"up":"down"}">was ${opsTxt(prev)}</em>`:""}</div>` : `<div class="tile ${cur.opsN?tone((cur.opsDone||0)/cur.opsN,.9,.6):"t-info"}">${tic("cog")}<span>Operations checks</span><strong class="num">${cur.opsN?`${cur.opsDone||0}/${cur.opsN}`:"–"}</strong><em class="tdelta">must do weekly</em></div>`}
       <div class="tile ${cur.issues.length===0?"t-good":fresh.length?"t-bad":"t-amber"}">${tic("alert")}<span>Issues found</span><strong class="num">${cur.issues.length}</strong><em class="tdelta">${fresh.length} new, ${still.length} still open</em></div>
       <div class="tile ${cur.carryN?tone(cur.carryDone/cur.carryN,.9,.6):"t-info"}">${tic("bug")}<span>Last visit's tasks done</span><strong class="num">${cur.carryN?`${Math.round(cur.carryDone/cur.carryN*100)}%`:"–"}</strong><em class="tdelta">${cur.carryN?`${cur.carryDone} of ${cur.carryN}`:"no tasks carried"}</em></div>
       <div class="tile ${tone(sv,1,.9)}">${tic("pound")}<span>Sales vs target</span><strong class="num ${sv===null?"":sv>=1?"up":"down"}">${sv===null?"–":Math.round(sv*100)+"%"}</strong><em class="tdelta">${sv===null?"no figures yet":`${gbp(cur.sales)} of ${gbp(cur.target)}`}</em></div>
@@ -2479,10 +2479,10 @@ async function copyText(txt, fallbackEl, okMsg){
 /* ---------- audit report text (kept, extended) ---------- */
 function report(){
   const ac=auditCalc(); const total=ac.total, done=ac.done; const lines=[];
-  SECTIONS.forEach((s,i)=>{ const r=secCalc(i); lines.push(r.checks ? `${String(i+1).padStart(2)}. ${s.n}: checks, not scored (${r.done}/${r.n} checked, ${r.yes} yes)` : `${String(i+1).padStart(2)}. ${s.n}: ${r.score.toFixed(1)} / ${s.w}  (${r.done}/${r.n} scored)`); });
+  SECTIONS.forEach((s,i)=>{ const r=secCalc(i); lines.push(r.checks ? `${String(i+1).padStart(2)}. ${s.n}: must do weekly, no carry forward (${r.done}/${r.n} checked, ${r.yes} yes)` : `${String(i+1).padStart(2)}. ${s.n}: ${r.score.toFixed(1)} / ${s.w}  (${r.done}/${r.n} scored)`); });
   const o=opsCalc();
   const out=[`ANGEL SUPERMARKET WEEKLY STORE AUDIT`,`Store: ${st.store}`,`Store manager: ${st.manager||"-"}`,`Area manager: ${st.auditor||"-"}`,`Audit week: ${wk()} (Monday to Sunday)`,`Visit date: ${fmtDate(st.date)}   Visit time: ${st.visit}`,``,
-    `SCORE: ${total.toFixed(1)} / 100   ${rating(total)[0]}${done<TOTAL?` (provisional, ${done}/${TOTAL} checks scored)`:""}`,`OPERATIONS CHECKS: ${o.done} of ${o.n} checked, ${o.yes} yes (not scored)`,``];
+    `SCORE: ${total.toFixed(1)} / 100   ${rating(total)[0]}${done<TOTAL?` (provisional, ${done}/${TOTAL} checks scored)`:""}`,`OPERATIONS CHECKS: ${o.done} of ${o.n} checked, ${o.yes} yes (must do weekly, no carry forward)`,``];
   out.push(isPen(total) ? `PENALTY: Score is below the pass mark of ${passMark()}. ${penText(st.date,total)}` : `PASS MARK: ${passMark()} met. No penalty.`, "");
   out.push("SECTION SCORES"); out.push(...lines); out.push("");
   const f=findingsList().sort((a,b)=>a.v-b.v);
@@ -2759,7 +2759,7 @@ async function weeklyPdf(){
     table(["Section","Checks scored","Score","Out of","Result"], D.secs.map(x=>[`${x.i+1}. ${x.n}`, `${x.r.done}/${x.r.n}`, x.r.score.toFixed(1), String(x.w), x.r.pct===null?"–":Math.round(x.r.pct*100)+"%"]).concat([[{content:`Audit score (sections 3 to 15, ${SCORED_W} points, shown out of 100)`,styles:{fontStyle:"bold"}},`${sum.done}/${TOTAL}`,{content:String(sum.total),styles:{fontStyle:"bold"}},"100",""]]),
       {columnStyles:{1:{halign:"right",cellWidth:24},2:{halign:"right",cellWidth:18},3:{halign:"right",cellWidth:16},4:{halign:"right",cellWidth:18}}, didParseCell:h=>{ if(h.section==="body" && h.column.index===4){ const v=parseInt(h.cell.raw,10); if(!isNaN(v)) h.cell.styles.textColor=v>=80?GOOD:v>=60?AMB:BAD; } }});
     // HR / Ops checks
-    head("HR and Ops checks (not scored)");
+    head("HR and Ops checks (must do weekly, no carry forward)");
     table(["Checks","Yes","No","Not answered"], [["1. Sales & revenue",c.sales.yes,c.sales.no,c.sales.open.length],["2. Profitability & margins",c.profit.yes,c.profit.no,c.profit.open.length],["Operations checks",c.ops.yes,c.ops.no,c.ops.open.length],["Daily sales record",c.dsr==="yes"?1:0,c.dsr==="no"?1:0,c.dsr?0:1]].map(r=>r.map(String)),
       {columnStyles:{1:{halign:"right",cellWidth:20},2:{halign:"right",cellWidth:20},3:{halign:"right",cellWidth:28}}});
     const gaps=[...c.sales.nos,...c.profit.nos,...c.ops.nos].map(k=>[ITEM[k].code, ITEM[k].text, "No", (S.notes[k]||"").trim()||"-"])
