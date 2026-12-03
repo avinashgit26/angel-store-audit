@@ -136,6 +136,15 @@ textarea{resize:vertical;min-height:38px}
 .scores button[aria-pressed="true"].v2{background:var(--amber);border-color:var(--amber);color:#fff}
 .scores button[aria-pressed="true"].v3,.scores button[aria-pressed="true"].v4{background:var(--good);border-color:var(--good);color:#fff}
 .scores button[aria-pressed="true"].na{background:var(--muted);border-color:var(--muted);color:var(--card)}
+.scores button.yn{min-width:64px;font-weight:600}
+.scores button[aria-pressed="true"].yes{background:var(--good);border-color:var(--good);color:#fff}
+.scores button[aria-pressed="true"].no{background:var(--bad);border-color:var(--bad);color:#fff}
+.chklabel{font-size:12.5px;color:var(--muted);align-self:center;margin-left:4px}
+.proofrow{display:flex;flex-direction:column;gap:4px}
+.takenbox{display:flex;flex-direction:column;gap:8px;border-top:1px dashed var(--line);padding-top:8px}
+.takenbox .takenbtn{align-self:flex-start}
+.takenpanel[hidden],[data-carrycard][hidden]{display:none!important}
+.takenshow{border:1px solid var(--line);border-left:4px solid var(--good);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:4px;font-size:14px}
 .notebtn{border:0;background:transparent;color:var(--accent);font-weight:600;padding:0;align-self:flex-start;font-size:13.5px;cursor:pointer}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--muted)}
 
@@ -229,6 +238,9 @@ textarea.report{min-height:220px;font-size:12.5px;font-family:ui-monospace,Menlo
 .statusrow button[aria-pressed="true"][data-st="done"]{background:var(--good);border-color:var(--good);color:#fff}
 .statusrow button[aria-pressed="true"][data-st="part"]{background:var(--amber);border-color:var(--amber);color:#fff}
 .statusrow button[aria-pressed="true"][data-st="not"]{background:var(--bad);border-color:var(--bad);color:#fff}
+.statusrow button[aria-pressed="true"][data-ts="done"]{background:var(--good);border-color:var(--good);color:#fff}
+.statusrow button[aria-pressed="true"][data-ts="part"]{background:var(--amber);border-color:var(--amber);color:#fff}
+.statusrow button[aria-pressed="true"][data-ts="not"]{background:var(--bad);border-color:var(--bad);color:#fff}
 /* brand polish */
 .brand{background:var(--card);border-bottom:1px solid var(--line)}
 .brand .wrap{display:flex;align-items:center;gap:14px;padding-top:12px;padding-bottom:12px}
@@ -580,7 +592,7 @@ body:not([data-role]) .panel{visibility:hidden}
         <span class="secscore num" id="opsscore"></span>
         <span class="secsub"><span class="progress"><i id="opsprog"></i></span><span class="tiny muted num" id="opsdone"></span></span>
       </div>
-      <div class="guidebox secinfo" id="giops" hidden><div><b>What this covers:</b> day-to-day running checks that sit outside the 100-point audit: keys, screens, daily sales record, purchases and promotions.</div><div><b>How to score:</b> score each check 0 to 4 on what you see at the visit and in the records for the audit week. Use N/A only when the check can't apply. Any 0, 1, 2 or N/A needs a comment.</div><div><b>Score:</b> shown separately as a percentage, so it doesn't change the audit score.</div></div>
+      <div class="guidebox secinfo" id="giops" hidden><div><b>What this covers:</b> day-to-day running checks that sit outside the 100-point audit: keys, screens, daily sales record, purchases and promotions.</div><div><b>How to fill it in:</b> answer Yes or No for each check (was it done?), add a comment and a photo or document as proof.</div><div><b>Not scored:</b> these checks don't count towards the audit score, don't become tasks and aren't carried into next week.</div></div>
       <div class="fbrow" data-fbk="ops"></div>
       <div class="secbody" id="opschecks"></div>
     </div>
@@ -589,10 +601,11 @@ body:not([data-role]) .panel{visibility:hidden}
       <div class="cardhead"><h2>Daily sales record <button type="button" class="infobtn" data-info="dsr" aria-label="About Daily sales record" aria-expanded="false">i</button> <span class="ownertag hr" title="HR or the Operations manager fills this in">HR/Ops</span></h2><span class="tiny muted num" id="dsrdays"></span></div>
       <div class="guidebox secinfo" id="gidsr" hidden><div><b>What this covers:</b> the store's daily sales record for each day of the audit week, Monday to Sunday.</div><div><b>How to fill it in:</b> HR checks every day's record, then ticks the box. Note anything wrong: missing days, figures that don't match the till reports, or unexplained cash differences.</div></div>
       <div class="fbrow" data-fbk="dsr"></div>
-      <p class="tiny muted" style="margin:0">Completed by HR. Tick when the daily sales record has been checked for the week and note any issues found.</p>
-      <label class="chk" for="dsr_done"><input type="checkbox" id="dsr_done"><span>Daily sales record checked for every day of the audit week (Monday to Sunday)</span></label>
+      <p class="tiny muted" style="margin:0">Completed by HR. Answer Yes when the daily sales record has been checked for the week, note any issues found and add proof.</p>
+      <div class="f"><span>Daily sales record checked for every day of the audit week (Monday to Sunday)?</span><div class="scores" role="group" aria-label="Daily sales record checked?"><button type="button" class="yn yes" data-dsrv="yes" aria-pressed="false">Yes</button><button type="button" class="yn no" data-dsrv="no" aria-pressed="false">No</button><span class="chklabel">Check, not scored</span></div></div>
       <label class="f" for="dsr_issues">Issues found (till variances, missing days, refunds, anything unusual)<textarea id="dsr_issues" rows="3" placeholder="e.g. Tuesday till 2 short by £12.40, no Z-read on Thursday"></textarea></label>
       <label class="f" for="dsr_by" style="max-width:320px">Checked by (HR)<input type="text" id="dsr_by" placeholder="Name"></label>
+      <div class="proofrow"><span class="tiny muted">Proof: add a photo or document</span><div class="media" id="pho_dsr"></div></div>
     </div>
 
     <div class="card stack" id="ops-online" data-fold>
@@ -666,7 +679,7 @@ body:not([data-role]) .panel{visibility:hidden}
   <!-- STAFF TASKS -->
   <section class="panel stack" id="p-tasks" role="tabpanel" aria-labelledby="t-tasks">
     <div class="ownfilter" id="ownf" role="group" aria-label="Show tasks for"></div>
-    <div class="card stack" data-fold>
+    <div class="card stack" data-fold data-carrycard>
       <div class="cardhead"><h2>Check last visit's tasks</h2><span class="carrydue" id="carrydue" hidden></span><span class="tiny muted" id="carrysum"></span></div>
       <p class="tiny muted" style="margin:0">Tasks the team was given at your last visit. Mark each one today. Anything not done moves to next week, and the same issue three visits running is flagged for escalation.</p>
       <div class="stack" id="carrylist"></div>
@@ -718,8 +731,8 @@ body:not([data-role]) .panel{visibility:hidden}
       <div class="tablewrap"><table>
         <thead><tr><th>Section</th><th class="r">Scored</th><th class="r">Score</th><th class="r">Out of</th></tr></thead>
         <tbody id="sumbody"></tbody>
-        <tfoot><tr><th>Total</th><th class="r num" id="sumdone"></th><th class="r num" id="sumtotal"></th><th class="r">100</th></tr>
-        <tr class="opsrow"><th>Operations (separate score)</th><th class="r num" id="sumopsdone"></th><th class="r num" id="sumops"></th><th class="r">100</th></tr></tfoot>
+        <tfoot><tr><th>Audit score (sections 3 to 15, scaled to 100)</th><th class="r num" id="sumdone"></th><th class="r num" id="sumtotal"></th><th class="r">100</th></tr>
+        <tr class="opsrow"><th>Operations checks (not scored)</th><th class="r num" id="sumopsdone"></th><th class="r num" id="sumops"></th><th class="r">–</th></tr></tfoot>
       </table></div>
     </div>
     <textarea class="report" id="reporttext" readonly hidden aria-label="Audit report text"></textarea>
@@ -764,6 +777,11 @@ body:not([data-role]) .panel{visibility:hidden}
         <h1>Management report</h1>
         <div class="rhero-meta" id="rheromt"></div>
       </div>
+    </div>
+    <div class="card stack" id="weeklycard">
+      <div class="cardhead"><h2 class="hh"><span class="hic c3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 18v-6M9 15l3 3 3-3"/></svg></span>Weekly report for management</h2></div>
+      <p class="tiny muted" style="margin:0" id="weeklynote">A PDF of the week on screen in a nutshell: the store manager's audit score, HR and Ops checks, tasks, purchases against the budget, sales and profit shown only as on track or not, and suggestions for next week.</p>
+      <div class="actions"><button class="btn sm" type="button" id="dl_weekly">Download weekly report (PDF)</button></div>
     </div>
     <div class="card stack">
       <div class="cardhead"><h2 class="hh"><span class="hic c1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 14l4-4"/><path d="M3.3 19a10 10 0 1 1 17.4 0"/><circle cx="12" cy="14" r="1.5"/></svg></span>At a glance</h2><span class="tiny muted" id="wkcount"></span></div>
@@ -991,7 +1009,11 @@ const OPS = [
  ["TV promotional screens check","Every in-store TV is on and showing the current promotions. Nothing expired or missing."],
  ["Daily sales record","Daily sales record completed for every day of the audit week. HR records the check below."],
  ["Weekly purchases analysed and controlled","Purchases logged against the weekly budget, invoices filed, stock counts done. See Weekly purchases below."],
- ["Promotions scanning correctly at the till","Scan every live promotion at the till. The till price matches the promotion ticket."]
+ ["Promotions scanning correctly at the till","Scan every live promotion at the till. The till price matches the promotion ticket."],
+ ["No of mistakes during stock in","How many mistakes were found when stock was booked in this week (wrong quantities, prices or missing items). Write the number and what was done in the comment."],
+ ["No of mistakes in tills","How many till mistakes there were this week (wrong items, wrong prices, voids, cash errors). Write the number and what was done in the comment."],
+ ["Incident of the week (if any reported)","Any incident reported this week: theft, accident, damage, customer or staff issue. Describe what happened and the reference in the comment."],
+ ["Check utility reconciliation","Gas, electricity and water bills reconciled against meter readings and invoices (the task sheet calls this \"reconsolidation\")."]
 ];
 const KPIS = [
  ["sales","Gross retail sales this week"],["target","Weekly sales target"],["prev","Gross retail sales last week"],["lastyear","Same week last year"],
@@ -1003,7 +1025,7 @@ const CRIT = ["Unsafe food on sale or in stock","Fire exit blocked or fire equip
 const DEF_DSR = ["Till Z-read total","Card takings","Cash takings","Cash banked","Till variance (+/-)","Refunds","Voids and no-sales (number)","Lottery sales","Scratch card sales","Payzone / PayPoint takings","Deliveroo and Just Eat sales","Customer count"];
 const DEF_CATS = ["Grocery","Chilled and dairy","Frozen","Fresh produce","Bakery","Alcohol","Tobacco","Soft drinks and snacks","Household and non-food","Other"];
 const DAYS = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
-const TOTAL = SECTIONS.reduce((a,s)=>a+s.c.length,0) - 1; // 1.8 is a written answer, not scored
+const TOTAL = SECTIONS.reduce((a,s,i)=>a+(i>=2?s.c.length:0),0); // only the store manager's sections (3 to 15) are scored
 const KEY = "angel-audit-v1", WKEY = "angel-weeks-v1", CKEY = "angel-settings-v1";
 const today = () => new Date().toISOString().slice(0,10);
 const nextSat = d => { const x=new Date((d||today())+"T12:00:00"); if(isNaN(x)) return ""; const n=((6-x.getDay())+7)%7||7; x.setDate(x.getDate()+n); return x.toISOString().slice(0,10); };
@@ -1072,7 +1094,7 @@ function lockInfo(S=st){
   return {phase: now<t1 ? "open" : "locked", t1, t2};
 }
 function canEditNow(){ if(role==="viewer"||role==="loading") return false; if(OWNER()) return true; return lockInfo().phase==="open"; }
-const FREE = '[data-doc],[data-ownf],.infobtn,.tab,.sechead,[data-jump],#copy,#showreport,#copytasks,#copymgmt,#dlmgmt,#dlcsv,#inccur,#syncnow,#photonow,#cancelreset,#cancelrestore,#mail_sm,#mail_mg,#dl_tasksheet,#firstdone,#firstall,[data-secjump],#rating,[data-bk],#lbprev,#lbnext,#lbclose,#firstclose,#firstopen,.mailcopy,.mailro,#needpill,[data-slot],#slotnew,#rp_from,#rp_to,[data-rq],#rp_tasks,#rp_taskcsv,#rp_mgmt,#rp_mgmtcsv';
+const FREE = '[data-doc],[data-ownf],.infobtn,.tab,.sechead,[data-jump],#copy,#showreport,#copytasks,#copymgmt,#dlmgmt,#dlcsv,#inccur,#syncnow,#photonow,#cancelreset,#cancelrestore,#mail_sm,#mail_mg,#dl_tasksheet,#firstdone,#firstall,[data-secjump],#rating,[data-bk],#lbprev,#lbnext,#lbclose,#firstclose,#firstopen,.mailcopy,.mailro,#needpill,[data-slot],#slotnew,#rp_from,#rp_to,[data-rq],#rp_tasks,#rp_taskcsv,#rp_mgmt,#rp_mgmtcsv,[data-taken],#dl_weekly';
 const OWNER_ONLY = '#superlist';
 const REAL_OWNER = '#openedit';
 const OWNER_ANY = '#taskowner,#passmark,#warnweeks,#sm_email,[data-mg],#reset,#donext,#doreset,#backup,#w_team,#w_admin,#w_hour';
@@ -1302,7 +1324,7 @@ function mergeWeeks(remote){
 }
 // Saved totals follow today's scoring rules, so every screen shows the same score for a week.
 function freshSum(w){ try{ if(!w.sum || !w.json) return w; const S=normalize(Object.assign(blank(), JSON.parse(w.json))); const r=computeSum(S);
-  w.sum=Object.assign({}, w.sum, {total:r.total, secPct:r.secPct, done:r.done}); }catch(e){} return w; }
+  w.sum=Object.assign({}, w.sum, {total:r.total, secPct:r.secPct, done:r.done, issues:r.issues, ops:r.ops, opsPct:r.opsPct, opsDone:r.opsDone, opsYes:r.opsYes, opsN:r.opsN}); }catch(e){} return w; }
 let listening=false;
 function listenWeeks(){
   if(listening || !db) return; listening=true;
@@ -1486,6 +1508,7 @@ async function handleDocs(k, files){
   const api = await (docsP ||= cu("docs")); if(!api){ toast("Documents can be added on the live site only."); return; }
   toast(list.length>1?"Adding documents…":"Adding document…"); let ok=0;
   for(const f of list){ try{ const path=await api.upload(f, /^(0|1|o)\./.test(k)); ((st.docs ||= {})[k] ||= []).push({p:path, n:f.name, sz:f.size}); ok++; }catch(e){} }
+  if(ok && k.endsWith("!t")) stampTaken(k.slice(0,-2));
   save(); renderMedia(k); renderTasks.done=false; renderTasks(); refreshFirst();
   toast(ok===list.length ? (ok>1?"Documents added.":"Document added.") : "A document couldn't be added. If this keeps happening, a super admin needs to run the documents update in Supabase.");
 }
@@ -1500,6 +1523,7 @@ async function handlePhotos(k, files){
   const list=[...files].slice(0,6); if(!list.length) return; toast(list.length>1?"Adding photos…":"Adding photo…");
   let ok=0;
   for(const f of list){ try{ const p=await storePhoto(f); (st.photos[k] ||= []).push(p); ok++; }catch(e){} }
+  if(ok && k.endsWith("!t")) stampTaken(k.slice(0,-2));
   save(); renderMedia(k); renderFindings(); renderTasks.done=false; renderTasks(); refreshFirst();
   toast(ok===list.length ? (ok>1?"Photos added.":"Photo added.") : "Some photos couldn't be added. Try a JPG or PNG.");
 }
@@ -1508,6 +1532,17 @@ async function handlePhotos(k, files){
 /* ---------- figures, formulas and scoring guides for sections 1 and 2 ---------- */
 const SCALE = [[4,"Fully compliant, with evidence"],[3,"Good, minor issue"],[2,"Partial, needs improvement"],[1,"Significant problem"],[0,"Failed or missing"]];
 const TEXTONLY = new Set(["0.7"]);
+// Sales (section 1), Profit (section 2) and the Operations checks are yes/no checks with a comment and proof.
+// They are not scored, never become tasks and are not carried into the next week. Only the store manager's sections are scored.
+const UNSCORED = k => /^(0|1|o)\./.test(k||"");
+const CHECKK = k => UNSCORED(k) && !TEXTONLY.has(k);
+const isYN = v => v==="yes" || v==="no";
+const SCORED_SEC = i => i>=2;
+const SCORED_W = SECTIONS.reduce((a,s,i)=>a+(SCORED_SEC(i)?s.w:0),0);
+// Check last visit's tasks starts from the week of 23 to 29 Nov 2026, the first week fed by the "Action taken" button.
+const CARRY_FROM = "2026-11-23";
+const carryOn = (S=st) => weekStart(S.date) >= CARRY_FROM;
+const liveCarry = (S=st) => carryOn(S) ? (S.carry||[]).filter(c=>!UNSCORED(c.k)) : [];
 const kn = k => { const v=parseFloat(st.kpi[k]); return isNaN(v)?null:v; };
 const pc1 = v => (v*100).toFixed(1)+"%";
 const sgn = v => (v>=0?"+":"")+pc1(v);
@@ -1690,29 +1725,34 @@ const GUIDES = {
 "o.11":["Check HR has ticked the daily sales record below.","Checked for every day","Not completed"],
 "o.12":["Check the daily purchase tables below against the budget.","Logged and within budget, or overspend explained","Not logged"],
 "o.13":["Scan every live promotion at the till.","All scan at the promotion price","Several wrong"],
+"o.14":["Check the stock-in records for the audit week and count the mistakes found."],
+"o.15":["Check the till reports and voids for the audit week and count the mistakes."],
+"o.16":["Check the incident log for the audit week. Describe any incident reported in the comment, or write that none was reported."],
+"o.17":["Compare the gas, electricity and water bills with meter readings and invoices."],
 };
 
 const GEN_GUIDE = SCALE;
 function guideHtml(k){ const f=FIG[k]||{}; const G=GUIDES[k];
+  if(CHECKK(k)){ if(G && !f.formula) f.what=G[0]; return `${G&&G[0]?`<div><b>What to check:</b> ${esc(G[0])}</div>`:""}${f.formula?`<div><b>How to work it out:</b> ${esc(f.formula)}</div>`:""}<div><b>Yes</b> if the check was done, <b>No</b> if it wasn't. Add a comment and a photo or document as proof. Not scored, and not carried into next week.</div>`; }
   const g=f.guide || (G ? [[4,G[1]],[3,"Good, minor issue"],[2,"Partial, needs improvement"],[1,"Significant problem"],[0,G[2]]] : GEN_GUIDE);
   if(G && !f.formula) f.what=G[0];
-  return `${G&&G[0]?`<div><b>What to check:</b> ${esc(G[0])}</div>`:""}${f.formula?`<div><b>How to work it out:</b> ${esc(f.formula)}</div>`:""}${f.text?`<div>Written answer, not scored.</div>`:`<table class="gtab"><tbody>${g.map(([n,t])=>`<tr><td><b class="num">${n}</b></td><td>${esc(t)}</td></tr>`).join("")}<tr><td><b>N/A</b></td><td>Doesn't apply to this audit week (left out of the score)</td></tr></tbody></table>`}`; }
+  return `${G&&G[0]?`<div><b>What to check:</b> ${esc(G[0])}</div>`:""}${f.formula?`<div><b>How to work it out:</b> ${esc(f.formula)}</div>`:""}${f.text?`<div>Comment box only, not scored.</div>`:`<table class="gtab"><tbody>${g.map(([n,t])=>`<tr><td><b class="num">${n}</b></td><td>${esc(t)}</td></tr>`).join("")}<tr><td><b>N/A</b></td><td>Doesn't apply to this audit week (left out of the score)</td></tr></tbody></table>`}`; }
 function figHtml(k){ const f=FIG[k]; if(!f||!f.fields) return ""; const key=kk(k); const p=prevWeekState();
   const ins = f.fields.map(([fk,label0,type])=>{ const label = typeof label0==="function" ? label0() : label0; let v=st.kpi[fk]; let auto=""; if((v===undefined||v==="") && f.auto && f.auto[fk]){ const a=f.auto[fk](p); if(a!==null&&a!==undefined&&a!==""){ v=a; auto=` <span class="tiny muted">(from ${fmtDate(p._date)})</span>`; } }
     return type==="t" ? `<label class="f full" for="k_${fk}">${esc(label)}<textarea id="k_${fk}" data-kk="${fk}" rows="2">${esc(v||"")}</textarea></label>`
       : `<label class="f" for="k_${fk}">${esc(label)}${auto}<input type="number" step="any" inputmode="decimal" id="k_${fk}" data-kk="${fk}" value="${esc(v??"")}"></label>`; }).join("");
   return `<div class="figs"><div class="grid2">${ins}</div>${f.calc?`<div class="figout" id="fo${key}"></div>`:""}</div>`; }
 function updateFigs(){ Object.keys(FIG).forEach(k=>{ const f=FIG[k]; if(!f.calc) return; const el=$("fo"+kk(k)); if(!el) return; const r=f.calc();
-  const h = r ? `<span>${esc(r.text)}</span>${typeof r.score==="number"?` <span class="sugg">Suggested score <b>${r.score}</b> <button type="button" class="notebtn usescore" data-use="${k}" data-uv="${r.score}">Use ${r.score}</button></span>`:""}` : `<span class="tiny muted">Enter the figures above to work this out.</span>`;
+  const h = r ? `<span>${esc(r.text)}</span>${typeof r.score==="number" && !UNSCORED(k)?` <span class="sugg">Suggested score <b>${r.score}</b> <button type="button" class="notebtn usescore" data-use="${k}" data-uv="${r.score}">Use ${r.score}</button></span>`:""}` : `<span class="tiny muted">Enter the figures above to work this out.</span>`;
   if(el.innerHTML!==h) el.innerHTML=h; }); }
 function applyAutoFigs(){ const p=prevWeekState(); Object.values(FIG).forEach(f=>{ if(!f.auto) return; Object.entries(f.auto).forEach(([fk,fn])=>{ if((st.kpi[fk]===undefined||st.kpi[fk]==="")){ const a=fn(p); if(a!==null&&a!==undefined&&a!=="") st.kpi[fk]=String(a); } }); }); }
 function scoringGuideHtml(){
   return `<h2>How each check is scored</h2>
-  <p>Every check is scored 0 to 4, or N/A when it doesn't apply. Each section is worth a set number of points (for example Sales &amp; revenue is worth ${SECTIONS[0].w} of the 100):</p>
-  <p class="formula">Section score = (points earned ÷ (4 × checks scored, excluding N/A)) × section weight<br>Audit score = sum of the 15 section scores, out of 100</p>
+  <p>Every check is scored 0 to 4, or N/A when it doesn't apply. Each store manager section is worth a set number of points (for example Store cleanliness is worth ${SECTIONS[4].w}):</p>
+  <p class="formula">Section score = (points earned ÷ (4 × checks scored, excluding N/A)) × section weight<br>Audit score = sum of the section scores for sections 3 to 15 (the store manager's sections, ${SCORED_W} points) ÷ ${SCORED_W} × 100</p><p>Sections 1 and 2 (Sales and Profit) and the Operations checks are HR/Ops yes/no checks. They are not scored.</p>
   <table class="gtab"><tbody>${SCALE.map(([n,t])=>`<tr><td><b class="num">${n}</b></td><td>${esc(t)}</td></tr>`).join("")}</tbody></table>
   <p class="tiny muted">Tap the <b>i</b> next to any check to see its own guide.</p>
-  ${SECTIONS.map((S,i)=>`<details style="margin-top:10px"${i<2?" open":""}><summary>${i+1}. ${esc(S.n)} (worth ${S.w})</summary>${S.c.map((c,j)=>{ const k=i+"."+j; return `<div class="gitem"><b>${i+1}.${j+1} ${esc(c)}</b>${guideHtml(k)}</div>`; }).join("")}</details>`).join("")}<details style="margin-top:10px"><summary>Operations checks (separate score out of 100)</summary>${OPS.map((o,j)=>`<div class="gitem"><b>OP${j+1} ${esc(o[0])}</b>${guideHtml("o."+j)}</div>`).join("")}</details>`; }
+  ${SECTIONS.map((S,i)=>`<details style="margin-top:10px"${i<2?" open":""}><summary>${i+1}. ${esc(S.n)} ${SCORED_SEC(i)?`(worth ${S.w})`:"(checks, not scored)"}</summary>${S.c.map((c,j)=>{ const k=i+"."+j; return `<div class="gitem"><b>${i+1}.${j+1} ${esc(c)}</b>${guideHtml(k)}</div>`; }).join("")}</details>`).join("")}<details style="margin-top:10px"><summary>Operations checks (yes/no, not scored)</summary>${OPS.map((o,j)=>`<div class="gitem"><b>OP${j+1} ${esc(o[0])}</b>${guideHtml("o."+j)}</div>`).join("")}</details>`; }
 
 /* ---------- items and scoring ---------- */
 function allItems(){
@@ -1726,6 +1766,7 @@ function secCalc(i, S=st){ if((i===0||i===1) && S._hidden && S._hidden[i] && !AU
 window.__hiddenSections = S => ({0:secCalc0(0,S), 1:secCalc0(1,S)});
 function secCalc0(i, S=st){
   const s = SECTIONS[i]; let earned=0, appl=0, done=0, scored=0;
+  if(!SCORED_SEC(i)){ let n=0, yes=0; s.c.forEach((_,j)=>{ const k=id(i,j); if(!CHECKK(k)) return; n++; const v=S.s[k]; if(isYN(v)){ done++; if(v==="yes") yes++; } }); return {score:0, done, n, yes, pct:null, checks:true}; }
   let n=0; s.c.forEach((_,j)=>{ if(TEXTONLY.has(id(i,j))) return; n++; const v = S.s[id(i,j)];
     if(v==="na"){ done++; return; }
     appl += 4;
@@ -1735,11 +1776,19 @@ function secCalc0(i, S=st){
   const p = scored ? earned/scored : null;
   return {score, done, n, pct:p};
 }
+// Operations checks are yes/no checks now: count how many were answered and how many are Yes. No score.
 function opsCalc(S=st){
-  let earned=0, appl=0, done=0, scored=0;
-  OPS.forEach((_,j)=>{ const v=S.s["o."+j]; if(v==="na"){ done++; return; } appl+=4; if(v!==undefined){ earned+=v; done++; scored+=4; } });
-  return {score: appl ? earned/appl*100 : 100, done, n:OPS.length, pct: scored ? earned/scored : null};
+  let done=0, yes=0;
+  OPS.forEach((_,j)=>{ const v=S.s["o."+j]; if(isYN(v)){ done++; if(v==="yes") yes++; } });
+  return {done, yes, n:OPS.length};
 }
+// Audit score: only the store manager's sections (3 to 15) count, scaled to 100.
+function auditCalc(S=st){ let sum=0, done=0; SECTIONS.forEach((_,i)=>{ if(!SCORED_SEC(i)) return; const r=secCalc(i,S); sum+=r.score; done+=r.done; }); return {total: SCORED_W ? sum/SCORED_W*100 : 0, done}; }
+// Yes/no checks for HR and Ops: sections 1 and 2, the Operations checks and the daily sales record.
+function hrChecks(S=st){ const g=(keys)=>{ let yes=0, no=0; const open=[], nos=[]; keys.forEach(k=>{ const v=(S.s||{})[k]; if(v==="yes") yes++; else if(v==="no"){ no++; nos.push(k); } else open.push(k); }); return {n:keys.length, yes, no, open, nos}; };
+  const keysOf = i => SECTIONS[i].c.map((_,j)=>id(i,j)).filter(CHECKK);
+  const d=(S.dsrHR||{}).done;
+  return {sales:g(keysOf(0)), profit:g(keysOf(1)), ops:g(OPS.map((_,j)=>"o."+j)), dsr: d===true?"yes":d===false?"no":""}; }
 const passMark = () => { const v=parseFloat(cfg.passMark); return isNaN(v)?95:v; };
 const warnWeeks = () => { const v=parseInt(cfg.warnWeeks,10); return isNaN(v)||v<1?12:v; };
 function belowBefore(id){ const from=plusDays(id,-warnWeeks()*7); return weeks.filter(w=>w.id<id && w.id>=from && w.sum && isPen(w.sum.total)).length; }
@@ -1750,13 +1799,13 @@ function penText(id, total){ id=id||st.date; total = total===undefined ? curTota
     + (i===3 ? " Dismissal must go through a formal hearing with HR, with the right of appeal." : "")
  ; }
 const isPen = t => (+t) < passMark();
-const curTotal = () => SECTIONS.reduce((a,s,i)=>a+secCalc(i).score,0);
+const curTotal = () => auditCalc().total;
 const penLine = () => { const t=curTotal(); return isPen(t) ? `PENALTY: This visit scored ${t.toFixed(1)} out of 100, below the pass mark of ${passMark()}. ${penText(st.date,t)}` : `This visit scored ${t.toFixed(1)} out of 100 and met the pass mark of ${passMark()}. No penalty.`; };
 function rating(x){
   if(x>=95) return ["Excellent","r-ex"]; if(x>=90) return ["Good","r-good"];
   if(x>=80) return ["Needs improvement","r-ni"]; if(x>=70) return ["Poor","r-poor"]; return ["Critical","r-crit"];
 }
-function taskList(S=st){ return ITEMS.filter(x=>typeof S.s[x.k]==="number" && S.s[x.k]<4).map(x=>Object.assign({v:S.s[x.k]},x))
+function taskList(S=st){ return ITEMS.filter(x=>!UNSCORED(x.k) && typeof S.s[x.k]==="number" && S.s[x.k]<4).map(x=>Object.assign({v:S.s[x.k]},x))
   .concat((S.extra||[]).filter(o=>(o.text||"").trim()).map((o,i)=>({k:"x."+o.id, code:"OBS"+(i+1), by:o.by||"am", pri:o.pri||((o.by||"am")==="sm"?"normal":"high"), text:o.text.trim(), sec:"Additional observations (not on the checklist)", v:3, obs:true}))); }
 const oPri = o => o.pri || ((o.by||"am")==="sm" ? "normal" : "high");
 function renderObs(){
@@ -1785,12 +1834,16 @@ function checkHtml(k, code, text, hint, cm){
     <div class="q"><b class="num">${code}</b><span>${esc(text)} <button type="button" class="infobtn" data-info="${key}" aria-label="How to score ${code}" aria-expanded="false">i</button>${c?` <span class="pill r-ni carrychip">Task from last visit${c.weeks>=2?` · ${c.weeks} weeks`:""}</span>`:""}${hint?`<span class="hint">${esc(hint)}</span>`:""}</span></div>
     <div class="guidebox" id="gi${key}" hidden>${guideHtml(k)}</div>
     ${figHtml(k)}
-    ${TEXTONLY.has(k) ? "" : `<div class="scores" role="group" aria-label="Score for ${code}">
+    ${TEXTONLY.has(k) ? "" : CHECKK(k) ? `<div class="scores" role="group" aria-label="Check ${code} done?">
+      <button type="button" class="yn yes" data-k="${k}" data-v="yes" aria-pressed="${v==="yes"}">Yes</button>
+      <button type="button" class="yn no" data-k="${k}" data-v="no" aria-pressed="${v==="no"}">No</button>
+      <span class="chklabel">Check, not scored</span>
+    </div>` : `<div class="scores" role="group" aria-label="Score for ${code}">
       ${[0,1,2,3,4].map(n=>`<button type="button" class="v${n}" data-k="${k}" data-v="${n}" aria-pressed="${v===n}">${n}</button>`).join("")}
       <button type="button" class="na" data-k="${k}" data-v="na" aria-pressed="${v==="na"}">N/A</button>
     </div>`}
-    <div id="nw${key}">${(note|| needsNote(k)) ? noteBox(k,note) : `<button class="notebtn" type="button" data-note="${k}">+ Add note</button>`}</div>
-    <div class="media" id="ph${key}">${mediaHtml(k)}</div>
+    ${TEXTONLY.has(k) && !note ? "" : `<div id="nw${key}">${(note || needsNote(k) || CHECKK(k)) ? noteBox(k,note) : `<button class="notebtn" type="button" data-note="${k}">+ Add note</button>`}</div>`}
+    ${TEXTONLY.has(k) && !(st.photos[k]||[]).length && !((st.docs||{})[k]||[]).length ? "" : CHECKK(k) ? `<div class="proofrow"><span class="tiny muted">Proof: add a photo or document</span><div class="media" id="ph${key}">${mediaHtml(k)}</div></div>` : `<div class="media" id="ph${key}">${mediaHtml(k)}</div>`}
   </div>`;
 }
 // Who fills in each section: HR does the sales and profit sections (the store manager can't see them), the store manager does the rest.
@@ -1820,11 +1873,12 @@ function renderSections(){
   $("opschecks").innerHTML = OPS.map((o,j)=>checkHtml("o."+j, "OP"+(j+1), o[0], o[1], cm)).join("");
   updateFigs(); hydrate();
 }
-const SECINFO = [["How the store's sales performed in the audit week: against target, last week and last year, by category, commission income, basket size, best and worst sellers, and busy hours.", "Enter the figures and the page works out a suggested score for checks 1.1, 1.2 and 1.5. Score the rest on how well the store manager reviewed and acted on the numbers. 1.8 is a written answer and isn't scored.", "Area manager or HR, from the till reports and weekly sales summary."], ["Whether the store is making money on what it sells: gross margin, supplier prices and invoices, VAT, low-margin lines, price increases, markdowns, wastage and labour.", "Enter the figures and the page suggests a score for 2.1, 2.2, 2.5, 2.6 and 2.7. Score the others on the evidence the store manager shows you.", "Area manager or HR, from the back office, invoices and payroll."], ["Whether customers can find what they want: gaps on shelf, the out-of-stock rate, the stockroom, ordering, deliveries and overnight fill.", "Walk the shop floor and stockroom. 4 means everything in place with records to prove it. 0 means not done or no record. Enter the out-of-stock rate in 3.2 for a suggested score.", "Store manager, checked at the visit."], ["Stock that is lost or thrown away: out-of-date stock, wastage records, reductions, damages and known loss.", "Check a sample of dates and the wastage log for the audit week. Out-of-date food on sale scores 0.", "Store manager, checked at the visit."], ["How clean and hygienic the shop, chillers, stockroom, toilets and outside areas are, and whether cleaning schedules are kept.", "Score what you see on the day and the cleaning records for the audit week. 4 means spotless with signed schedules.", "Store manager, checked at the visit."], ["How the shop looks to customers: shelf layout, facings, promotions, signage, planograms and front-of-store displays.", "Score against the planogram and promotion plan. 4 means everything faced up, ticketed and on plan.", "Store manager, checked at the visit."], ["How customers are treated: greeting, queue times, staff knowledge, complaints and how they're handled.", "Watch the tills and shop floor, and check the complaints log. Enter the number of complaints in 7.4 for the KPI table.", "Store manager, checked at the visit."], ["Whether the team is working well: rotas, attendance, training, uniforms, briefings and tasks done on time.", "Check the rota, training records and how the team works during the visit.", "Store manager, checked at the visit."], ["Money handling: till counts, the safe, banking, refunds and voids, and commission services like PayPoint and lottery.", "Count a till and the safe with the manager and check the records. Any unexplained shortfall scores 0 or 1.", "Store manager, checked at the visit."], ["The law and food safety: temperature checks, allergens, age-restricted sales, licences, fire safety and health and safety records.", "Check the logs for every day of the audit week. A missing record or a blocked fire exit scores 0.", "Store manager, checked at the visit."], ["Protecting stock, cash and people: CCTV working and recording, alarms, door security, incident logs and theft prevention.", "Check CCTV playback and the incident log for the audit week.", "Store manager, checked at the visit."], ["Whether prices are right: shelf-edge labels match the till, promotions scan correctly, and price changes are actioned.", "Scan a sample of 20 lines at the till. 4 means every one correct.", "Store manager, checked at the visit."], ["Tills, scanners, card machines, back-office systems and internet all working, with faults reported.", "Check every till and device is working and any faults have a reference number.", "Store manager, checked at the visit."], ["Online and delivery orders (website and apps such as Deliveroo and Just Eat): picked on time, accurately, with stock and prices kept up to date.", "Check the order history and complaints for the audit week.", "Store manager, checked at the visit."], ["Equipment and building: chillers, freezers, lights, doors, waste collection and repairs reported and followed up.", "Walk the building and check the repairs log. A chiller out of temperature range scores 0.", "Store manager, checked at the visit."]];
+const SECINFO = [["How the store's sales performed in the audit week: against target, last week and last year, by category, commission income, basket size, best and worst sellers, and busy hours.", "Enter the figures for the weekly KPI table. Each check is a Yes or No (was it done?), with a comment and a photo or document as proof. 1.8 is a comment box only.", "Area manager or HR, from the till reports and weekly sales summary."], ["Whether the store is making money on what it sells: gross margin, supplier prices and invoices, VAT, low-margin lines, price increases, markdowns, wastage and labour.", "Enter the figures for the weekly KPI table. Each check is a Yes or No (was it done?), with a comment and a photo or document as proof.", "Area manager or HR, from the back office, invoices and payroll."], ["Whether customers can find what they want: gaps on shelf, the out-of-stock rate, the stockroom, ordering, deliveries and overnight fill.", "Walk the shop floor and stockroom. 4 means everything in place with records to prove it. 0 means not done or no record. Enter the out-of-stock rate in 3.2 for a suggested score.", "Store manager, checked at the visit."], ["Stock that is lost or thrown away: out-of-date stock, wastage records, reductions, damages and known loss.", "Check a sample of dates and the wastage log for the audit week. Out-of-date food on sale scores 0.", "Store manager, checked at the visit."], ["How clean and hygienic the shop, chillers, stockroom, toilets and outside areas are, and whether cleaning schedules are kept.", "Score what you see on the day and the cleaning records for the audit week. 4 means spotless with signed schedules.", "Store manager, checked at the visit."], ["How the shop looks to customers: shelf layout, facings, promotions, signage, planograms and front-of-store displays.", "Score against the planogram and promotion plan. 4 means everything faced up, ticketed and on plan.", "Store manager, checked at the visit."], ["How customers are treated: greeting, queue times, staff knowledge, complaints and how they're handled.", "Watch the tills and shop floor, and check the complaints log. Enter the number of complaints in 7.4 for the KPI table.", "Store manager, checked at the visit."], ["Whether the team is working well: rotas, attendance, training, uniforms, briefings and tasks done on time.", "Check the rota, training records and how the team works during the visit.", "Store manager, checked at the visit."], ["Money handling: till counts, the safe, banking, refunds and voids, and commission services like PayPoint and lottery.", "Count a till and the safe with the manager and check the records. Any unexplained shortfall scores 0 or 1.", "Store manager, checked at the visit."], ["The law and food safety: temperature checks, allergens, age-restricted sales, licences, fire safety and health and safety records.", "Check the logs for every day of the audit week. A missing record or a blocked fire exit scores 0.", "Store manager, checked at the visit."], ["Protecting stock, cash and people: CCTV working and recording, alarms, door security, incident logs and theft prevention.", "Check CCTV playback and the incident log for the audit week.", "Store manager, checked at the visit."], ["Whether prices are right: shelf-edge labels match the till, promotions scan correctly, and price changes are actioned.", "Scan a sample of 20 lines at the till. 4 means every one correct.", "Store manager, checked at the visit."], ["Tills, scanners, card machines, back-office systems and internet all working, with faults reported.", "Check every till and device is working and any faults have a reference number.", "Store manager, checked at the visit."], ["Online and delivery orders (website and apps such as Deliveroo and Just Eat): picked on time, accurately, with stock and prices kept up to date.", "Check the order history and complaints for the audit week.", "Store manager, checked at the visit."], ["Equipment and building: chillers, freezers, lights, doors, waste collection and repairs reported and followed up.", "Walk the building and check the repairs log. A chiller out of temperature range scores 0.", "Store manager, checked at the visit."]];
 function secInfoHtml(i){ const x=SECINFO[i]; if(!x) return ""; const S=SECTIONS[i];
-  return `<div><b>What this section means:</b> ${esc(x[0])}</div><div><b>How to score:</b> ${esc(x[1])} Every check is scored 0 to 4 (4 is fully compliant with evidence, 0 is failed or missing), or N/A when it doesn't apply. Any 0, 1, 2 or N/A needs a comment.</div><div><b>Worth:</b> ${S.w} of the 100 points, across ${S.c.length} checks. <b>Filled in by:</b> ${esc(x[2])}</div>`; }
-function noteBox(k,note){ return `<textarea id="n${kk(k)}" data-nk="${k}" rows="1" placeholder="${needsNote(k)?"Comment required: what did you find?":"What did you find?"}" aria-label="Note for ${k}">${esc(note)}</textarea><button type="button" class="notebtn clearnote" data-clearnote="${k}"${note?"":" hidden"}>Clear comment</button><span class="needc" id="nc${kk(k)}"${needComment(st,k)?"":" hidden"}>Comment needed: scores of 0, 1, 2 and N/A must be explained</span>`; }
-const needsNote = (k,S=st) => { if(TEXTONLY.has(k)) return false; const v=S.s[k]; return v==="na" || (typeof v==="number" && v<=2); };
+  if(!SCORED_SEC(i)) return `<div><b>What this section means:</b> ${esc(x[0])}</div><div><b>How to fill it in:</b> ${esc(x[1])}</div><div><b>Not scored:</b> these are HR/Ops checks. They don't count towards the audit score, don't become tasks and aren't carried into next week. <b>Filled in by:</b> ${esc(x[2])}</div>`;
+  return `<div><b>What this section means:</b> ${esc(x[0])}</div><div><b>How to score:</b> ${esc(x[1])} Every check is scored 0 to 4 (4 is fully compliant with evidence, 0 is failed or missing), or N/A when it doesn't apply. Any 0, 1, 2 or N/A needs a comment.</div><div><b>Worth:</b> ${S.w} points, across ${S.c.length} checks. The audit score adds up sections 3 to 15 (${SCORED_W} points) and shows it out of 100. <b>Filled in by:</b> ${esc(x[2])}</div>`; }
+function noteBox(k,note){ return `<textarea id="n${kk(k)}" data-nk="${k}" rows="1" placeholder="${needsNote(k)?"Comment required: what did you find?":CHECKK(k)?"Comment":"What did you find?"}" aria-label="Note for ${k}">${esc(note)}</textarea><button type="button" class="notebtn clearnote" data-clearnote="${k}"${note?"":" hidden"}>Clear comment</button><span class="needc" id="nc${kk(k)}"${needComment(st,k)?"":" hidden"}>Comment needed: scores of 0, 1, 2 and N/A must be explained</span>`; }
+const needsNote = (k,S=st) => { if(UNSCORED(k)) return false; const v=S.s[k]; return v==="na" || (typeof v==="number" && v<=2); };
 const needComment = (S,k) => needsNote(k,S) && !String((S.notes||{})[k]||"").trim();
 const ALLK = () => ITEMS.map(x=>x.k).concat(OPS.map((_,j)=>"o."+j));
 const missingComments = (S=st) => ALLK().filter(k=>needComment(S,k));
@@ -1841,9 +1895,9 @@ function brandSub(){ const bs=$("brandsub"); if(bs){ const v=`${st.store||"Angel
   const aw=$("auditweek"); if(aw){ const h=`<b>Audit week: Monday to Sunday, ${wk()}.</b> Score what happened in the store during those 7 days. Sales, purchases, the daily sales record and online orders all cover the same week. The visit itself is on ${fmtDate(st.date)}.`; if(aw.innerHTML!==h) aw.innerHTML=h; } }
 function refresh(){ try{ renderFillBy(); }catch(e){}
   brandSub();
-  let total=0, done=0;
-  SECTIONS.forEach((s,i)=>{ const r=secCalc(i); total+=r.score; done+=r.done;
-    $("ss"+i).textContent = r.score.toFixed(1)+" / "+s.w;
+  const ac=auditCalc(); const total=ac.total, done=ac.done;
+  SECTIONS.forEach((s,i)=>{ const r=secCalc(i);
+    $("ss"+i).textContent = r.checks ? "Not scored" : r.score.toFixed(1)+" / "+s.w;
     $("sd"+i).textContent = r.done+"/"+r.n;
     $("sp"+i).style.width = (r.done/r.n*100)+"%";
     const el=$("sec"+i); el.classList.remove("s-good","s-amber","s-bad");
@@ -1859,11 +1913,10 @@ function refresh(){ try{ renderFillBy(); }catch(e){}
     const pc=$("penaltycard"); if(pc){ pc.classList.toggle("pen-on",pn); $("pentitle").textContent = pn ? `${STAGES[sg]}: score ${total.toFixed(1)} is below the pass mark of ${pm}` : `No penalty: score ${total.toFixed(1)} meets the pass mark of ${pm}`;
       $("penbody").textContent = pn ? penText(st.date,total)+(done<TOTAL?` (Provisional: ${done} of ${TOTAL} checks scored.)`:"") : `The Store Manager has met the required standard of ${pm} out of 100.`; } }
   const o=opsCalc();
-  $("opsbar").textContent = "· Operations "+o.score.toFixed(0)+"% ("+o.done+"/"+o.n+")";
-  $("opsscore").textContent = o.score.toFixed(0)+" / 100";
+  $("opsbar").textContent = "· Operations checks "+o.done+"/"+o.n;
+  $("opsscore").textContent = "Not scored";
   $("opsdone").textContent = o.done+"/"+o.n;
   $("opsprog").style.width = (o.done/o.n*100)+"%";
-  const ob=$("opsbox"); ob.classList.remove("s-good","s-amber","s-bad"); if(o.pct!==null) ob.classList.add(o.pct>=.8?"s-good":o.pct>=.6?"s-amber":"s-bad");
 
   renderFindings(); renderSummary(total,done); renderKpiOut(); updNeed(""); renderTasks(); photoNote();
   if($("p-report").classList.contains("on")) renderMgmt();
@@ -1927,26 +1980,48 @@ function renderTasks(){
         <label class="f" for="to${key}">Owner${ownerSel(x.k,"to"+key,a.owner)}</label>
         <label class="f">Deadline${dueBox("td"+key, st.date)}</label>
       </div>
+      ${takenBox(x.k)}
     </div>`;}).join("");
   renderCarry();
   hydrate();
   if(active && $(active)) $(active).focus();
 }
+// "Action taken": the team records what they did before the next visit. It shows on next week's "Check last visit's tasks".
+const TKOPEN = {};
+const hasTaken = k => { const a=st.act[k]||{}, tk=k+"!t"; return !!(a.tstatus || (a.tcomment||"").trim() || (st.photos[tk]||[]).length || ((st.docs||{})[tk]||[]).length); };
+function takenBox(k){ const a=st.act[k]||{}, key=kk(k), tk=k+"!t", open = TKOPEN[k]!==undefined ? TKOPEN[k] : hasTaken(k);
+  return `<div class="takenbox"><button type="button" class="btn sm ghost takenbtn" data-taken="${k}" aria-expanded="${open}" aria-controls="tk${key}">Action taken${a.tstatus?`: ${TK_LABEL[a.tstatus]}`:hasTaken(k)?": recorded":""}</button>
+    <div class="takenpanel stack" id="tk${key}"${open?"":" hidden"}>
+      <p class="tiny muted" style="margin:0">Record what the team did before the next visit. It shows on next week's "Check last visit's tasks".</p>
+      <div class="statusrow tkrow" role="group" aria-label="Action taken">${["done","part","not"].map(v=>`<button type="button" data-tk="${k}" data-ts="${v}" aria-pressed="${a.tstatus===v}">${TK_LABEL[v]}</button>`).join("")}</div>
+      <label class="f" for="tc${key}">What was done<textarea id="tc${key}" data-ak="${k}" data-af="tcomment" rows="2" placeholder="e.g. Aisle 3 re-faced on Tuesday, photo added">${esc(a.tcomment||"")}</textarea></label>
+      <div class="media" id="ph${kk(tk)}">${mediaHtml(tk)}</div>
+      ${a.tby||a.tat?`<span class="tiny muted">Last updated by ${esc(a.tby||"")}${a.tat?", "+esc(fmtWhen(a.tat)):""}</span>`:""}
+    </div></div>`; }
+function stampTaken(k){ const a=(st.act[k] ||= {}); a.tby=takenWho(); a.tat=Date.now(); }
 let OWNF = null;
 function ownfGet(){ if(OWNF) return OWNF; let v=""; try{ v=localStorage.getItem("ownf")||""; }catch(e){} if(["All",...ROLE_OWNERS].includes(v)) return OWNF=v; return role==="team" ? "Store manager" : "All"; }
 const ownOk = o => ownfGet()==="All" || o===ownfGet();
 function renderOwnFilter(){ const el=$("ownf"); if(!el) return; const cur=ownfGet(), n={All:0};
   taskList().forEach(x=>{ const o=normOwner((st.act[x.k]||{}).owner,x.k); n[o]=(n[o]||0)+1; n.All++; });
-  (st.carry||[]).forEach(x=>{ const o=normOwner(x.owner,x.k); n[o]=(n[o]||0)+1; n.All++; });
+  liveCarry().forEach(x=>{ const o=normOwner(x.owner,x.k); n[o]=(n[o]||0)+1; n.All++; });
   const h=`<span class="tiny muted">Show tasks for</span>${["All",...ROLE_OWNERS].map(r=>`<button type="button" data-ownf="${r}" aria-pressed="${r===cur}">${r} <b>${n[r]||0}</b></button>`).join("")}`;
   if(el.innerHTML!==h) el.innerHTML=h; }
-function renderCarryHead(){ const c=st.carry; const m=c.filter(x=>x.status).length; $("carrysum").textContent = c.length ? `${m} of ${c.length} checked` : "";
+function renderCarryHead(){ const cc=document.querySelector("[data-carrycard]"); if(cc){ const hide=!carryOn(); if(cc.hidden!==hide){ cc.hidden=hide; if(hide && cc.classList.contains("open")){ setFold(cc,false); const tf=cc.nextElementSibling; if(tf && tf.classList.contains("fold")) setFold(tf,true); } } }
+  const c=liveCarry(); const m=c.filter(x=>x.status).length; $("carrysum").textContent = c.length ? `${m} of ${c.length} checked` : "";
   const cd=$("carrydue"); if(cd){ const d=c.length ? dueTxt(c[0].from) : ""; cd.hidden=!d; const tx = d ? `Action these before starting next week's tasks. Due by ${d}` : ""; if(cd.textContent!==tx) cd.textContent=tx; } }
 const isPri = x => x.obs || (typeof x.v==="number" && x.v<=3);
 const obsHi = x => x.obs && (x.pri ? x.pri==="high" : x.by!=="sm");
 const isTop = x => obsHi(x) || x.v===0;
 const proofKey = x => x.k+"!p";
-function proofHtml(x){ const k=proofKey(x), ph=st.photos[k]||[], dc=(st.docs||{})[k]||[], need=(x.status==="done"||x.status==="part") && !ph.length && !dc.length;
+const TK_LABEL = {done:"Done", part:"Partly done", not:"Not done"};
+const TK_CLS = {done:"r-good", part:"r-ni", not:"r-poor"};
+const takenWho = () => ({owner:"Super admin", super:"HR", team:"Store manager"})[role] || "";
+// What the team recorded with "Action taken" during the week, shown on next week's check.
+function takenHtml(x){ const t=x.taken; if(!t) return "";
+  const ph=t.photos||[], dc=t.docs||[];
+  return `<div class="takenshow"><div><b>Action taken by the team</b> ${t.status?`<span class="pill ${TK_CLS[t.status]||"r-mut"}">${TK_LABEL[t.status]||""}</span>`:""}${t.by||t.at?` <span class="tiny muted">${esc(t.by||"")}${t.at?(t.by?", ":"")+esc(fmtWhen(t.at)):""}</span>`:""}</div>${(t.comment||"").trim()?`<div>${esc(t.comment)}</div>`:""}${ph.length||dc.length?`<div class="media">${ph.map((p,j)=>`<span class="thumb"><img ${imgSrc(p)} alt="Proof photo ${j+1}" data-view="1" loading="lazy"></span>`).join("")}${docChips("_",{docs:{_:dc}},false)}</div>`:""}</div>`; }
+function proofHtml(x){ const k=proofKey(x), ph=st.photos[k]||[], dc=(st.docs||{})[k]||[], tp=x.taken?((x.taken.photos||[]).length+(x.taken.docs||[]).length):0, need=(x.status==="done"||x.status==="part") && !ph.length && !dc.length && !tp;
   return `<div class="proof"><div class="proofhead"><b>Proof it's fixed</b>${need?' <span class="needc">Add a photo to prove it</span>':ph.length?` <span class="tiny" style="color:var(--good);font-weight:600">${ph.length} photo${ph.length>1?"s":""} added</span>`:' <span class="tiny muted">Photo of the fix, added by whoever marks it</span>'}</div>${ph.length||dc.length?`<div class="media">${thumbs(k)}${docChips(k)}</div>`:""}<div class="proofadd">${photoLabel(k).replace("+ Add photo","+ Add proof photo")}${docLabel(k)}</div></div>`; }
 function refreshFirst(){ if($("firstdlg").classList.contains("on") && firstCheck.list){ $("firstlist").innerHTML = firstCheck.list.map(i=>carryCard(st.carry[i],i,"fc")).join(""); hydrate(); applyLock(); } }
 function carryCard(x,i,pre){ return `<div class="card finding ${x.weeks>=3?"":x.status==="done"?"sev3":"sev2"} stack">
@@ -1955,6 +2030,7 @@ function carryCard(x,i,pre){ return `<div class="card finding ${x.weeks>=3?"":x.
       ${x.action?`<span>${esc(x.action)}</span>`:""}
       ${x.note?`<span class="muted">Found: ${esc(x.note)}</span>`:""}
       ${(x.photos||[]).length||(x.docs||[]).length?`<div class="media">${(x.photos||[]).map((p,j)=>`<span class="thumb"><img ${imgSrc(p)} alt="Photo ${j+1}" data-view="1" loading="lazy"></span>`).join("")}${docChips("_",{docs:{_:x.docs||[]}},false)}</div>`:""}
+      ${takenHtml(x)}
       ${proofHtml(x)}
       <div class="statusrow" role="group" aria-label="Status for ${esc(x.code)}">
         <button type="button" data-ci="${i}" data-st="done" aria-pressed="${x.status==="done"}">Done</button>
@@ -1963,7 +2039,7 @@ function carryCard(x,i,pre){ return `<div class="card finding ${x.weeks>=3?"":x.
       </div>
       <input type="text" id="${pre}${i}" data-cn="${i}" value="${esc(x.comment||"")}" placeholder="${x.status==="part"||x.status==="not"?"Comment: what's still left to do?":"Comment (optional)"}" aria-label="Comment for ${esc(x.code)}">
     </div>`; }
-function carryOrder(){ return st.carry.map((x,i)=>i).sort((a,b)=>{ const A=st.carry[a],B=st.carry[b]; const pa=isPri(A)?0:1, pb=isPri(B)?0:1; if(pa!==pb) return pa-pb; return obsRank(A)-obsRank(B); }); }
+function carryOrder(){ return st.carry.map((x,i)=>i).filter(i=>carryOn() && !UNSCORED(st.carry[i].k)).sort((a,b)=>{ const A=st.carry[a],B=st.carry[b]; const pa=isPri(A)?0:1, pb=isPri(B)?0:1; if(pa!==pb) return pa-pb; return obsRank(A)-obsRank(B); }); }
 let firstShown=false;
 function firstCheck(force){
   const pend=carryOrder().filter(i=>isTop(st.carry[i]) && !st.carry[i].status);
@@ -1977,9 +2053,9 @@ function firstCheck(force){
 }
 function renderCarry(){
   renderCarryHead();
-  const c=st.carry;
+  const c=st.carry, nLive=liveCarry().length;
   if(true){ const ord=carryOrder().filter(i=>ownOk(normOwner(c[i].owner,c[i].k))), cb=bucketBar(ord.map(i=>({b:bucketOf(c[i]), done:!!c[i].status})), "c");
-    $("carrylist").innerHTML = c.length && !ord.length ? `<div class="empty muted">No tasks from last visit for ${esc(ownfGet())}.</div>` : c.length ? cb.html + ord.filter(i=>bucketOf(c[i])===cb.cur).map(i=>carryCard(c[i],i,"cc")).join("") : `<div class="empty muted">Nothing to check yet. After you finish a visit, its tasks show up here at the next one.</div>`; return; }
+    $("carrylist").innerHTML = nLive && !ord.length ? `<div class="empty muted">No tasks from last visit for ${esc(ownfGet())}.</div>` : nLive ? cb.html + ord.filter(i=>bucketOf(c[i])===cb.cur).map(i=>carryCard(c[i],i,"cc")).join("") : `<div class="empty muted">Nothing to check yet. After you finish a visit, its tasks show up here at the next one.</div>`; return; }
   $("carrylist").innerHTML = c.length ? c.map((x,i)=>`<div class="card finding ${x.weeks>=3?"":x.status==="done"?"sev3":"sev2"} stack">
       <div class="cardhead"><h3>${esc(x.code)} ${esc(x.text)}</h3>${x.weeks>=3?`<span class="pill r-crit">Repeat failure, ${x.weeks} visits: escalate</span>`:x.weeks===2?`<span class="pill r-ni">2nd visit running</span>`:""}</div>
       <span class="tiny muted">Set ${fmtDate(x.from)} · ${x.obs?"observation":"scored "+x.v} · owner ${esc(x.owner||"not set")} · due ${fmtDate(x.due)}</span>
@@ -2000,16 +2076,16 @@ function taskText(){
   const out=[`${st.store} - tasks before next visit`, `Set by ${st.auditor||"Area manager"} on ${fmtDate(st.date)}. Please complete and send photo evidence.`, ""];
   if(!t.length) out.push("No tasks this week. Well done.");
   t.forEach((x,i)=>{ const a=st.act[x.k]||{}; out.push(`${i+1}. ${x.text}`); if(st.notes[x.k]) out.push(`   Comment: ${st.notes[x.k]}`); if(a.action) out.push(`   To do: ${a.action}`); out.push(`   Owner: ${normOwner(a.owner,x.k)} | Due: ${dueTxt(st.date)}`); const np=(st.photos[x.k]||[]).length; if(np) out.push(`   Photos: ${np} (see the task sheet)`); });
-  const open=st.carry.filter(c=>c.status==="not"||c.status==="part");
+  const open=liveCarry().filter(c=>c.status==="not"||c.status==="part");
   if(open.length){ out.push("","Still open from last visit:"); open.forEach(c=>{ out.push(` - ${c.text}${c.weeks>=2?` (${c.weeks} visits running)`:""}`); if(c.comment) out.push(`   Comment: ${c.comment}`); if((c.photos||[]).length) out.push(`   Photos: ${c.photos.length} (see the task sheet)`); }); }
   return out.join("\n");
 }
 
 /* ---------- summary & KPIs (unchanged logic) ---------- */
 function renderSummary(total,done){
-  $("sumbody").innerHTML = SECTIONS.map((s,i)=>{ const r=secCalc(i); return `<tr${i<2?' class="privrow"':""}><td>${i+1}. ${esc(s.n)}</td><td class="r num">${r.done}/${r.n}</td><td class="r num">${r.score.toFixed(1)}</td><td class="r num">${s.w}</td></tr>`; }).join("");
+  $("sumbody").innerHTML = SECTIONS.map((s,i)=>{ const r=secCalc(i); return r.checks ? `<tr class="privrow"><td>${i+1}. ${esc(s.n)} <span class="tiny muted">(checks, not scored)</span></td><td class="r num">${r.done}/${r.n}</td><td class="r num">${r.yes} yes</td><td class="r num">–</td></tr>` : `<tr><td>${i+1}. ${esc(s.n)}</td><td class="r num">${r.done}/${r.n}</td><td class="r num">${r.score.toFixed(1)}</td><td class="r num">${s.w}</td></tr>`; }).join("");
   $("sumdone").textContent = done+"/"+TOTAL; $("sumtotal").textContent = total.toFixed(1); $("sumhead").textContent = `${total.toFixed(1)} / 100`;
-  const o=opsCalc(); $("sumopsdone").textContent=o.done+"/"+o.n; $("sumops").textContent=o.score.toFixed(0);
+  const o=opsCalc(); $("sumopsdone").textContent=o.done+"/"+o.n; $("sumops").textContent=o.yes+" yes";
 }
 function renderKpiInputs(){ if(!$("kpiinputs")) return;
   $("kpiinputs").innerHTML = KPIS.map(([k,l])=>`<label class="f" for="k_${k}">${esc(l)}<input type="number" inputmode="decimal" step="any" id="k_${k}" data-kk="${k}" value="${esc(st.kpi[k]||"")}"></label>`).join("");
@@ -2079,8 +2155,8 @@ function renderKpiOut(){ renderKpiTable(); if(!$("kpiout")) return;
 
 /* ---------- daily sales record ---------- */
 function renderDsr(){
-  const h=st.dsrHR||{}; $("dsr_done").checked=!!h.done; $("dsr_issues").value=h.issues||""; $("dsr_by").value=h.by||""; dsrHead(); }
-function dsrHead(){ const h=st.dsrHR||{}; const e=$("dsrdays"); e.textContent = h.done ? (h.issues&&h.issues.trim() ? "Checked, issues noted" : "Checked, no issues") : "Not checked yet"; e.className = "pill "+(h.done ? (h.issues&&h.issues.trim()?"r-ni":"r-good") : "r-mut"); }
+  const h=st.dsrHR||{}; document.querySelectorAll("[data-dsrv]").forEach(b=>b.setAttribute("aria-pressed", String(h.done===(b.dataset.dsrv==="yes") && (h.done===true||h.done===false)))); $("dsr_issues").value=h.issues||""; $("dsr_by").value=h.by||""; renderMedia("o.dsr"); dsrHead(); }
+function dsrHead(){ const h=st.dsrHR||{}; const e=$("dsrdays"); e.textContent = h.done ? (h.issues&&h.issues.trim() ? "Checked, issues noted" : "Checked, no issues") : h.done===false ? "Not checked (No)" : "Not checked yet"; e.className = "pill "+(h.done ? (h.issues&&h.issues.trim()?"r-ni":"r-good") : h.done===false ? "r-poor" : "r-mut"); }
 function renderDsrOld(){
   const f=cfg.dsrFields;
   $("dsrtable").innerHTML = `<thead><tr><th>Field</th>${DAYS.map(d=>`<th class="r">${d}</th>`).join("")}<th class="r">Week</th></tr></thead><tbody>`+
@@ -2186,12 +2262,14 @@ function purTrendSvg(){
 }
 
 /* ---------- week history & management report ---------- */
+// Operations used to have a % score; weeks under today's rules show how many checks were done instead.
+const opsTxt = w => w.ops!==null && w.ops!==undefined ? w.ops+"%" : w.opsN ? `${w.opsDone||0}/${w.opsN} checked` : "–";
 function computeSum(S){
-  let total=0, done=0;
-  const secPct = SECTIONS.map((s,i)=>{ const r=secCalc(i,S); total+=r.score; done+=r.done; return r.pct===null?null:Math.round(r.pct*100); });
-  const o=opsCalc(S); const carry=S.carry||[]; const kp=k=>n0(S.kpi[k]);
-  return {scores:Object.assign({},S.s), date:S.date, visit:visitLabel(S), time:S.time||"", manager:S.manager, auditor:S.auditor, total:+total.toFixed(1), done, ops:Math.round(o.score), opsDone:o.done,
-    opsPct:o.pct===null?null:Math.round(o.pct*100), secPct,
+  const ac=auditCalc(S); const total=ac.total, done=ac.done;
+  const secPct = SECTIONS.map((s,i)=>{ const r=secCalc(i,S); return r.pct===null?null:Math.round(r.pct*100); });
+  const o=opsCalc(S); const carry=liveCarry(S); const kp=k=>n0(S.kpi[k]);
+  return {scores:Object.assign({},S.s), date:S.date, visit:visitLabel(S), time:S.time||"", manager:S.manager, auditor:S.auditor, total:+total.toFixed(1), done, ops:null, opsDone:o.done, opsYes:o.yes, opsN:o.n,
+    opsPct:null, secPct,
     issues: taskList(S).map(t=>({k:t.k, code:t.code, text:t.text, v:t.v, obs:!!t.obs, note:S.notes[t.k]||"", photos:(S.photos[t.k]||[]).slice(0,4)})),
     carryN:carry.length, carryDone:carry.filter(c=>c.status==="done").length, carryPart:carry.filter(c=>c.status==="part").length,
     carryNot:carry.filter(c=>c.status==="not").length, repeat:carry.filter(c=>c.weeks>=3).map(c=>`${c.code} ${c.text} (${c.weeks} visits)`),
@@ -2242,7 +2320,7 @@ async function switchSlot(to){ if(to===slot) return;
   if(to!=="draft"){ try{ const pv=prevSlotOf(to); const D = slot===pv ? st : (await loadSlot(pv)); if(D) S.carry = mergeCarry(buildCarry(normalize(Object.assign(blank(), JSON.parse(JSON.stringify(D))))), S.carry); }catch(e){} }
   slot=to; st=normalize(Object.assign(blank(), S)); lsSet(LSK(), st); prevCache={id:null,st:null}; firstShown=true; lastLogged=JSON.parse(lean(st));
   init(); renderMgmt(); applyLock(); renderSlotBar(); window.scrollTo(0,0);
-  if(to!=="draft" && (st.carry||[]).length && typeof firstCheck==="function"){ firstShown=false; setTimeout(()=>firstCheck(),400); }
+  if(to!=="draft" && liveCarry().length && typeof firstCheck==="function"){ firstShown=false; setTimeout(()=>firstCheck(),400); }
   toast(to!=="draft" ? `Now entering next week: ${wkRange(weekStart(st.date))}.` : `Back to the week of ${wkRange(weekStart(st.date))}.`); }
 async function startNextWeek(){ if(!canStartNext()) return;
   const L=openSlots(), last=L[L.length-1], sl = !nextDate ? "next" : "next"+(L.length);
@@ -2256,17 +2334,19 @@ async function startNextWeek(){ if(!canStartNext()) return;
   await switchSlot(sl); }
 // Tasks a week hands on to the next one. Works on any week's data (S), so next week can preview them early.
 function buildCarry(S){
-  const prev = S.carry||[]; const pm = carryMap(S); const tasks = taskList(S); const due = nextSat(S.date);
+  const prev = carryOn(S) ? (S.carry||[]) : []; const pm = carryMap({carry:prev}); const tasks = taskList(S); const due = nextSat(S.date);
   const act=S.act||{}, notes=S.notes||{}, photos=S.photos||{}, sc=S.s||{};
-  const carry = tasks.map(t=>{ const p=pm[t.k]; const a=act[t.k]||{};
-    return {k:t.k, code:t.code, by:t.by, pri:t.pri, text:t.text, v:t.v, note:notes[t.k]||"", action:a.action||"", owner:normOwner(a.owner,t.k), due:dueTs(S.date), weeks:p?(p.weeks||1)+1:1, obs:!!t.obs, from:S.date, photos:(photos[t.k]||[]).slice(0,3), docs:((S.docs||{})[t.k]||[]).slice(0,4), status:""}; });
-  prev.forEach(c=>{ if(c.status==="done" || tasks.some(t=>t.k===c.k)) return; const v=sc[c.k]; if(v==="na" || (typeof v==="number" && v>=4)) return;
-    carry.push(Object.assign({}, c, {weeks:(c.weeks||1)+1, status:"", comment:""})); });
+  const carry = tasks.map(t=>{ const p=pm[t.k]; const a=act[t.k]||{}; const tk=t.k+"!t";
+    const taken = (a.tstatus || (a.tcomment||"").trim() || (photos[tk]||[]).length || ((S.docs||{})[tk]||[]).length) ? {status:a.tstatus||"", comment:a.tcomment||"", by:a.tby||"", at:a.tat||0, photos:(photos[tk]||[]).slice(0,6), docs:((S.docs||{})[tk]||[]).slice(0,6)} : null;
+    return {k:t.k, code:t.code, by:t.by, pri:t.pri, text:t.text, v:t.v, note:notes[t.k]||"", action:a.action||"", owner:normOwner(a.owner,t.k), due:dueTs(S.date), weeks:p?(p.weeks||1)+1:1, obs:!!t.obs, from:S.date, photos:(photos[t.k]||[]).slice(0,3), docs:((S.docs||{})[t.k]||[]).slice(0,4), status:a.tstatus||"", taken}; });
+  prev.forEach(c=>{ if(UNSCORED(c.k) || c.status==="done" || tasks.some(t=>t.k===c.k)) return; const v=sc[c.k]; if(v==="na" || (typeof v==="number" && v>=4)) return;
+    carry.push(Object.assign({}, c, {weeks:(c.weeks||1)+1, status:"", comment:"", own:false, taken:null})); });
   return carry;
 }
 // Keep ticks and comments already made on next week's copy of the tasks.
+// A status set at the check itself (own) wins; otherwise the status the team gave with "Action taken" is used.
 function mergeCarry(fresh, old){ const m={}; (old||[]).forEach(c=>m[c.k]=c);
-  return fresh.map(c=>{ const o=m[c.k]; return o ? Object.assign({}, c, {status:o.status||"", comment:o.comment||""}) : c; }); }
+  return fresh.map(c=>{ const o=m[c.k]; return o ? Object.assign({}, c, {status: o.own ? (o.status||"") : (c.status || o.status || ""), comment:o.comment||"", own:!!o.own}) : c; }); }
 async function startNext(){
   if(!OWNER()){ toast("Only a super admin can approve and finish a visit."); return; }
   if(slot!=="draft"){ toast("Switch to the earlier week to approve it. Next week is approved after that."); return; }
@@ -2301,17 +2381,19 @@ function scoreSvg(d){
   const x=i=> n===1 ? (L+W-R)/2 : L+(W-L-R)*i/(n-1);
   let g=""; [0,25,50,75,100].forEach(v=>{ g+=`<line class="grid" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`; });
   [[90,"Good"],[70,"Poor"]].forEach(([v,l])=>{ g+=`<line class="ref" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/><text x="${W-R+4}" y="${y(v)+4}">${l}</text>`; });
-  const line=(k,cls)=>{ const pts=d.map((p,i)=>[x(i),y(p[k]||0)]); return (n>1?`<path class="${cls}" d="M${pts.map(p=>p.join(",")).join(" L")}"/>`:""); };
+  const hasOps = p => typeof p.ops==="number";
+  const line=(k,cls)=>{ const pts=d.map((p,i)=>[i,x(i),y(p[k]||0)]).filter(q=>k!=="ops"||hasOps(d[q[0]])).map(q=>[q[1],q[2]]); return (pts.length>1?`<path class="${cls}" d="M${pts.map(p=>p.join(",")).join(" L")}"/>`:""); };
   g+=line("total","l1")+line("ops","l2");
-  d.forEach((p,i)=>{ g+=`<circle class="d1" cx="${x(i)}" cy="${y(p.total||0)}" r="5"><title>${p.label}: audit ${p.total} / 100</title></circle><circle class="d2" cx="${x(i)}" cy="${y(p.ops||0)}" r="5"><title>${p.label}: operations ${p.ops} / 100</title></circle>`;
+  d.forEach((p,i)=>{ g+=`<circle class="d1" cx="${x(i)}" cy="${y(p.total||0)}" r="5"><title>${p.label}: audit ${p.total} / 100</title></circle>${hasOps(p)?`<circle class="d2" cx="${x(i)}" cy="${y(p.ops||0)}" r="5"><title>${p.label}: operations ${p.ops} / 100</title></circle>`:""}`;
     if(n<=10 || i%Math.ceil(n/8)===0 || i===n-1) g+=`<text x="${x(i)}" y="${H-10}" text-anchor="middle">${p.label}${p.cur?"*":""}</text>`; });
   const last=d[n-1]; g+=`<text class="vl" x="${x(n-1)}" y="${y(last.total)-10}" text-anchor="middle">${last.total}</text>`;
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Audit and operations score by week">${g}</svg>
-    <div class="key"><span><i style="background:var(--accent)"></i>Audit score (of 100)</span><span><i style="background:var(--series2)"></i>Operations score (of 100)</span>${last.cur?"<span>* this visit, not finished</span>":""}</div>`;
+    <div class="key"><span><i style="background:var(--accent)"></i>Audit score (of 100)</span>${d.some(hasOps)?`<span><i style="background:var(--series2)"></i>Operations score (of 100, older weeks only)</span>`:""}${last.cur?"<span>* this visit, not finished</span>":""}</div>`;
 }
 function renderMgmt(){
   renderKpiTable(); renderSlotBar(); const d=mgmtSeries();
   $("wkcount").textContent = `${weeks.length} week${weeks.length===1?"":"s"} saved`;
+  { const b=$("dl_weekly"), v=`Download weekly report (PDF): ${wkRange(weekStart(st.date))}`; if(b && b.textContent!==v) b.textContent=v; }
   const RIC={"star": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z\"/></svg>", "cog": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z\"/><path d=\"M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z\"/></svg>", "alert": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z\"/><path d=\"M12 9v4M12 17h.01\"/></svg>", "bug": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 11l3 3L22 4\"/><path d=\"M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11\"/></svg>", "pound": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M18 7a4 4 0 0 0-7.5-1.5C10 7 10 9 10 12v3a4 4 0 0 1-2 4h11M6 13h8\"/></svg>", "cart": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"20\" r=\"1.5\"/><circle cx=\"18\" cy=\"20\" r=\"1.5\"/><path d=\"M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.6L21 7H6\"/></svg>"}, tic=k=>`<i class="tic" aria-hidden="true">${RIC[k]}</i>`, tone=(v,good,ok)=>v===null||v===undefined?"t-info":v>=good?"t-good":v>=ok?"t-amber":"t-bad";
   { const hm=$("rheromt"); if(hm) hm.innerHTML = d.length ? (()=>{ const L=d[d.length-1]; return `<span>Audit week <b>${esc(wk(L.date))}</b></span><span>Score <b>${L.total}</b> · ${rating(L.total)[0]}</span><span>${L.cur?"Awaiting approval":"Approved"}</span><span>${weeks.length} week${weeks.length===1?"":"s"} saved</span>`; })() : `<span>No weeks saved yet</span>`; }
   if(!d.length){ $("mgmtempty").innerHTML=`<div class="empty muted">No weeks yet. Finish your first visit on the Summary tab and it appears here.</div>`; ["mgmttiles","scorechart","mgmtcompare","mgmttable","mgmtheat","mgmtpur"].forEach(k=>$(k).innerHTML=""); return; }
@@ -2333,7 +2415,7 @@ function renderMgmt(){
   $("mgmttiles").innerHTML = `<p class="tiny muted" style="margin:0">${cur.cur?"This visit, not approved yet":"Latest approved week"}: audit week ${esc(wk(cur.date))}, visited ${esc(cur.label)}${prev?`. Compared with ${esc(prev.label)}`:""}.</p>
     <div class="tiles">
       <div class="tile ${tone(cur.total,95,80)}">${tic("star")}<span>Audit score</span><strong class="num">${cur.total}</strong> <b class="pill ${rating(cur.total)[1]}" style="display:inline-block;vertical-align:4px">${rating(cur.total)[0]}</b>${delta!==null?`<em class="tdelta ${delta>=0?"up":"down"}">${delta>=0?"+":""}${delta.toFixed(1)} on last week</em>`:""}</div>
-      <div class="tile ${tone(cur.ops,90,70)}">${tic("cog")}<span>Operations</span><strong class="num">${cur.ops}%</strong>${prev?`<em class="tdelta ${cur.ops>=prev.ops?"up":"down"}">was ${prev.ops}%</em>`:""}</div>
+      ${typeof cur.ops==="number" ? `<div class="tile ${tone(cur.ops,90,70)}">${tic("cog")}<span>Operations</span><strong class="num">${cur.ops}%</strong>${prev?`<em class="tdelta ${cur.ops>=prev.ops?"up":"down"}">was ${opsTxt(prev)}</em>`:""}</div>` : `<div class="tile ${cur.opsN?tone((cur.opsDone||0)/cur.opsN,.9,.6):"t-info"}">${tic("cog")}<span>Operations checks</span><strong class="num">${cur.opsN?`${cur.opsDone||0}/${cur.opsN}`:"–"}</strong><em class="tdelta">checked, not scored</em></div>`}
       <div class="tile ${cur.issues.length===0?"t-good":fresh.length?"t-bad":"t-amber"}">${tic("alert")}<span>Issues found</span><strong class="num">${cur.issues.length}</strong><em class="tdelta">${fresh.length} new, ${still.length} still open</em></div>
       <div class="tile ${cur.carryN?tone(cur.carryDone/cur.carryN,.9,.6):"t-info"}">${tic("bug")}<span>Last visit's tasks done</span><strong class="num">${cur.carryN?`${Math.round(cur.carryDone/cur.carryN*100)}%`:"–"}</strong><em class="tdelta">${cur.carryN?`${cur.carryDone} of ${cur.carryN}`:"no tasks carried"}</em></div>
       <div class="tile ${tone(sv,1,.9)}">${tic("pound")}<span>Sales vs target</span><strong class="num ${sv===null?"":sv>=1?"up":"down"}">${sv===null?"–":Math.round(sv*100)+"%"}</strong><em class="tdelta">${sv===null?"no figures yet":`${gbp(cur.sales)} of ${gbp(cur.target)}`}</em></div>
@@ -2349,9 +2431,9 @@ function renderMgmt(){
     </div>`;
   const rows=d.slice().reverse();
   $("mgmttable").innerHTML = `<h2 style="font-size:17px;margin-bottom:8px">Week by week</h2><table><thead><tr><th>Week</th><th class="r">Audit</th><th>Rating</th><th>Penalty</th><th class="r">Ops</th><th class="r">Issues</th><th class="r">Tasks done</th><th class="r">Purchases vs budget</th><th class="r">Sales vs target</th></tr></thead><tbody>${rows.map(w=>{ const pb=w.pur&&w.pur.budget?w.pur.spent/w.pur.budget:null; const sv=w.sales!==null&&w.target?w.sales/w.target:null;
-    return `<tr><td class="num">${w.label}${w.cur?"*":""}<br><span class="tiny muted">${esc(w.visit||"")}${w.submitted?" · submitted":""}</span></td><td class="r num"><b>${w.total}</b></td><td><span class="pill ${rating(w.total)[1]}">${rating(w.total)[0]}</span></td><td>${isPen(w.total)?`<span class="pill r-crit" title="${STAGES[stageFor(w.date||"",w.total)]}">${["Informal","1st written","Final written","Dismissal"][stageFor(w.date||"",w.total)]}</span>`:`<span class="pill r-good">None</span>`}</td><td class="r num">${w.ops}%</td><td class="r num">${w.issues.length}</td><td class="r num">${w.carryN?`${w.carryDone}/${w.carryN}`:"–"}</td><td class="r num ${pb!==null&&pb>1?"down":""}">${pb!==null?Math.round(pb*100)+"%":"–"}</td><td class="r num ${sv!==null?(sv>=1?"up":"down"):""}">${sv!==null?Math.round(sv*100)+"%":"–"}</td></tr>`; }).join("")}</tbody></table>${rows.some(w=>w.cur)?`<p class="tiny muted" style="margin:6px 0 0">* this visit, not finished yet</p>`:""}`;
+    return `<tr><td class="num">${w.label}${w.cur?"*":""}<br><span class="tiny muted">${esc(w.visit||"")}${w.submitted?" · submitted":""}</span></td><td class="r num"><b>${w.total}</b></td><td><span class="pill ${rating(w.total)[1]}">${rating(w.total)[0]}</span></td><td>${isPen(w.total)?`<span class="pill r-crit" title="${STAGES[stageFor(w.date||"",w.total)]}">${["Informal","1st written","Final written","Dismissal"][stageFor(w.date||"",w.total)]}</span>`:`<span class="pill r-good">None</span>`}</td><td class="r num">${opsTxt(w)}</td><td class="r num">${w.issues.length}</td><td class="r num">${w.carryN?`${w.carryDone}/${w.carryN}`:"–"}</td><td class="r num ${pb!==null&&pb>1?"down":""}">${pb!==null?Math.round(pb*100)+"%":"–"}</td><td class="r num ${sv!==null?(sv>=1?"up":"down"):""}">${sv!==null?Math.round(sv*100)+"%":"–"}</td></tr>`; }).join("")}</tbody></table>${rows.some(w=>w.cur)?`<p class="tiny muted" style="margin:6px 0 0">* this visit, not finished yet</p>`:""}`;
   const hw=d.slice(-6); const cell=v=>v===null||v===undefined?`<td class="heat muted">–</td>`:`<td class="heat ${v>=80?"h-good":v>=60?"h-amber":"h-bad"}">${v}%</td>`;
-  $("mgmtheat").innerHTML = `<h2 style="font-size:17px;margin-bottom:4px">Section results over time</h2><p class="tiny muted" style="margin:0 0 8px">Share of available points earned in each section. Green 80% and over, amber 60 to 79%, red below 60%.</p><table><thead><tr><th>Section</th>${hw.map(w=>`<th class="r">${w.label}${w.cur?"*":""}</th>`).join("")}</tr></thead><tbody>${SECTIONS.map((s,i)=>`<tr><td>${i+1}. ${esc(s.n)}</td>${hw.map(w=>cell(w.secPct[i])).join("")}</tr>`).join("")}<tr><td><b>Operations</b></td>${hw.map(w=>cell(w.opsPct)).join("")}</tr></tbody></table>`;
+  $("mgmtheat").innerHTML = `<h2 style="font-size:17px;margin-bottom:4px">Section results over time</h2><p class="tiny muted" style="margin:0 0 8px">Share of available points earned in each section. Green 80% and over, amber 60 to 79%, red below 60%.</p><table><thead><tr><th>Section</th>${hw.map(w=>`<th class="r">${w.label}${w.cur?"*":""}</th>`).join("")}</tr></thead><tbody>${SECTIONS.map((s,i)=>`<tr><td>${i+1}. ${esc(s.n)}</td>${hw.map(w=>cell(w.secPct[i])).join("")}</tr>`).join("")}${hw.some(w=>typeof w.opsPct==="number")?`<tr><td><b>Operations</b></td>${hw.map(w=>cell(w.opsPct)).join("")}</tr>`:""}</tbody></table>`;
   $("mgmtpur").innerHTML = `<h2 style="font-size:17px">Purchases against budget</h2>${purTrendSvg()}`; rpInfo();
   hydrate();
 }
@@ -2360,7 +2442,7 @@ function mgmtText(){
   const cur=d[d.length-1], prev=d.length>1?d[d.length-2]:null;
   const out=[`ANGEL SUPERMARKET: WEEKLY PROGRESS REPORT`, `Store: ${st.store}`, `Area manager: ${st.auditor||"-"}`, `Audit week: ${wk(cur.date)} (visited ${cur.label})${cur.cur?", visit in progress":""}`, ""];
   out.push(`Audit score: ${cur.total} / 100 (${rating(cur.total)[0]})${prev?`, ${cur.total-prev.total>=0?"up":"down"} ${Math.abs(cur.total-prev.total).toFixed(1)} on ${prev.label}`:""}`);
-  out.push(`Operations score: ${cur.ops} / 100${prev?` (was ${prev.ops})`:""}`);
+  out.push(`Operations checks: ${opsTxt(cur)}${prev?` (was ${opsTxt(prev)})`:""}`);
   out.push(`Issues found (scored below 4): ${cur.issues.length}${prev?` (was ${prev.issues.length})`:""}`);
   if(cur.carryN) out.push(`Last visit's tasks: ${cur.carryDone} done, ${cur.carryPart} partly done, ${cur.carryNot} not done, out of ${cur.carryN}`);
   if(cur.pur && cur.pur.budget) out.push(`Purchases: ${gbp(cur.pur.spent)} against ${gbp(cur.pur.budget)} budget (${Math.round(cur.pur.spent/cur.pur.budget*100)}%)${cur.pur.store!==undefined?`. Store ${gbp(cur.pur.store)}, Cash & Carry ${gbp(cur.pur.cc)}`:""}`);
@@ -2374,14 +2456,14 @@ function mgmtText(){
   cur.issues.forEach(x=>out.push(` [${x.obs?"obs":x.v}] ${x.code} ${x.text}${prevK.has(x.k)?" (also last week)":""}${x.note?` - ${x.note}`:""}`));
   if(prev){ const fx=prev.issues.filter(x=>cur.scores&&(cur.scores[x.k]==="na"||cur.scores[x.k]>=4)); out.push("",`FIXED SINCE ${prev.label.toUpperCase()}:`); if(!fx.length) out.push(" None"); fx.forEach(x=>out.push(` ${x.code} ${x.text}`)); }
   out.push("","WEEK BY WEEK (audit / ops / issues / tasks done / purchases vs budget):");
-  d.forEach(w=>out.push(` ${w.label}${w.cur?"*":""}: ${w.total} / ${w.ops}% / ${w.issues.length} / ${w.carryN?w.carryDone+"/"+w.carryN:"-"} / ${w.pur&&w.pur.budget?Math.round(w.pur.spent/w.pur.budget*100)+"%":"-"}`));
+  d.forEach(w=>out.push(` ${w.label}${w.cur?"*":""}: ${w.total} / ${opsTxt(w)} / ${w.issues.length} / ${w.carryN?w.carryDone+"/"+w.carryN:"-"} / ${w.pur&&w.pur.budget?Math.round(w.pur.spent/w.pur.budget*100)+"%":"-"}`));
   return out.join("\n");
 }
 function historyCsv(){
   const head=["Week","Visit","Store manager","Audit score","Rating","Operations %","Issues","Tasks set last visit","Tasks done","Purchases £","Budget £","Sales £","Target £",...SECTIONS.map(s=>s.n+" %")];
   const q=v=>{ const s=String(v??""); return /[",\n]/.test(s)?`"${s.replace(/"/g,'""')}"`:s; };
   const lines=[head.map(q).join(",")];
-  weeks.forEach(w=>{ const s=w.sum; lines.push([w.id,s.visit,s.manager,s.total,rating(s.total)[0],s.ops,s.issues.length,s.carryN,s.carryDone,s.pur?s.pur.spent:"",s.pur?s.pur.budget:"",s.sales??"",s.target??"",...s.secPct.map(v=>v??"")].map(q).join(",")); });
+  weeks.forEach(w=>{ const s=w.sum; lines.push([w.id,s.visit,s.manager,s.total,rating(s.total)[0],opsTxt(s),s.issues.length,s.carryN,s.carryDone,s.pur?s.pur.spent:"",s.pur?s.pur.budget:"",s.sales??"",s.target??"",...s.secPct.map(v=>v??"")].map(q).join(",")); });
   return lines.join("\n");
 }
 async function offerFile(filename, data, mime, fallbackEl){
@@ -2396,11 +2478,11 @@ async function copyText(txt, fallbackEl, okMsg){
 
 /* ---------- audit report text (kept, extended) ---------- */
 function report(){
-  let total=0, done=0; const lines=[];
-  SECTIONS.forEach((s,i)=>{ const r=secCalc(i); total+=r.score; done+=r.done; lines.push(`${String(i+1).padStart(2)}. ${s.n}: ${r.score.toFixed(1)} / ${s.w}  (${r.done}/${r.n} scored)`); });
+  const ac=auditCalc(); const total=ac.total, done=ac.done; const lines=[];
+  SECTIONS.forEach((s,i)=>{ const r=secCalc(i); lines.push(r.checks ? `${String(i+1).padStart(2)}. ${s.n}: checks, not scored (${r.done}/${r.n} checked, ${r.yes} yes)` : `${String(i+1).padStart(2)}. ${s.n}: ${r.score.toFixed(1)} / ${s.w}  (${r.done}/${r.n} scored)`); });
   const o=opsCalc();
   const out=[`ANGEL SUPERMARKET WEEKLY STORE AUDIT`,`Store: ${st.store}`,`Store manager: ${st.manager||"-"}`,`Area manager: ${st.auditor||"-"}`,`Audit week: ${wk()} (Monday to Sunday)`,`Visit date: ${fmtDate(st.date)}   Visit time: ${st.visit}`,``,
-    `SCORE: ${total.toFixed(1)} / 100   ${rating(total)[0]}${done<TOTAL?` (provisional, ${done}/${TOTAL} checks scored)`:""}`,`OPERATIONS: ${o.score.toFixed(0)} / 100 (${o.done}/${o.n} checks scored)`,``];
+    `SCORE: ${total.toFixed(1)} / 100   ${rating(total)[0]}${done<TOTAL?` (provisional, ${done}/${TOTAL} checks scored)`:""}`,`OPERATIONS CHECKS: ${o.done} of ${o.n} checked, ${o.yes} yes (not scored)`,``];
   out.push(isPen(total) ? `PENALTY: Score is below the pass mark of ${passMark()}. ${penText(st.date,total)}` : `PASS MARK: ${passMark()} met. No penalty.`, "");
   out.push("SECTION SCORES"); out.push(...lines); out.push("");
   const f=findingsList().sort((a,b)=>a.v-b.v);
@@ -2409,7 +2491,7 @@ function report(){
   if((st.kpi.actions||"").trim()) out.push("","ACTIONS AGREED TO IMPROVE NEXT WEEK'S SALES:", " "+st.kpi.actions.trim());
   const obsL=taskList().filter(x=>x.obs); const minor=taskList().filter(x=>x.v===3&&!x.obs); if(minor.length){ out.push("","MINOR ISSUES (scored 3, team to fix before next visit)"); minor.forEach(x=>out.push(` ${x.code} ${x.text}${st.notes[x.k]?` - ${st.notes[x.k]}`:""}`)); }
   if(obsL.length){ out.push("","OTHER THINGS TO FIX (not on the checklist)"); obsL.forEach(x=>{ const a=st.act[x.k]||{}; out.push(` ${x.code} ${x.text}`); if((st.photos[x.k]||[]).length) out.push(`     Photos: ${st.photos[x.k].length} attached in the checklist`); out.push(`     Action: ${a.action||"-"} | Owner: ${a.owner||"-"} | Due: ${a.due||"-"}`); }); }
-  if(st.carry.length){ out.push("","LAST VISIT'S TASKS"); st.carry.forEach(c=>out.push(` ${c.code} ${c.text}: ${({done:"Done",part:"Partly done",not:"Not done"})[c.status]||"Not checked"}${c.weeks>=3?" (REPEAT FAILURE)":""}`)); }
+  if(liveCarry().length){ out.push("","LAST VISIT'S TASKS"); liveCarry().forEach(c=>out.push(` ${c.code} ${c.text}: ${({done:"Done",part:"Partly done",not:"Not done"})[c.status]||"Not checked"}${c.weeks>=3?" (REPEAT FAILURE)":""}`)); }
   const pt=purTotals(); if(pt.spent||pt.budget){ out.push("","WEEKLY PURCHASES",` Spent ${gbp(pt.spent)} of ${gbp(pt.budget)} budget (${purStatus(pt)[0]})`); Object.entries(pt.cats).forEach(([c,v])=>out.push(`  ${c}: ${gbp(v)}`)); }
   const k=kpiRows(); if(k.length){ out.push("","WEEKLY KPIs"); k.forEach(([l,v])=>out.push(` ${l}: ${v.replace(/<[^>]+>/g,"")}`)); }
   return out.join("\n");
@@ -2442,7 +2524,7 @@ function mailBox(outId, to, subject, body, extra){
 function tasksMail(){
   const to=[(cfg.smEmail||"").trim()].filter(okMail);
   if(!to.length){ toast(SUPER()?"Enter the store manager's email first.":"Ask a super admin to add the store manager's email."); $("sm_email").focus(); return; }
-  const np=taskList().reduce((n,x)=>n+(st.photos[x.k]||[]).length,0)+st.carry.filter(c=>c.status==="not"||c.status==="part").reduce((n,c)=>n+(c.photos||[]).length,0);
+  const np=taskList().reduce((n,x)=>n+(st.photos[x.k]||[]).length,0)+liveCarry().filter(c=>c.status==="not"||c.status==="part").reduce((n,c)=>n+(c.photos||[]).length,0);
   const body=`Hi ${st.manager||""}`.trim()+",\n\nHere are the tasks from my visit on "+fmtDate(st.date)+", covering the audit week "+wk()+". Please complete them before my next visit and reply with photos as evidence.\n\n"+penLine()+"\n\n"+taskText()+
     (np?`\n\nPhotos: ${np} attached in the task sheet file.`:"")+`\n\nYou can also see the full checklist here: ${ART_URL}\n\nThanks,\n${st.auditor||"Area manager"}`;
   mailBox("mail_sm_out", to, `${st.store}: tasks from visit on ${fmtDate(st.date)}`, body, np?`Remember to attach the task sheet with the ${np} photo${np===1?"":"s"}. Use "Download task sheet with photos" above.`:"");
@@ -2472,7 +2554,7 @@ async function taskSheet(){
     rows.push(`<div class="t ${x.v<=1?"u":""}"><h3>${i+1}. ${esc(x.text)}</h3><p class="m">${esc(x.code)} · ${x.obs?"Observation":"Scored "+x.v+" of 5"}${x.v<=1?" · URGENT":""}</p>
       ${st.notes[x.k]?`<p><b>Comment:</b> ${esc(st.notes[x.k])}</p>`:""}${a.action?`<p><b>To do:</b> ${esc(a.action)}</p>`:""}
       <p><b>Owner:</b> ${esc(normOwner(a.owner,x.k))} · <b>Due:</b> ${esc(dueTxt(st.date))}</p>${await cnt(st.photos[x.k])}</div>`); }
-  const open=st.carry.filter(c=>c.status==="not"||c.status==="part"); const orows=[];
+  const open=liveCarry().filter(c=>c.status==="not"||c.status==="part"); const orows=[];
   for(const c of open) orows.push(`<div class="t"><h3>${esc(c.text)}</h3><p class="m">${c.status==="part"?"Partly done":"Not done"}${c.weeks>=2?` · ${c.weeks} visits running`:""}</p>${c.comment?`<p><b>Comment:</b> ${esc(c.comment)}</p>`:""}${await cnt(c.photos)}</div>`);
   const html=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(st.store)} tasks ${esc(st.date)}</title>
 <style>body{font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;color:#1d1d1b;background:#fff;max-width:820px;margin:0 auto;padding:20px 16px}h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:24px 0 8px}.m{color:#666;font-size:13px;margin:2px 0 8px}.t{border:1px solid #ddd;border-left:4px solid #d9a400;border-radius:8px;padding:12px 14px;margin:10px 0;break-inside:avoid}.t.u{border-left-color:#c0392b}.t h3{font-size:16px;margin:0}.t p{margin:4px 0}.ph{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.ph img{width:240px;max-width:100%;height:auto;border-radius:6px;border:1px solid #ddd}</style></head><body>
@@ -2565,7 +2647,7 @@ function rpMgmtHtml(){
   const avg=(R.reduce((a,r)=>a+r.s.total,0)/R.length).toFixed(1), below=R.filter(r=>isPen(r.s.total)).length;
   let body=`<p><b>${R.length} approved week${R.length===1?"":"s"}.</b> Average audit score ${avg} of 100. ${below} week${below===1?"":"s"} below the pass mark of ${passMark()}.</p>`;
   body+=`<h2>Week by week</h2><table><thead><tr><th>Audit week</th><th class="r">Audit score</th><th>Warning stage</th><th class="r">Ops</th><th class="r">Issues found</th><th class="r">Fixed</th><th class="r">Tasks done</th><th class="r">Sales vs target</th><th class="r">Purchases vs budget</th><th class="r">Store</th><th class="r">Cash &amp; Carry</th><th>Over-budget reason</th></tr></thead><tbody>`
-    + R.map(r=>`<tr><td>${esc(wk(r.id))}<br><span class="m">visited ${esc(fmtDate(r.id))}</span></td><td class="r ${isPen(r.s.total)?"bad":"good"}">${r.s.total}</td><td class="${r.stage==="None"?"":"bad"}">${esc(r.stage)}</td><td class="r">${r.s.ops}%</td><td class="r">${r.s.issues.length}</td><td class="r">${r.fixed??"–"}</td>
+    + R.map(r=>`<tr><td>${esc(wk(r.id))}<br><span class="m">visited ${esc(fmtDate(r.id))}</span></td><td class="r ${isPen(r.s.total)?"bad":"good"}">${r.s.total}</td><td class="${r.stage==="None"?"":"bad"}">${esc(r.stage)}</td><td class="r">${opsTxt(r.s)}</td><td class="r">${r.s.issues.length}</td><td class="r">${r.fixed??"–"}</td>
       <td class="r">${r.taskPct===null?"–":`${r.taskPct}% <span class="m">(${r.s.carryDone}/${r.s.carryN})</span>`}</td>
       <td class="r">${r.salesPct===null?"–":`${gbp(r.s.sales)} / ${gbp(r.s.target)}<br><span class="${r.salesPct>=100?"good":"bad"}">${r.salesPct}%</span>`}</td>
       <td class="r">${r.p.budget?`${gbp(r.p.spent||0)} / ${gbp(r.p.budget)}<br><span class="${r.over?"bad":"good"}">${Math.round((r.p.spent||0)/r.p.budget*100)}%</span>`:"–"}</td>
@@ -2581,8 +2663,134 @@ function rpMgmtHtml(){
 function rpMgmtCsv(){
   const L=rpNeed(); if(!L.length) return;
   const rows=[["Audit week","Visit date","Store manager","Audit score","Rating","Warning stage","Operations %","Issues found","Fixed since previous week","Tasks set","Tasks done","Task completion %","Sales £","Target £","Sales vs target %","Purchases £","Budget £","Purchases vs budget %","Store purchases £","Cash & Carry £","Over-budget reason","Repeat failures"]];
-  rpRows(L).forEach(r=>rows.push([wk(r.id),r.id,r.s.manager||"",r.s.total,rating(r.s.total)[0],r.stage,r.s.ops,r.s.issues.length,r.fixed??"",r.s.carryN,r.s.carryDone,r.taskPct??"",r.s.sales??"",r.s.target??"",r.salesPct??"",r.p.spent??"",r.p.budget??"",r.p.budget?Math.round((r.p.spent||0)/r.p.budget*100):"",r.p.store??"",r.p.cc??"",r.over?(r.p.overReason||"No reason given"):"",(r.s.repeat||[]).join("; ")]));
+  rpRows(L).forEach(r=>rows.push([wk(r.id),r.id,r.s.manager||"",r.s.total,rating(r.s.total)[0],r.stage,opsTxt(r.s),r.s.issues.length,r.fixed??"",r.s.carryN,r.s.carryDone,r.taskPct??"",r.s.sales??"",r.s.target??"",r.salesPct??"",r.p.spent??"",r.p.budget??"",r.p.budget?Math.round((r.p.spent||0)/r.p.budget*100):"",r.p.store??"",r.p.cc??"",r.over?(r.p.overReason||"No reason given"):"",(r.s.repeat||[]).join("; ")]));
   rpSave(`angel-management-report-${L[0].id}-to-${L[L.length-1].id}.csv`, csvOf(rows), "text/csv");
+}
+/* ---------- weekly report for management (PDF) ----------
+   One PDF for the week on screen: the store manager's audit score, HR/Ops checks, tasks, purchases against budget,
+   sales and profit shown only as on track or not (no figures), and rule-based suggestions for next week. */
+function loadScript(src){ return new Promise((res,rej)=>{ const sc=document.createElement("script"); sc.src=src; sc.onload=res; sc.onerror=()=>rej(new Error("load")); document.head.appendChild(sc); }); }
+async function pdfLib(){
+  if(!(window.jspdf && window.jspdf.jsPDF)) await loadScript("vendor/jspdf.umd.min.js?v=3.0.1");
+  const J=window.jspdf.jsPDF; if(!(J.API && J.API.autoTable)) await loadScript("vendor/jspdf.plugin.autotable.min.js?v=5.0.2");
+  return J; }
+// On track or not, without showing any figures.
+function salesTrack(S){ const s=n0((S.kpi||{}).sales), t=n0((S.kpi||{}).target); if(s===null||!t) return ["Not entered","na"]; return s>=t ? ["On track","ok"] : ["Not on track","bad"]; }
+function profitTrack(S){ const n=n0((S.kpi||{}).net), g=n0((S.kpi||{}).gp); if(!n||g===null) return ["Not entered","na"]; const t=n0((S.kpi||{}).gmt)||25; return g/n*100>=t ? ["On track","ok"] : ["Not on track","bad"]; }
+const wkLong = d => { const a=weekStart(d); return `${fmtDate(a)} to ${fmtDate(plusDays(a,6))} ${plusDays(a,6).slice(0,4)}`; };
+function weeklyData(S){
+  S = normalize(Object.assign(blank(), JSON.parse(JSON.stringify(S))));
+  const sum=computeSum(S); const prevW=weeks.filter(w=>w.id<S.date && isAppr(w) && w.sum).sort((a,b)=>a.id<b.id?1:-1)[0]||null;
+  const w=weeks.find(x=>x.id===S.date); const approved=!!(w && isAppr(w) && (S.updatedAt||0) <= (w.savedAt||0)+2000);
+  const secs=SECTIONS.map((s,i)=>({i, n:s.n, w:s.w, r:secCalc(i,S)})).filter(x=>SCORED_SEC(x.i));
+  const tasks=taskList(S); const chk=hrChecks(S); const pt=purTotals(S); const carry=liveCarry(S);
+  const miss=ALLK().filter(k=>needComment(S,k)).length;
+  return {S, sum, prev:prevW?prevW.sum:null, prevId:prevW?prevW.id:null, approved, secs, tasks, chk, pt, carry, miss, sales:salesTrack(S), profit:profitTrack(S)};
+}
+function weeklySuggestions(D){
+  const out=[], S=D.S, t=D.sum.total;
+  if(isPen(t)){ const sg=stageFor(S.date,t); out.push(`The audit score of ${t} is below the pass mark of ${passMark()} (${STAGES[sg].toLowerCase()}). Meet the store manager, agree an improvement plan with dates, and confirm it in writing.`); }
+  D.secs.filter(x=>x.r.pct!==null && x.r.pct<0.8).sort((a,b)=>a.r.pct-b.r.pct).slice(0,3).forEach(x=>{
+    const low=x.n && D.tasks.filter(tk=>!tk.obs && +tk.k.split(".")[0]===x.i).sort((a,b)=>a.v-b.v)[0];
+    out.push(`Focus on ${x.n.toLowerCase()} (${Math.round(x.r.pct*100)}% of points)${low?`: start with ${low.code} ${low.text.toLowerCase()}`:""}.`); });
+  const urg=D.tasks.filter(x=>!x.obs && x.v<=1); if(urg.length) out.push(`Fix the ${urg.length} urgent item${urg.length===1?"":"s"} scored 0 or 1 first (${urg.slice(0,5).map(x=>x.code).join(", ")}${urg.length>5?" and more":""}): scored 0 within 24 hours, scored 1 within 7 days.`);
+  const hi=D.tasks.filter(x=>x.obs && x.pri==="high"); if(hi.length) out.push(`Close the ${hi.length} high priority observation${hi.length===1?"":"s"} within 24 hours.`);
+  if(D.sum.repeat && D.sum.repeat.length) out.push(`Escalate the repeat failure${D.sum.repeat.length===1?"":"s"} (open 3 or more visits): ${D.sum.repeat.slice(0,3).join("; ")}.`);
+  const open=D.carry.filter(c=>c.status==="not"||c.status==="part"); if(open.length) out.push(`Follow up the ${open.length} task${open.length===1?"":"s"} from last visit not fully done.`);
+  const unm=D.carry.filter(c=>!c.status); if(unm.length) out.push(`Check the ${unm.length} task${unm.length===1?"":"s"} from last visit not marked yet.`);
+  if(D.pt.budget){ const r=D.pt.spent/D.pt.budget; if(r>1) out.push(`Purchases went over the ${gbp(D.pt.budget)} budget by ${gbp(D.pt.spent-D.pt.budget)}${(S.pur.overReason||"").trim()?"":", with no reason given"}. Agree an order plan to bring next week back within budget.`); else if(r>0.95) out.push(`Purchases used ${Math.round(r*100)}% of the budget. Keep a close eye on orders next week.`); }
+  if(D.sales[1]==="bad") out.push(`Sales are not on track. Follow up the actions agreed to improve sales${(S.kpi.actions||"").trim()?"":" (none written yet: agree them under check 1.8)"}.`);
+  if(D.profit[1]==="bad") out.push(`Profit is not on track. Review margins by category, supplier price increases, markdowns and wastage.`);
+  if(D.sales[1]==="na" || D.profit[1]==="na") out.push(`Enter the ${[D.sales[1]==="na"?"sales":"",D.profit[1]==="na"?"profit":""].filter(Boolean).join(" and ")} figures so the weekly KPIs can be tracked.`);
+  const c=D.chk, notDone=c.sales.open.length+c.sales.no+c.profit.open.length+c.profit.no+c.ops.open.length+c.ops.no+(c.dsr==="yes"?0:1);
+  if(notDone) out.push(`Complete the ${notDone} HR/Ops check${notDone===1?"":"s"} answered No or not answered yet, with proof.`);
+  if(D.miss) out.push(`Add the ${D.miss} missing comment${D.miss===1?"":"s"} for checks scored 0, 1, 2 or N/A before the week is approved.`);
+  if(!out.length) out.push("Everything is on track. Keep the same standards next week and keep proof photos up to date.");
+  return out;
+}
+async function weeklyPdf(){
+  if(!AUTH.MEMBER()){ toast("Only super admins and HR can download the weekly report."); return; }
+  const btn=$("dl_weekly"); if(btn) btn.disabled=true;
+  try{
+    toast("Preparing the weekly report…");
+    const J=await pdfLib(); const D=weeklyData(st); const S=D.S, sum=D.sum;
+    const doc=new J({unit:"mm", format:"a4"}); const W=doc.internal.pageSize.getWidth(), H=doc.internal.pageSize.getHeight(), M=14;
+    const BLUE=[27,47,179], GREY=[102,102,102], INK=[29,29,27], GOOD=[31,138,76], BAD=[179,38,30], AMB=[160,110,0];
+    let y=M;
+    const need=h=>{ if(y+h>H-M-6){ doc.addPage(); y=M; } };
+    const text=(t,o={})=>{ doc.setFont("helvetica",o.bold?"bold":"normal"); doc.setFontSize(o.size||10); doc.setTextColor(...(o.color||INK));
+      const lines=doc.splitTextToSize(String(t), o.w||(W-2*M-(o.x?o.x-M:0))); const lh=(o.size||10)*0.42+0.6; need(lines.length*lh); doc.text(lines, o.x||M, y+(o.size||10)*0.35); y+=lines.length*lh+(o.after??1.5); };
+    const head=t=>{ need(14); y+=3; doc.setDrawColor(...BLUE); doc.setLineWidth(0.6); text(t,{bold:true,size:13,color:BLUE,after:1}); doc.line(M,y,W-M,y); y+=3; };
+    const table=(h,rows,o={})=>{ doc.autoTable(Object.assign({startY:y, head:h?[h]:undefined, body:rows, margin:{left:M,right:M}, theme:"grid",
+      styles:{font:"helvetica", fontSize:9, cellPadding:1.8, textColor:INK, lineColor:[221,221,221], lineWidth:0.2, overflow:"linebreak"},
+      headStyles:{fillColor:[243,244,248], textColor:INK, fontStyle:"bold"}}, o)); y=doc.lastAutoTable.finalY+4; };
+    const tone=k=>k==="ok"?GOOD:k==="bad"?BAD:GREY;
+    // header
+    try{ const lg=document.querySelector(".logo img"); if(lg && /^data:image\/png/.test(lg.src)) doc.addImage(lg.src,"PNG",W-M-30,M-2,30,13.2); }catch(e){}
+    text(`${S.store||"Angel Supermarket"}: weekly report`,{bold:true,size:17,color:BLUE,w:W-2*M-34,after:1});
+    text(`Audit week ${wkLong(S.date)} · visited ${fmtDate(S.date)} ${S.date.slice(0,4)}${S.time?" at "+S.time:""}`,{size:10,color:GREY,w:W-2*M-34,after:0.5});
+    text(`Area manager: ${S.auditor||"-"} · Store manager: ${S.manager||"-"} · ${D.approved?"Approved":"Awaiting approval (draft)"}`,{size:10,color:GREY,w:W-2*M-34,after:0.5});
+    text(`Prepared ${fmtWhen(Date.now())}`,{size:8.5,color:GREY,after:2});
+    // at a glance
+    head("At a glance");
+    const [rl]=rating(sum.total); const dl=D.prev?sum.total-D.prev.total:null; const sg=stageFor(S.date,sum.total);
+    const pb=D.pt.budget&&D.pt.spent?D.pt.spent/D.pt.budget:null; const c=D.chk;
+    const chkDone=c.sales.yes+c.profit.yes+c.ops.yes+(c.dsr==="yes"?1:0), chkAll=c.sales.n+c.profit.n+c.ops.n+1;
+    const urg=D.tasks.filter(x=>!x.obs&&x.v<=1).length, obs=D.tasks.filter(x=>x.obs).length;
+    const cd=D.carry.filter(x=>x.status==="done").length;
+    const glance=[
+      ["Audit score (store manager's sections)", `${sum.total} / 100 · ${rl}${dl!==null?` · ${dl>=0?"+":""}${dl.toFixed(1)} on last week`:""}${sum.done<TOTAL?` · ${sum.done} of ${TOTAL} checks scored`:""}`],
+      ["Pass mark", isPen(sum.total) ? `Below ${passMark()}: ${STAGES[sg]}` : `${passMark()} met, no penalty`],
+      ["Sales", D.sales[0]], ["Profit", D.profit[0]],
+      ["Purchases against budget", pb===null?"No purchases entered":`${gbp(D.pt.spent)} of ${gbp(D.pt.budget)} (${Math.round(pb*100)}%) · Store ${gbp(D.pt.store||0)} · Cash & Carry ${gbp(D.pt.cc||0)}${pb>1?` · over by ${gbp(D.pt.spent-D.pt.budget)}`:""}`],
+      ["HR/Ops checks done", `${chkDone} of ${chkAll} answered Yes`],
+      ["Tasks for the team", `${D.tasks.length} task${D.tasks.length===1?"":"s"} · ${urg} urgent (scored 0 or 1) · ${obs} observation${obs===1?"":"s"}`],
+      ["Last visit's tasks", D.carry.length?`${cd} of ${D.carry.length} done · ${D.carry.filter(x=>x.status==="part").length} partly · ${D.carry.filter(x=>x.status==="not").length} not done`:"None to check this week"]];
+    const ol=S.ol||{}; if(n0(ol.orders)) glance.push(["Online orders", `${ol.orders} orders · ${ol.issues||0} with a problem · ${ol.notreached||0} not delivered · ${ol.missing||0} with missing items`]);
+    table(null, glance, {columnStyles:{0:{fontStyle:"bold", cellWidth:62}}, didParseCell:h=>{ if(h.section==="body" && h.column.index===1){ const r=h.row.index;
+      if(r===1) h.cell.styles.textColor=isPen(sum.total)?BAD:GOOD; if(r===2) h.cell.styles.textColor=tone(D.sales[1]); if(r===3) h.cell.styles.textColor=tone(D.profit[1]); if(r===4 && pb!==null) h.cell.styles.textColor=pb>1?BAD:pb>0.95?AMB:GOOD; if(r===2||r===3) h.cell.styles.fontStyle="bold"; } }});
+    if(pb!==null && pb>1) text(`Over-budget reason: ${(S.pur.overReason||"").trim()||"none given"}`,{size:9.5,color:(S.pur.overReason||"").trim()?INK:BAD});
+    // suggestions
+    head("Suggestions for next week");
+    weeklySuggestions(D).forEach((sx,i)=>text(`${i+1}. ${sx}`,{size:10,x:M+1,after:1.2}));
+    if((S.kpi.actions||"").trim()) text(`Actions agreed to improve sales (1.8): ${S.kpi.actions.trim()}`,{size:9.5,color:GREY,after:2});
+    // section scores
+    head("Store manager audit: section scores");
+    table(["Section","Checks scored","Score","Out of","Result"], D.secs.map(x=>[`${x.i+1}. ${x.n}`, `${x.r.done}/${x.r.n}`, x.r.score.toFixed(1), String(x.w), x.r.pct===null?"–":Math.round(x.r.pct*100)+"%"]).concat([[{content:`Audit score (sections 3 to 15, ${SCORED_W} points, shown out of 100)`,styles:{fontStyle:"bold"}},`${sum.done}/${TOTAL}`,{content:String(sum.total),styles:{fontStyle:"bold"}},"100",""]]),
+      {columnStyles:{1:{halign:"right",cellWidth:24},2:{halign:"right",cellWidth:18},3:{halign:"right",cellWidth:16},4:{halign:"right",cellWidth:18}}, didParseCell:h=>{ if(h.section==="body" && h.column.index===4){ const v=parseInt(h.cell.raw,10); if(!isNaN(v)) h.cell.styles.textColor=v>=80?GOOD:v>=60?AMB:BAD; } }});
+    // HR / Ops checks
+    head("HR and Ops checks (not scored)");
+    table(["Checks","Yes","No","Not answered"], [["1. Sales & revenue",c.sales.yes,c.sales.no,c.sales.open.length],["2. Profitability & margins",c.profit.yes,c.profit.no,c.profit.open.length],["Operations checks",c.ops.yes,c.ops.no,c.ops.open.length],["Daily sales record",c.dsr==="yes"?1:0,c.dsr==="no"?1:0,c.dsr?0:1]].map(r=>r.map(String)),
+      {columnStyles:{1:{halign:"right",cellWidth:20},2:{halign:"right",cellWidth:20},3:{halign:"right",cellWidth:28}}});
+    const gaps=[...c.sales.nos,...c.profit.nos,...c.ops.nos].map(k=>[ITEM[k].code, ITEM[k].text, "No", (S.notes[k]||"").trim()||"-"])
+      .concat([...c.sales.open,...c.profit.open,...c.ops.open].map(k=>[ITEM[k].code, ITEM[k].text, "Not answered", (S.notes[k]||"").trim()||"-"]));
+    if(c.dsr!=="yes") gaps.push(["DSR","Daily sales record checked for every day", c.dsr==="no"?"No":"Not answered", ((S.dsrHR||{}).issues||"").trim()||"-"]);
+    if(gaps.length) table(["Code","Check","Answer","Comment"], gaps, {columnStyles:{0:{cellWidth:14},2:{cellWidth:24}}, didParseCell:h=>{ if(h.section==="body" && h.column.index===2) h.cell.styles.textColor=h.cell.raw==="No"?BAD:AMB; }});
+    else text("Every HR and Ops check is answered Yes.",{size:10,color:GOOD});
+    // tasks
+    head("Tasks for the team before the next visit");
+    const topT=D.tasks.filter(x=>x.obs ? x.pri==="high" : x.v<=1).sort((a,b)=>obsRank(a)-obsRank(b)), restT=D.tasks.length-topT.length;
+    text(`${D.tasks.length} task${D.tasks.length===1?"":"s"} in total. ${topT.length?`The ${topT.length} most urgent (high priority observations and checks scored 0 or 1) are listed below.`:"None are urgent."}${restT?` ${restT} more (scored 2 or 3, or normal priority observations) are on the Actions & tasks tab.`:""}`,{size:9.5,color:GREY,after:2});
+    if(!D.tasks.length) text("No tasks this week.",{size:10});
+    else if(topT.length) table(["Code","Task","Score","Action","Owner","Action taken"], topT.map(x=>{ const a=S.act[x.k]||{};
+        return [x.code, x.text+((S.notes[x.k]||"").trim()?`\nFound: ${S.notes[x.k].trim()}`:""), x.obs?(x.pri==="high"?"High priority":"Observation"):String(x.v), (a.action||"").trim()||"-", normOwner(a.owner,x.k), a.tstatus?TK_LABEL[a.tstatus]:"-"]; }),
+      {columnStyles:{0:{cellWidth:14},1:{cellWidth:62},2:{cellWidth:18},4:{cellWidth:22},5:{cellWidth:20}}, didParseCell:h=>{ if(h.section==="body" && h.column.index===2){ const v=h.cell.raw; if(v==="0"||v==="1"||v==="High priority") h.cell.styles.textColor=BAD; } }});
+    // last visit's tasks
+    if(D.carry.length){ head("Last visit's tasks");
+      const cOpen=D.carry.filter(x=>x.status!=="done"), cDone=D.carry.length-cOpen.length;
+      text(`${cDone} of ${D.carry.length} done.${cOpen.length?` Not fully done or not marked yet:`:" All done."}`,{size:9.5,color:GREY,after:2});
+      if(cOpen.length) table(["Code","Task","Outcome","Comment"], cOpen.sort((a,b)=>(b.weeks||1)-(a.weeks||1)).map(x=>[x.code, x.text+(x.weeks>=3?` (repeat failure, ${x.weeks} visits)`:""), TK_LABEL[x.status]||"Not marked", ((x.comment||"").trim()||(x.taken&&(x.taken.comment||"").trim())||"-")]),
+        {columnStyles:{0:{cellWidth:14},2:{cellWidth:24}}, didParseCell:h=>{ if(h.section==="body" && h.column.index===2) h.cell.styles.textColor=h.cell.raw==="Done"?GOOD:h.cell.raw==="Not marked"?GREY:BAD; }}); }
+    // footer
+    const pages=doc.internal.getNumberOfPages();
+    for(let i=1;i<=pages;i++){ doc.setPage(i); doc.setFont("helvetica","normal"); doc.setFontSize(8); doc.setTextColor(...GREY);
+      doc.text(`${S.store||"Angel Supermarket"} · weekly report · audit week ${wkLong(S.date)}`, M, H-7); doc.text(`Page ${i} of ${pages}`, W-M, H-7, {align:"right"}); }
+    const blob=doc.output("blob");
+    const dlr=await cu("downloads"); if(!dlr){ toast("Downloads aren't available in this view."); return; }
+    await dlr.save({filename:`angel-weekly-report-${weekStart(S.date)}.pdf`, data:blob});
+    toast("Weekly report ready.");
+  }catch(e){ if(!(e && e.code==="declined")) toast("The weekly report couldn't be made. Check your connection and try again."); }
+  finally{ if(btn) btn.disabled=false; }
 }
 /* ---------- one-open-at-a-time folds ---------- */
 const FKEY="angel-folds-v1"; let foldPref={}; try{ foldPref=JSON.parse(localStorage.getItem(FKEY)||"{}")||{}; }catch(e){}
@@ -2631,13 +2839,13 @@ document.addEventListener("click", e=>{
     document.querySelectorAll("#sections .sec").forEach(s=>{s.classList.remove("open"); s.querySelector(".sechead").setAttribute("aria-expanded","false");});
     if(open){ el.classList.add("open"); head.setAttribute("aria-expanded","true"); st.open=i; el.scrollIntoView({block:"start",behavior:"auto"}); window.scrollBy(0,-topH());} else st.open=-1;
     save(); return; }
-  const sb=e.target.closest(".scores button");
-  if(sb){ const k=sb.dataset.k, v=sb.dataset.v==="na"?"na":+sb.dataset.v;
+  const sb=e.target.closest(".scores button[data-k]");
+  if(sb){ const k=sb.dataset.k, raw=sb.dataset.v, v=(raw==="na"||raw==="yes"||raw==="no")?raw:+raw;
     if(st.s[k]===v) delete st.s[k]; else st.s[k]=v;
     sb.parentNode.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed", String(st.s[k]!==undefined && String(st.s[k])===b.dataset.v)));
     const w=$("nw"+kk(k));
-    if(needsNote(k) && !w.querySelector("textarea")) w.innerHTML=noteBox(k,st.notes[k]||"");
-    if(w.querySelector("textarea")){ const ta=w.querySelector("textarea"); ta.placeholder=needsNote(k)?"Comment required: what did you find?":"What did you find?"; if(!$("nc"+kk(k))) ta.insertAdjacentHTML("afterend",`<span class="needc" id="nc${kk(k)}" hidden>Comment needed: scores of 0, 1, 2 and N/A must be explained</span>`); }
+    if(w && needsNote(k) && !w.querySelector("textarea")) w.innerHTML=noteBox(k,st.notes[k]||"");
+    if(w && w.querySelector("textarea")){ const ta=w.querySelector("textarea"); ta.placeholder=needsNote(k)?"Comment required: what did you find?":CHECKK(k)?"Comment":"What did you find?"; if(!$("nc"+kk(k))) ta.insertAdjacentHTML("afterend",`<span class="needc" id="nc${kk(k)}" hidden>Comment needed: scores of 0, 1, 2 and N/A must be explained</span>`); }
     updNeed(k);
     refresh(); return; }
   const of=e.target.closest("[data-ownf]"); if(of){ OWNF=of.dataset.ownf; try{ localStorage.setItem("ownf",OWNF); }catch(e){} renderTasks.done=false; renderTasks(); applyLock(); return; }
@@ -2654,16 +2862,25 @@ document.addEventListener("click", e=>{
   const xp=e.target.closest("[data-xpri]"); if(xp){ const o=(st.extra||[]).find(x=>x.id===xp.dataset.xpri); if(o){ o.pri=xp.checked?"high":"normal"; save(); renderObs(); renderTasks.done=false; renderTasks(); renderFindings(); } return; }
   const xb=e.target.closest("[data-xby]"); if(xb){ const o=(st.extra||[]).find(x=>x.id===xb.dataset.xby); if(o){ o.by=xb.dataset.v; save(); renderObs(); renderTasks.done=false; renderTasks(); renderFindings(); } return; }
   const dl=e.target.closest("[data-doc]"); if(dl){ openDoc(dl.dataset.doc); return; }
-  const rd=e.target.closest("[data-rdk]"); if(rd){ if(!canEditNow()) return; const k=rd.dataset.rdk; ((st.docs||{})[k]||[]).splice(+rd.dataset.rdi,1); save(); renderMedia(k); if(k.endsWith("!p")){ renderTasks.done=false; renderTasks(); refreshFirst(); } toast("Document removed."); return; }
+  const rd=e.target.closest("[data-rdk]"); if(rd){ if(!canEditNow()) return; const k=rd.dataset.rdk; ((st.docs||{})[k]||[]).splice(+rd.dataset.rdi,1); save(); renderMedia(k); if(k.endsWith("!p")||k.endsWith("!t")){ renderTasks.done=false; renderTasks(); refreshFirst(); } toast("Document removed."); return; }
   const rm=e.target.closest("[data-rmk]");
-  if(rm){ const k=rm.dataset.rmk; (st.photos[k]||[]).splice(+rm.dataset.rmi,1); save(); renderMedia(k); renderFindings(); if(k.endsWith("!p")){ renderTasks.done=false; renderTasks(); refreshFirst(); } toast("Photo removed."); return; }
+  if(rm){ const k=rm.dataset.rmk; (st.photos[k]||[]).splice(+rm.dataset.rmi,1); save(); renderMedia(k); renderFindings(); if(k.endsWith("!p")||k.endsWith("!t")){ renderTasks.done=false; renderTasks(); refreshFirst(); } toast("Photo removed."); return; }
   const im=e.target.closest("img[data-view]");
   if(im){ const box=im.closest(".media")||im.parentNode.parentNode; const imgs=[...box.querySelectorAll("img[data-view]")]; LB.list=imgs.map(x=>x.src); LB.i=Math.max(0,imgs.indexOf(im)); lbShow(); $("lightbox").classList.add("on"); return; }
   if(e.target.closest("#lbprev")){ lbStep(-1); return; }
   if(e.target.closest("#lbnext")){ lbStep(1); return; }
   if(e.target.closest("#lightbox") && e.target.id!=="lightimg"){ $("lightbox").classList.remove("on"); return; }
+  const dv=e.target.closest("[data-dsrv]");
+  if(dv){ if(!canEditNow()) return; const h=(st.dsrHR ||= {}), want=dv.dataset.dsrv==="yes"; if(h.done===want) delete h.done; else h.done=want; renderDsr(); save(); return; }
+  const tg=e.target.closest("[data-taken]");
+  if(tg){ const k=tg.dataset.taken, p=$("tk"+kk(k)); if(p){ p.hidden=!p.hidden; TKOPEN[k]=!p.hidden; tg.setAttribute("aria-expanded", String(!p.hidden)); } return; }
+  const tkb=e.target.closest("[data-tk]");
+  if(tkb){ if(!canEditNow()) return; const k=tkb.dataset.tk, a=(st.act[k] ||= {}); a.tstatus = a.tstatus===tkb.dataset.ts ? "" : tkb.dataset.ts; stampTaken(k); TKOPEN[k]=true; save();
+    renderTasks.done=false; renderTasks();
+    if((a.tstatus==="done"||a.tstatus==="part") && !(st.photos[k+"!t"]||[]).length && !((st.docs||{})[k+"!t"]||[]).length){ const inp=document.getElementById("pf"+kk(k+"!t")); if(inp) inp.click(); }
+    return; }
   const cs=e.target.closest(".statusrow button");
-  if(cs){ const c=st.carry[+cs.dataset.ci]; c.status = c.status===cs.dataset.st ? "" : cs.dataset.st;
+  if(cs){ const c=st.carry[+cs.dataset.ci]; c.status = c.status===cs.dataset.st ? "" : cs.dataset.st; c.own=true;
     cs.parentNode.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.st===c.status))); renderCarryHead(); save();
     renderTasks.done=false; renderTasks(); refreshFirst();
     if((c.status==="done"||c.status==="part") && !(st.photos[proofKey(c)]||[]).length){ const inp=document.getElementById("pf"+kk(proofKey(c))); if(inp) inp.click(); }
@@ -2682,7 +2899,7 @@ document.addEventListener("input", e=>{
   const t=e.target;
   if(t.dataset.nk){ st.notes[t.dataset.nk]=t.value; updNeed(t.dataset.nk); { const cb=t.parentNode.querySelector(".clearnote"); if(cb) cb.hidden=!t.value; } save(); return; }
   if(t.dataset.ak){ if(t.classList.contains("ownsel")){ if(!canSetOwner(t.dataset.cur)){ t.value=t.dataset.cur; toast("Only the current owner or a super admin can change this."); return; } t.dataset.cur=t.value; (st.act[t.dataset.ak] ||= {}).owner=t.value; save(); renderTasks.done=false; renderTasks(); renderOwnFilter(); applyLock(); return; }
-    (st.act[t.dataset.ak] ||= {})[t.dataset.af]=t.value; save(); return; }
+    (st.act[t.dataset.ak] ||= {})[t.dataset.af]=t.value; if(t.dataset.af==="tcomment") stampTaken(t.dataset.ak); save(); return; }
   if(t.dataset.kk){ st.kpi[t.dataset.kk]=t.value; updateFigs(); renderPur(false); renderKpiTable(); save(); return; }
   if(t.dataset.dsr!==undefined){ const name=cfg.dsrFields[+t.dataset.dsr]; (st.dsr[name] ||= {})[t.dataset.day]=t.value; dsrTotal(+t.dataset.dsr); dsrDays(); save(); return; }
   if(["dsr_issues","dsr_by"].includes(t.id)){ (st.dsrHR ||= {})[t.id.slice(4)]=t.value; dsrHead(); save(); return; }
@@ -2700,7 +2917,7 @@ document.addEventListener("change", e=>{
   if(t.dataset.pk){ handlePhotos(t.dataset.pk, t.files); t.value=""; return; }
   if(t.dataset.dk){ handleDocs(t.dataset.dk, t.files); t.value=""; return; }
   if(t.id==="date"){ prevCache={id:null,st:null}; applyAutoFigs(); renderSections(); brandSub(); renderTasks(); renderPur(false); renderPurDaily(true); }
-  if(t.id==="dsr_done"){ (st.dsrHR ||= {}).done=t.checked; dsrHead(); save(); return; }
+
   if(t.id==="purweek"){ st.pur.week=t.value; renderPurDaily(true); renderPur(false); save(); return; }
   if(t.id==="superlist"){ if(!SUPER()) return; superAdmins=t.value.split(/[\s,;]+/).map(x=>x.trim().toLowerCase()).filter(x=>x.includes("@")); t.value=superAdmins.join("\n");
     if(db) Promise.all(superAdmins.map(sha)).then(h=>{ superHashes=h; return Promise.all([db.doc("ownerprivate/admins").set({emails:superAdmins, updatedAt:Date.now()}), db.doc("owner/admins").set({hashes:h, updatedAt:Date.now()})]); }).then(()=>toast(`Super admins saved (${superAdmins.length}). Only super admins can see this list.`)).catch(e=>toast(`Couldn't save the super admin list (${REASONS[errCode(e)]||errCode(e)}).`)); else toast("Saved on this device only."); return; }
@@ -2718,6 +2935,7 @@ document.addEventListener("change", e=>{
   if(t.dataset.mg!==undefined){ if(!SUPER()) return; const a=(cfg.mgmtEmails||["","","",""]).slice(); a[+t.dataset.mg]=t.value.trim(); cfg.mgmtEmails=a; saveCfg(); toast("Management email saved."); return; }
   if(t.id==="restore" && t.files[0]){ readBackup(t.files[0]); t.value=""; }
 });
+$("dl_weekly").addEventListener("click", weeklyPdf);
 $("syncnow").addEventListener("click", syncNow);
 $("photonow").addEventListener("click", uploadPhotosNow);
 if($("addpur")) $("addpur").addEventListener("click", ()=>{
