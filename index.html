@@ -332,6 +332,7 @@ body.slot-next #saveweek,body.slot-next #reset{display:none}
 .slotmain{margin:18px 0 -6px}
 .slotmain:empty{display:none}
 .dt{display:flex;gap:6px}.dt input{flex:1;min-width:0}
+.dt.dt3{flex-wrap:wrap}.dt.dt3 input[type="date"]{flex:1 1 100%}
 .ownertag{display:inline-block;vertical-align:middle;font-size:11.5px;font-weight:600;letter-spacing:.01em;padding:2px 8px;border-radius:999px;margin-left:4px;border:1px solid}
 .ownertag.sm{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 40%,transparent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
 .ownertag.hr{color:#8a5a00;border-color:#e6c27a;background:#fff6e0}
@@ -554,7 +555,7 @@ body:not([data-role]) .panel{visibility:hidden}
         <label class="f" for="store">Store<input type="text" id="store" value="Angel Supermarket"></label>
         <label class="f" for="manager">Store manager<input type="text" id="manager" placeholder="Name"></label>
         <label class="f" for="auditor">Area manager<input type="text" id="auditor" placeholder="Name"></label>
-        <label class="f" for="date">Visit date and time<span class="dt"><input type="date" id="date"><input type="time" id="vtime" aria-label="Visit time"></span></label>
+        <label class="f" for="date">Visit date, time and exit time<span class="dt dt3"><input type="date" id="date"><input type="time" id="vtime" aria-label="Visit time" title="Time of arrival"><input type="time" id="vexit" aria-label="Time of exit" title="Time of exit"></span></label>
       </div>
     </div>
 
@@ -1176,7 +1177,7 @@ function diffSummary(a,b){
   const out=[], lab=k=>{ const it=ITEM[k]; if(it) return it.code; if(k.startsWith("x.")){ const i=(b.extra||[]).findIndex(o=>"x."+o.id===k); return "observation "+(i+1); } return k; };
   const keys=(x,y)=>[...new Set([...Object.keys(x||{}),...Object.keys(y||{})])];
   const same=(x,y)=>JSON.stringify(x??null)===JSON.stringify(y??null);
-  ["store","manager","auditor","date","time"].forEach(f=>{ if(a[f]!==b[f]) out.push(`${f==="date"?"Visit date":f[0].toUpperCase()+f.slice(1)} changed to "${b[f]||""}"`); });
+  ["store","manager","auditor","date","time","exit"].forEach(f=>{ if(a[f]!==b[f]) out.push(`${f==="date"?"Visit date":f==="exit"?"Exit time":f[0].toUpperCase()+f.slice(1)} changed to "${b[f]||""}"`); });
   keys(a.s,b.s).forEach(k=>{ const x=(a.s||{})[k], y=(b.s||{})[k]; if(x!==y) out.push(`Scored ${lab(k)}: ${x===undefined?"blank":x==="na"?"N/A":x} → ${y===undefined?"blank":y==="na"?"N/A":y}`); });
   keys(a.notes,b.notes).forEach(k=>{ if((a.notes||{})[k]!==(b.notes||{})[k]) out.push(`Note on ${lab(k)}`); });
   keys(a.act,b.act).forEach(k=>{ if(!same((a.act||{})[k],(b.act||{})[k])) out.push(`Task details for ${lab(k)}`); });
@@ -2728,7 +2729,7 @@ async function weeklyPdf(){
     // header
     try{ const lg=document.querySelector(".logo img"); if(lg && /^data:image\/png/.test(lg.src)) doc.addImage(lg.src,"PNG",W-M-30,M-2,30,13.2); }catch(e){}
     text(`${S.store||"Angel Supermarket"}: weekly report`,{bold:true,size:17,color:BLUE,w:W-2*M-34,after:1});
-    text(`Audit week ${wkLong(S.date)} · visited ${fmtDate(S.date)} ${S.date.slice(0,4)}${S.time?" at "+S.time:""}`,{size:10,color:GREY,w:W-2*M-34,after:0.5});
+    text(`Audit week ${wkLong(S.date)} · visited ${fmtDate(S.date)} ${S.date.slice(0,4)}${S.time?" at "+S.time:""}${S.exit?` · exit ${S.exit}`:""}`,{size:10,color:GREY,w:W-2*M-34,after:0.5});
     text(`Area manager: ${S.auditor||"-"} · Store manager: ${S.manager||"-"} · ${D.approved?"Approved":"Awaiting approval (draft)"}`,{size:10,color:GREY,w:W-2*M-34,after:0.5});
     text(`Prepared ${fmtWhen(Date.now())}`,{size:8.5,color:GREY,after:2});
     // at a glance
@@ -2909,6 +2910,7 @@ document.addEventListener("input", e=>{
   if(t.dataset.xo){ const o=st.extra.find(x=>x.id===t.dataset.xo); if(o){ o.text=t.value; save(); renderTasks(); } return; }
   if(t.dataset.cn!==undefined){ st.carry[+t.dataset.cn].comment=t.value; save(); return; }
   if(t.id==="vtime"){ st.time=t.value; st.visit=periodOf(t.value); save(); brandSub(); return; }
+  if(t.id==="vexit"){ st.exit=t.value; save(); return; }
   if(["store","manager","auditor","date"].includes(t.id)){ st[t.id]=t.value; save(); brandSub(); }
 });
 document.addEventListener("change", e=>{
@@ -2999,7 +3001,7 @@ function renderGuides(){ const g=$("scoringguide"); if(g) g.innerHTML=scoringGui
   <h3>Weekly purchases</h3><p class="formula">Week total = Store purchases + Cash &amp; Carry purchases (Monday to Sunday)<br>Budget used % = week total ÷ weekly budget × 100</p><p>The weekly budget is ${gbp(n0(cfg.budget)||0)}. If the week goes over budget, the store must write a reason, and it appears in the management report.</p>`; }
 function init(){
   applyAutoFigs(); renderGuides();
-  ["store","manager","auditor","date"].forEach(k=>$(k).value=st[k]||""); if($("vtime")) $("vtime").value=st.time||"";
+  ["store","manager","auditor","date"].forEach(k=>$(k).value=st[k]||""); if($("vtime")) $("vtime").value=st.time||""; if($("vexit")) $("vexit").value=st.exit||"";
   document.querySelectorAll("#visit button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.v===st.visit));
   renderTasks.done=false;
   fillMailInputs();
