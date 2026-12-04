@@ -508,6 +508,37 @@ body:not([data-role="super"]):not([data-role="hr"]) :is(#t-ops,#t-report,#p-ops,
 body:not([data-role="super"]) :is(#saveweek,#reset,#windowset,#penset,#imp_btn,#backup,label[for="restore"]){display:none!important}
 body[data-role="viewer"] :is(.sync,#needpill,#slotnew,.notebtn[data-note],label.notebtn[for^="pf"],#addobs){display:none!important}
 body:not([data-role]) .panel{visibility:hidden}
+/* ---------- flags: critical issues ---------- */
+.flagwrap{display:flex;flex-direction:column;gap:6px}
+.flagwrap:empty{display:none}
+.flagbtn{align-self:flex-start;border:1px solid var(--bad);background:transparent;color:var(--bad);border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:600;cursor:pointer}
+.flagbtn:hover{background:var(--bad-bg)}
+.flagbox{border:2px solid var(--bad);background:var(--bad-bg);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.flaghead{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;color:var(--bad)}
+.flaghead .tiny{color:var(--ink)}
+.flagico{font-size:16px;line-height:1}
+.flagbtns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.flagbtns input{flex:1 1 200px;min-width:0}
+.flagdone{color:var(--good)}
+.check.flagged{border-left:4px solid var(--bad);background:color-mix(in srgb,var(--bad-bg) 45%,transparent)}
+.flagbanner{border:2px solid var(--bad);background:var(--bad-bg);border-radius:12px;padding:12px 14px;margin:12px 0;display:flex;flex-direction:column;gap:10px}
+.flagbanner .fbhead{display:flex;gap:10px;align-items:flex-start;color:var(--bad)}
+.flagbanner .fbhead .flagico{font-size:22px}
+.flagbanner .fbhead b{display:block;font-size:16px}
+.flagbanner .fbhead .tiny{color:var(--ink)}
+.flagbanner ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.flagbanner li{background:var(--card,#fff);border-radius:8px;padding:8px 10px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
+.flagbanner li > div:first-child{flex:1 1 260px;min-width:0}
+.fbbtns{display:flex;gap:6px;flex-wrap:wrap}
+/* ---------- save each step ---------- */
+.saverow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12.5px;justify-content:flex-end}
+.saverow[hidden]{display:none}
+.svst{font-weight:600}
+.sv-saved{color:var(--good)}
+.sv-saving{color:var(--muted)}
+.sv-unsaved,.sv-local{color:var(--amber)}
+.sv-error{color:var(--bad)}
+.svbtn{border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);border-radius:6px;padding:3px 12px;font-size:12.5px;font-weight:600;cursor:pointer}
 </style>
 </head>
 <body>
@@ -547,10 +578,11 @@ body:not([data-role]) .panel{visibility:hidden}
 </div>
 
 <div class="wrap">
+  <div class="flagbanner" id="flagbanner" role="alert" hidden></div>
 
   <!-- AUDIT -->
   <section class="panel on stack" id="p-audit" role="tabpanel" aria-labelledby="t-audit">
-    <div class="card stack">
+    <div class="card stack" id="visitcard">
       <div class="grid2">
         <label class="f" for="store">Store<input type="text" id="store" value="Angel Supermarket"></label>
         <label class="f" for="manager">Store manager<input type="text" id="manager" placeholder="Name"></label>
@@ -977,11 +1009,11 @@ body:not([data-role]) .panel{visibility:hidden}
 
 <script src="config.js?v=4ae33b4376"></script>
 <script src="vendor/supabase.js?v=34035ac76d"></script>
-<script src="js/backend.js?v=21f157ddab"></script>
+<script src="js/backend.js?v=4d1db75842"></script>
 <script>
 const SECTIONS = [
- {n:"Sales & revenue performance",w:10,c:["Weekly sales target achieved, compared with actual sales","Sales compared with previous week and same week last year","Sales by all retail categories reviewed","Commission income reported separately from shop sales","Average transaction value and transaction count reviewed","Top-selling and underperforming products identified","Peak-hour and overnight sales performance reviewed","Actions agreed to improve next week's sales"]},
- {n:"Profitability & margins",w:8,c:["Gross profit and gross margin reviewed by category","Supplier cost prices and pack quantities verified","VAT-exclusive sales and costs used where applicable","Low-margin and loss-making products identified","Supplier price increases reviewed and retail prices adjusted","Discounts, markdowns and promotions checked for profitability","Wastage, shrinkage and operating costs reviewed"]},
+ {n:"Sales & revenue performance",w:10,c:["Weekly sales target achieved, compared with actual sales","Sales compared with previous week and same week last year","Sales by all retail categories reviewed","Commission income reported separately from shop sales","Average transaction value and transaction count reviewed","Top-selling and underperforming products identified","Peak-hour and overnight sales performance reviewed","Actions agreed to improve next week's sales"],ord:[0,1,2,7,3,4,5,6]},
+ {n:"Profitability & margins",w:8,c:["Gross profit and gross margin reviewed by category","Supplier cost prices and pack quantities verified","VAT-exclusive sales and costs used where applicable","Low-margin and loss-making products identified","Supplier price increases reviewed and retail prices adjusted","Discounts, markdowns and promotions checked for profitability","Wastage, shrinkage and operating costs reviewed"],ord:[0,1,4,2,3,5,6]},
  {n:"Stock availability & replenishment",w:10,c:["Priority and core-range lines on shelf (gap walk against core list)","Out-of-stock rate for priority products recorded","Shelf gaps reported and actioned the same shift","Stockroom organised, labelled and rotated first-in, first-out","Supplier orders placed on schedule","Deliveries checked against invoices for quantity, price and damage","Fresh, chilled and frozen availability maintained through the day","Overnight replenishment completed before morning trade","Overstocks and slow-moving lines identified and actioned"]},
  {n:"Stock loss, wastage & expiry",w:8,c:["No out-of-date stock on shelves, fridges or freezers","Short-dated stock reduced in line with markdown policy","All wastage recorded with a reason","Weekly wastage £ and % reviewed against target","Known shrinkage (theft, damage) recorded","Stock adjustments authorised and explained","Spot count of high-value lines matches system stock","Supplier credits and returns claimed"]},
  {n:"Store cleanliness & hygiene",w:9,c:["Entrance and shop floor clean, dry and free of litter","Shelves and fixtures clean and dust-free","Fridges and freezers clean, no ice build-up","Produce area clean, damaged produce removed","Stockroom clean with no sign of pests","Staff toilets and welfare areas clean","Cleaning schedule completed and signed","Bins emptied, waste area tidy and secure","Pest control visits and reports up to date"]},
@@ -996,6 +1028,10 @@ const SECTIONS = [
  {n:"Online orders & delivery",w:3,c:["Online orders fulfilled on time","Pick accuracy and substitutions checked","Online stock levels match the store","Website and delivery-app listings and prices current","Chilled and frozen items packed to keep temperature","Online complaints, refunds and ratings reviewed"]},
  {n:"Maintenance, utilities & equipment",w:3,c:["Refrigeration working, faults reported promptly","Lighting, heating and doors working","Maintenance log kept, outstanding repairs tracked","Energy use monitored, fridge doors and night blinds closed","Trolleys, baskets, shelving and steps safe"]}
 ];
+// Display order inside a section (Avi's order, 4 Dec 2026). ord lists the stored check index for each position,
+// so check keys like "0.7" keep pointing at the same answers; only the order and the number shown change.
+const ORD = i => SECTIONS[i].ord || SECTIONS[i].c.map((_,j)=>j);
+const POS = (i,j) => ORD(i).indexOf(j);
 const OPS = [
  ["Timesheets up to date","Signed timesheets match the rota and clock-ins for the last 7 days. Overtime approved."],
  ["HR documents check","Right-to-work, contract, ID and training certificates on file for every staff member, new starters included."],
@@ -1054,7 +1090,7 @@ const defCfg = () => ({taskOwner:"Store manager",passMark:95,penaltyText:DEF_PEN
 const legacyId = (p, x, i) => { const t=JSON.stringify(x); let h=5381; for(let j=0;j<t.length;j++) h=((h<<5)+h+t.charCodeAt(j))|0; return p+i+"_"+(h>>>0).toString(36); };
 const normalize = S => { if(S.pur){ ["rows","counts"].forEach(f=>{ if(Array.isArray(S.pur[f])) S.pur[f].forEach((x,i)=>{ if(x && typeof x==="object" && x.id==null) x.id=legacyId(f[0],x,i); }); }); } S.photos ||= {}; S.dsr ||= {}; S.ol ||= {}; S.pur = Object.assign({rows:[],counts:[]}, S.pur||{}); S.carry ||= []; S.extra ||= []; S.act ||= {}; S.notes ||= {}; S.s ||= {}; S.kpi ||= {}; delete S.crit; return S; };
 const lsGet = k => { try{ const r=localStorage.getItem(k); return r?JSON.parse(r):null; }catch(e){ return null; } };
-const lsSet = (k,v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
+const lsSet = (k,v) => { try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } };
 let st = normalize(Object.assign(blank(), lsGet(KEY)||{}));
 let slot = "draft"; const DOC = () => "audit/"+slot; const slotKey = sl => sl==="draft" ? KEY : KEY+"-"+sl; const LSK = () => slotKey(slot);
 let draftDate = st.date, nextDate = (lsGet(KEY+"-next")||{}).date || null;
@@ -1102,7 +1138,7 @@ const OWNER_ANY = '#taskowner,#passmark,#warnweeks,#sm_email,[data-mg],#reset,#d
 const OWNER_EDIT = '#saveweek,#restore,#dorestore,#budget,[data-cb],#catnames,#dsrfields,#date';
 let lockQueued=false;
 function applyLock(){
-  lockQueued=false;
+  lockQueued=false; try{ renderFlagBanner(); const fk=role+"|"+canEditNow(); if(applyLock.fk!==fk){ applyLock.fk=fk; document.querySelectorAll(".flagwrap[id^='fl']").forEach(el=>{ const k=el.closest(".check") && el.closest(".check").querySelector("[data-k],[data-nk],[data-note]"); const kk_=el.id.slice(2); const key=Object.keys(ITEM).find(x=>kk(x)===kk_); if(key) el.innerHTML=flagHtml(key); }); } }catch(e){}
   const ed=canEditNow(), own=SUPER(), L=lockInfo();
   document.querySelectorAll('.panel input,.panel textarea,.panel select,.panel button,.dialog button').forEach(el=>{
     const ok = el.matches(".ownsel") ? (ed && canSetOwner(el.dataset.cur)) : el.matches(FREE) ? true : el.matches(REAL_OWNER) ? role==="owner" : el.matches(OWNER_ONLY) ? SUPER() : el.matches(OWNER_ANY) ? OWNER() : el.matches(OWNER_EDIT) ? (OWNER() && ed) : ed;
@@ -1151,18 +1187,23 @@ cu("user").then(async u=>{ if(!u) return; try{ const c=await u.canEdit(); viewOn
 function setSync(s, code){
   const el=$("sync"), btn=$("syncnow");
   if(viewOnly && s!=="synced" && s!=="busy") code="viewonly";
-  if(s==="synced"){ lastErr=""; el.textContent = "Saved"+(lastSavedAt ? " at "+new Date(lastSavedAt).toLocaleTimeString("en-GB",{timeZone:"Europe/London",hour:"2-digit",minute:"2-digit"}) : ""); el.className=""; btn.hidden=true; return; }
+  queueMarks();
+  if(s==="synced"){ lastErr=""; retryN=0; clearTimeout(timers.autoRetry); el.textContent = "Saved"+(lastSavedAt ? " at "+new Date(lastSavedAt).toLocaleTimeString("en-GB",{timeZone:"Europe/London",hour:"2-digit",minute:"2-digit"}) : ""); el.className=""; btn.hidden=true; return; }
   if(s==="busy"){ el.textContent="Saving…"; el.className=""; btn.hidden=true; return; }
   const why = REASONS[code] || (code ? String(code) : "");
   if(s==="error"){ el.className="syncerr";
     try{ if(st && st.updatedAt && window.AUTH && AUTH.CAN_EDIT()){ AUTH.keepDeviceCopy(slot, JSON.stringify(JSON.parse(lean(st))), "not saved: "+(why||code)); AUTH.sendDeviceCopies(); } }catch(e){}
-    if(lastErr!==String(code)){ lastErr=String(code); toast(`Not saved${why?` (${why})`:""}. Your entries are kept on this device. Tap "Save to account now" to try again.`); } }
+    if(lastErr!==String(code)){ lastErr=String(code); toast(`Not saved${why?` (${why})`:""}. Your entries are kept on this device and saving is retried automatically.`); }
+    scheduleRetry(code); }
   el.textContent = s==="error" ? `Saved on this device only. Not saved to your account${why?` (${why})`:""}.` : `Saved on this device only${why?` (${why})`:""}.`;
   btn.hidden=false;
 }
 const errCode = e => (e && typeof e==="object" && e.code) ? e.code : "unavailable";
 let quiet=false;
-function save(){ if(quiet) return; if(!canEditNow() && !SUPER()) return; st.updatedAt = Date.now(); lsSet(LSK(), st); setSlotDate(slot, st.date); queueRemote("draft"); }
+function save(){ if(quiet) return; if(!canEditNow() && !SUPER()) return; st.updatedAt = Date.now();
+  // Keep a copy on this device first. If the device's storage is full, keep it without the photo data rather than not at all.
+  if(!lsSet(LSK(), st) && !lsSet(LSK(), JSON.parse(lean(st))) && !save.warned){ save.warned=true; toast("This device's storage is full, so no backup copy is kept here. Saving to the database carries on."); }
+  setSlotDate(slot, st.date); queueRemote("draft"); queueMarks(); }
 function saveCfg(){ cfg.updatedAt = Date.now(); lsSet(CKEY, cfg); queueRemote("cfg"); }
 const pendingW = {};
 function queueRemote(w){ if(!db || role==="viewer" || (w==="cfg" && !OWNER())) return; clearTimeout(timers[w]); pendingW[w]=true; timers[w]=setTimeout(()=>{ pendingW[w]=false; pushRemote(w); },1200); }
@@ -1182,6 +1223,11 @@ function diffSummary(a,b){
   keys(a.notes,b.notes).forEach(k=>{ if((a.notes||{})[k]!==(b.notes||{})[k]) out.push(`Note on ${lab(k)}`); });
   keys(a.act,b.act).forEach(k=>{ if(!same((a.act||{})[k],(b.act||{})[k])) out.push(`Task details for ${lab(k)}`); });
   keys(a.photos,b.photos).forEach(k=>{ const x=((a.photos||{})[k]||[]).length, y=((b.photos||{})[k]||[]).length; if(y>x) out.push(`Added ${y-x} photo${y-x>1?"s":""} to ${lab(k)}`); else if(y<x) out.push(`Removed ${x-y} photo${x-y>1?"s":""} from ${lab(k)}`); });
+  keys(a.flags,b.flags).forEach(k=>{ const x=(a.flags||{})[k], y=(b.flags||{})[k]; if(same(x,y)) return;
+    if(y && (!x || x.at!==y.at) && !y.res) out.push(`Flagged ${lab(k)} as a critical issue`);
+    else if(x && !y) out.push(`Removed the critical issue flag on ${lab(k)}`);
+    else if(y && y.res && !(x && x.res)) out.push(`Resolved the critical issue on ${lab(k)}`);
+    else if(y && (x.why||"")!==(y.why||"")) out.push(`Critical issue details on ${lab(k)}`); });
   if(!same((a.extra||[]).map(o=>o.text),(b.extra||[]).map(o=>o.text))) out.push("Additional observations updated");
   const kpiNames={}; Object.values(FIG).forEach(f=>(f.fields||[]).forEach(([fk,l])=>kpiNames[fk]=(typeof l==="function"?l():l).replace(/ \(.*\)$/,"")));
   keys(a.kpi,b.kpi).forEach(k=>{ if((a.kpi||{})[k]!==(b.kpi||{})[k]) out.push(`${kpiNames[k]||k}: ${(b.kpi||{})[k]||"cleared"}`.slice(0,90)); });
@@ -1372,7 +1418,7 @@ async function connect(){
     renderSlotBar();
     setSync("synced");
   }catch(e){ setSync("error", errCode(e)); }
-  listenWeeks(); listenLog();
+  listenWeeks(); listenLog(); refreshFlagCache(); retryPendingDocs();
 }
 const isAsset = p => p && /^([0-9a-f]{32}|sb:.+)$/.test(p.id||"");
 /* combine two copies of the same visit: a = newer copy wins on conflicts, anything only in b is kept */
@@ -1396,7 +1442,7 @@ function keepPhotoData(remoteSt){
   walk(st);
   const put=o=>{ if(Array.isArray(o)) o.forEach(put); else if(o && typeof o==="object"){ if(typeof o.id==="string" && localPhotos[o.id] && !o.data && !o.local) o.data=localPhotos[o.id]; Object.values(o).forEach(put); } };
   put(remoteSt);
-  st=normalize(Object.assign(blank(), remoteSt)); lsSet(KEY,st);
+  st=normalize(Object.assign(blank(), remoteSt)); lsSet(LSK(),st);
 }
 /* a photo uploaded from another browser keeps its timestamp: swap this device's copy for the uploaded one */
 function adoptUploaded(sources){
@@ -1404,16 +1450,16 @@ function adoptUploaded(sources){
   sources.forEach(c); let n=0;
   const fix=o=>{ if(Array.isArray(o)) o.forEach(fix); else if(o && typeof o==="object"){ if(typeof o.id==="string" && (o.local||o.data) && byAt[o.at]){ o.id=byAt[o.at]; delete o.local; delete o.data; n++; } Object.values(o).forEach(fix); } };
   fix(st); weeks.forEach(w=>{ fix(w.sum); try{ const j=JSON.parse(w.json); fix(j); w.json=JSON.stringify(j); }catch(e){} });
-  if(n){ lsSet(KEY,st); lsSet(WKEY,weeks); }
+  if(n){ lsSet(LSK(),st); lsSet(WKEY,weeks); }
   return n;
 }
 /* move photos that were kept on this device into the account, so other viewers see them */
-async function uploadDevicePhotos(){
+async function uploadDevicePhotos(onlySt){
   const a = await assetsP; if(!a) return {moved:0, left:countDevicePhotos(), why:"noassets"};
   let why="", missing=0;
   const map={}; const todo=new Map();
   const collect=o=>{ if(Array.isArray(o)) o.forEach(collect); else if(o && typeof o==="object"){ if(typeof o.id==="string" && (o.local||o.data)) todo.set(o.id,o); Object.values(o).forEach(collect); } };
-  collect(st); weeks.forEach(w=>{ collect(w.sum); try{ collect(JSON.parse(w.json)); }catch(e){} });
+  collect(st); if(!onlySt) weeks.forEach(w=>{ collect(w.sum); try{ collect(JSON.parse(w.json)); }catch(e){} });
   for(const [oid,p] of todo){
     let blob=null;
     try{ blob = p.local ? await idbGet(oid) : await (await fetch(p.data)).blob(); }catch(e){}
@@ -1423,9 +1469,9 @@ async function uploadDevicePhotos(){
   if(!why && missing) why="missing";
   if(!Object.keys(map).length) return {moved:0, left:todo.size, why, missing};
   const fix=o=>{ if(Array.isArray(o)) o.forEach(fix); else if(o && typeof o==="object"){ if(typeof o.id==="string" && map[o.id] && (o.local||o.data)){ o.id=map[o.id]; delete o.local; delete o.data; } Object.values(o).forEach(fix); } };
-  fix(st); st.updatedAt=Date.now(); lsSet(KEY,st);
-  weeks.forEach(w=>{ fix(w.sum); try{ const j=JSON.parse(w.json); fix(j); w.json=JSON.stringify(j); }catch(e){} w.savedAt=Date.now(); });
-  lsSet(WKEY,weeks);
+  fix(st); st.updatedAt=Date.now(); lsSet(LSK(),st);
+  if(!onlySt){ weeks.forEach(w=>{ fix(w.sum); try{ const j=JSON.parse(w.json); fix(j); w.json=JSON.stringify(j); }catch(e){} w.savedAt=Date.now(); });
+  lsSet(WKEY,weeks); }
   return {moved:Object.keys(map).length, left:todo.size-Object.keys(map).length, why, missing};
 }
 const PHOTO_WHY = {noassets:"this account can't upload photos here; it needs to be the page owner or have edit access", missing:"they were taken in a different browser or device, so open the page there and tap Upload photos", not_granted:"permission to store photos wasn't given", too_large:"a photo is too large", quota_or_state:"photo storage is full", rate_limited:"too many uploads at once, try again in a minute", not_uploader:"this account can't upload photos here"};
@@ -1508,10 +1554,13 @@ async function handleDocs(k, files){
   if(big.length){ toast("Each document must be 10 MB or smaller."); return; }
   const api = await (docsP ||= cu("docs")); if(!api){ toast("Documents can be added on the live site only."); return; }
   toast(list.length>1?"Adding documents…":"Adding document…"); let ok=0;
-  for(const f of list){ try{ const path=await api.upload(f, /^(0|1|o)\./.test(k)); ((st.docs ||= {})[k] ||= []).push({p:path, n:f.name, sz:f.size}); ok++; }catch(e){} }
+  let queued=0;
+  for(const f of list){ const path=await uploadDocTries(api, f, k);
+    if(path){ ((st.docs ||= {})[k] ||= []).push({p:path, n:f.name, sz:f.size}); ok++; }
+    else if(await queueDoc(k, f)) queued++; }
   if(ok && k.endsWith("!t")) stampTaken(k.slice(0,-2));
   save(); renderMedia(k); renderTasks.done=false; renderTasks(); refreshFirst();
-  toast(ok===list.length ? (ok>1?"Documents added.":"Document added.") : "A document couldn't be added. If this keeps happening, a super admin needs to run the documents update in Supabase.");
+  toast(ok===list.length ? (ok>1?"Documents added.":"Document added.") : queued ? `${queued} document${queued>1?"s":""} couldn't be uploaded yet. ${queued>1?"They are":"It is"} kept on this device and will upload automatically when the connection is back.` : "A document couldn't be added. If this keeps happening, a super admin needs to run the documents update in Supabase.");
 }
 async function openDoc(path){
   if(role==="viewer"||role==="loading"){ toast("Documents can only be opened by the store team, HR and super admins."); return; }
@@ -1746,7 +1795,7 @@ function figHtml(k){ const f=FIG[k]; if(!f||!f.fields) return ""; const key=kk(k
 function updateFigs(){ Object.keys(FIG).forEach(k=>{ const f=FIG[k]; if(!f.calc) return; const el=$("fo"+kk(k)); if(!el) return; const r=f.calc();
   const h = r ? `<span>${esc(r.text)}</span>${typeof r.score==="number" && !UNSCORED(k)?` <span class="sugg">Suggested score <b>${r.score}</b> <button type="button" class="notebtn usescore" data-use="${k}" data-uv="${r.score}">Use ${r.score}</button></span>`:""}` : `<span class="tiny muted">Enter the figures above to work this out.</span>`;
   if(el.innerHTML!==h) el.innerHTML=h; }); }
-function applyAutoFigs(){ const p=prevWeekState(); Object.values(FIG).forEach(f=>{ if(!f.auto) return; Object.entries(f.auto).forEach(([fk,fn])=>{ if((st.kpi[fk]===undefined||st.kpi[fk]==="")){ const a=fn(p); if(a!==null&&a!==undefined&&a!=="") st.kpi[fk]=String(a); } }); }); }
+function applyAutoFigs(){ let ch=false; const p=prevWeekState(); Object.values(FIG).forEach(f=>{ if(!f.auto) return; Object.entries(f.auto).forEach(([fk,fn])=>{ if((st.kpi[fk]===undefined||st.kpi[fk]==="")){ const a=fn(p); if(a!==null&&a!==undefined&&a!==""){ st.kpi[fk]=String(a); ch=true; } } }); }); return ch; }
 function scoringGuideHtml(){
   return `<h2>How each check is scored</h2>
   <p>Every check is scored 0 to 4, or N/A when it doesn't apply. Each store manager section is worth a set number of points (for example Store cleanliness is worth ${SECTIONS[4].w}):</p>
@@ -1758,7 +1807,7 @@ function scoringGuideHtml(){
 /* ---------- items and scoring ---------- */
 function allItems(){
   const out=[];
-  SECTIONS.forEach((s,i)=>s.c.forEach((c,j)=>out.push({k:id(i,j), code:`${i+1}.${j+1}`, text:c, sec:s.n})));
+  SECTIONS.forEach((s,i)=>ORD(i).forEach((j,pos)=>out.push({k:id(i,j), code:`${i+1}.${pos+1}`, text:s.c[j], sec:s.n})));
   OPS.forEach((o,j)=>out.push({k:"o."+j, code:"OP"+(j+1), text:o[0], sec:"Operations"}));
   return out;
 }
@@ -1787,7 +1836,7 @@ function opsCalc(S=st){
 function auditCalc(S=st){ let sum=0, done=0; SECTIONS.forEach((_,i)=>{ if(!SCORED_SEC(i)) return; const r=secCalc(i,S); sum+=r.score; done+=r.done; }); return {total: SCORED_W ? sum/SCORED_W*100 : 0, done}; }
 // Yes/no checks for HR and Ops: sections 1 and 2, the Operations checks and the daily sales record.
 function hrChecks(S=st){ const g=(keys)=>{ let yes=0, no=0; const open=[], nos=[]; keys.forEach(k=>{ const v=(S.s||{})[k]; if(v==="yes") yes++; else if(v==="no"){ no++; nos.push(k); } else open.push(k); }); return {n:keys.length, yes, no, open, nos}; };
-  const keysOf = i => SECTIONS[i].c.map((_,j)=>id(i,j)).filter(CHECKK);
+  const keysOf = i => ORD(i).map(j=>id(i,j)).filter(CHECKK);
   const d=(S.dsrHR||{}).done;
   return {sales:g(keysOf(0)), profit:g(keysOf(1)), ops:g(OPS.map((_,j)=>"o."+j)), dsr: d===true?"yes":d===false?"no":""}; }
 const passMark = () => { const v=parseFloat(cfg.passMark); return isNaN(v)?95:v; };
@@ -1823,6 +1872,7 @@ function renderObs(){
         <label class="f" for="xw${key}">Owner${ownerSel(k,"xw"+key,a.owner)}</label>
         <label class="f">Deadline${dueBox("xd"+key, st.date)}</label>
       </div>
+      <div class="saverow" data-sv="obs:${o.id}" hidden></div>
     </div>`; }).join("");
   hydrate();
 }
@@ -1831,10 +1881,11 @@ function carryMap(S=st){ const m={}; (S.carry||[]).forEach(c=>m[c.k]=c); return 
 /* ---------- audit sections ---------- */
 function checkHtml(k, code, text, hint, cm){
   const v=st.s[k], note=st.notes[k]||"", key=kk(k), c=cm[k];
-  return `<div class="check">
-    <div class="q"><b class="num">${code}</b><span>${esc(text)} <button type="button" class="infobtn" data-info="${key}" aria-label="How to score ${code}" aria-expanded="false">i</button>${c?` <span class="pill r-ni carrychip">Task from last visit${c.weeks>=2?` · ${c.weeks} weeks`:""}</span>`:""}${hint?`<span class="hint">${esc(hint)}</span>`:""}</span></div>
+  return `<div class="check${flagOpen((st.flags||{})[k])?" flagged":""}" id="ck${key}">
+    <div class="q"><b class="num">${code}</b><span>${esc(text)} <button type="button" class="infobtn" data-info="${key}" aria-label="${CHECKK(k)?"About":"How to score"} ${code}" aria-expanded="false">i</button>${c && !UNSCORED(k)?` <span class="pill r-ni carrychip">Task from last visit${c.weeks>=2?` · ${c.weeks} weeks`:""}</span>`:""}${hint?`<span class="hint">${esc(hint)}</span>`:""}</span></div>
     <div class="guidebox" id="gi${key}" hidden>${guideHtml(k)}</div>
     ${figHtml(k)}
+    ${TEXTONLY.has(k) ? "" : `<div class="flagwrap" id="fl${key}">${flagHtml(k)}</div>`}
     ${TEXTONLY.has(k) ? "" : CHECKK(k) ? `<div class="scores" role="group" aria-label="Check ${code} done?">
       <button type="button" class="yn yes" data-k="${k}" data-v="yes" aria-pressed="${v==="yes"}">Yes</button>
       <button type="button" class="yn no" data-k="${k}" data-v="no" aria-pressed="${v==="no"}">No</button>
@@ -1845,6 +1896,7 @@ function checkHtml(k, code, text, hint, cm){
     </div>`}
     ${TEXTONLY.has(k) && !note ? "" : `<div id="nw${key}">${(note || needsNote(k) || CHECKK(k)) ? noteBox(k,note) : `<button class="notebtn" type="button" data-note="${k}">+ Add note</button>`}</div>`}
     ${TEXTONLY.has(k) && !(st.photos[k]||[]).length && !((st.docs||{})[k]||[]).length ? "" : CHECKK(k) ? `<div class="proofrow"><span class="tiny muted">Proof: add a photo or document</span><div class="media" id="ph${key}">${mediaHtml(k)}</div></div>` : `<div class="media" id="ph${key}">${mediaHtml(k)}</div>`}
+    <div class="saverow" data-sv="item:${k}" hidden></div>
   </div>`;
 }
 // Who fills in each section: HR does the sales and profit sections (the store manager can't see them), the store manager does the rest.
@@ -1867,14 +1919,14 @@ function renderSections(){
        <span class="secsub"><span class="progress"><i id="sp${i}"></i></span><span class="tiny muted num" id="sd${i}"></span></span>
      </div>
      <div class="guidebox secinfo" id="gis${i}" hidden>${secInfoHtml(i)}</div>
-     <div class="secbody">${i<2?`<div class="fbrow" data-fbk="s${i}"></div>`:""}${s.c.map((c,j)=>checkHtml(id(i,j), `${i+1}.${j+1}`, c, "", cm)).join("")}</div>
+     <div class="secbody">${i<2?`<div class="fbrow" data-fbk="s${i}"></div>`:""}${ORD(i).map((j,pos)=>checkHtml(id(i,j), `${i+1}.${pos+1}`, s.c[j], "", cm)).join("")}</div>
    </div>`).join("");
   renderFillBy();
   $("secnav").innerHTML = SECTIONS.map((s,i)=>`<button type="button" data-secjump="${i}" class="${i<2?"privchip":""}"><span class="odot ${SEC_OWNER(i)==="HR/Ops"?"hr":"sm"}" aria-hidden="true"></span>${i+1}. ${esc(s.n.split(" & ")[0].split(",")[0])}</button>`).join("") + `<button type="button" data-jump="obsbox"><span class="odot am" aria-hidden="true"></span>Additional observations</button>`;
   $("opschecks").innerHTML = OPS.map((o,j)=>checkHtml("o."+j, "OP"+(j+1), o[0], o[1], cm)).join("");
   updateFigs(); hydrate();
 }
-const SECINFO = [["How the store's sales performed in the audit week: against target, last week and last year, by category, commission income, basket size, best and worst sellers, and busy hours.", "Enter the figures for the weekly KPI table. Each check is a Yes or No (was it done?), with a comment and a photo or document as proof. 1.8 is a comment box only.", "Area manager or HR, from the till reports and weekly sales summary."], ["Whether the store is making money on what it sells: gross margin, supplier prices and invoices, VAT, low-margin lines, price increases, markdowns, wastage and labour.", "Enter the figures for the weekly KPI table. Each check is a Yes or No (was it done?), with a comment and a photo or document as proof.", "Area manager or HR, from the back office, invoices and payroll."], ["Whether customers can find what they want: gaps on shelf, the out-of-stock rate, the stockroom, ordering, deliveries and overnight fill.", "Walk the shop floor and stockroom. 4 means everything in place with records to prove it. 0 means not done or no record. Enter the out-of-stock rate in 3.2 for a suggested score.", "Store manager, checked at the visit."], ["Stock that is lost or thrown away: out-of-date stock, wastage records, reductions, damages and known loss.", "Check a sample of dates and the wastage log for the audit week. Out-of-date food on sale scores 0.", "Store manager, checked at the visit."], ["How clean and hygienic the shop, chillers, stockroom, toilets and outside areas are, and whether cleaning schedules are kept.", "Score what you see on the day and the cleaning records for the audit week. 4 means spotless with signed schedules.", "Store manager, checked at the visit."], ["How the shop looks to customers: shelf layout, facings, promotions, signage, planograms and front-of-store displays.", "Score against the planogram and promotion plan. 4 means everything faced up, ticketed and on plan.", "Store manager, checked at the visit."], ["How customers are treated: greeting, queue times, staff knowledge, complaints and how they're handled.", "Watch the tills and shop floor, and check the complaints log. Enter the number of complaints in 7.4 for the KPI table.", "Store manager, checked at the visit."], ["Whether the team is working well: rotas, attendance, training, uniforms, briefings and tasks done on time.", "Check the rota, training records and how the team works during the visit.", "Store manager, checked at the visit."], ["Money handling: till counts, the safe, banking, refunds and voids, and commission services like PayPoint and lottery.", "Count a till and the safe with the manager and check the records. Any unexplained shortfall scores 0 or 1.", "Store manager, checked at the visit."], ["The law and food safety: temperature checks, allergens, age-restricted sales, licences, fire safety and health and safety records.", "Check the logs for every day of the audit week. A missing record or a blocked fire exit scores 0.", "Store manager, checked at the visit."], ["Protecting stock, cash and people: CCTV working and recording, alarms, door security, incident logs and theft prevention.", "Check CCTV playback and the incident log for the audit week.", "Store manager, checked at the visit."], ["Whether prices are right: shelf-edge labels match the till, promotions scan correctly, and price changes are actioned.", "Scan a sample of 20 lines at the till. 4 means every one correct.", "Store manager, checked at the visit."], ["Tills, scanners, card machines, back-office systems and internet all working, with faults reported.", "Check every till and device is working and any faults have a reference number.", "Store manager, checked at the visit."], ["Online and delivery orders (website and apps such as Deliveroo and Just Eat): picked on time, accurately, with stock and prices kept up to date.", "Check the order history and complaints for the audit week.", "Store manager, checked at the visit."], ["Equipment and building: chillers, freezers, lights, doors, waste collection and repairs reported and followed up.", "Walk the building and check the repairs log. A chiller out of temperature range scores 0.", "Store manager, checked at the visit."]];
+const SECINFO = [["How the store's sales performed in the audit week: against target, last week and last year, by category, commission income, basket size, best and worst sellers, and busy hours.", "Enter the figures for the weekly KPI table. Each check is a Yes or No (was it done?), with a comment and a photo or document as proof. 1.4 is a comment box only.", "Area manager or HR, from the till reports and weekly sales summary."], ["Whether the store is making money on what it sells: gross margin, supplier prices and invoices, VAT, low-margin lines, price increases, markdowns, wastage and labour.", "Enter the figures for the weekly KPI table. Each check is a Yes or No (was it done?), with a comment and a photo or document as proof.", "Area manager or HR, from the back office, invoices and payroll."], ["Whether customers can find what they want: gaps on shelf, the out-of-stock rate, the stockroom, ordering, deliveries and overnight fill.", "Walk the shop floor and stockroom. 4 means everything in place with records to prove it. 0 means not done or no record. Enter the out-of-stock rate in 3.2 for a suggested score.", "Store manager, checked at the visit."], ["Stock that is lost or thrown away: out-of-date stock, wastage records, reductions, damages and known loss.", "Check a sample of dates and the wastage log for the audit week. Out-of-date food on sale scores 0.", "Store manager, checked at the visit."], ["How clean and hygienic the shop, chillers, stockroom, toilets and outside areas are, and whether cleaning schedules are kept.", "Score what you see on the day and the cleaning records for the audit week. 4 means spotless with signed schedules.", "Store manager, checked at the visit."], ["How the shop looks to customers: shelf layout, facings, promotions, signage, planograms and front-of-store displays.", "Score against the planogram and promotion plan. 4 means everything faced up, ticketed and on plan.", "Store manager, checked at the visit."], ["How customers are treated: greeting, queue times, staff knowledge, complaints and how they're handled.", "Watch the tills and shop floor, and check the complaints log. Enter the number of complaints in 7.4 for the KPI table.", "Store manager, checked at the visit."], ["Whether the team is working well: rotas, attendance, training, uniforms, briefings and tasks done on time.", "Check the rota, training records and how the team works during the visit.", "Store manager, checked at the visit."], ["Money handling: till counts, the safe, banking, refunds and voids, and commission services like PayPoint and lottery.", "Count a till and the safe with the manager and check the records. Any unexplained shortfall scores 0 or 1.", "Store manager, checked at the visit."], ["The law and food safety: temperature checks, allergens, age-restricted sales, licences, fire safety and health and safety records.", "Check the logs for every day of the audit week. A missing record or a blocked fire exit scores 0.", "Store manager, checked at the visit."], ["Protecting stock, cash and people: CCTV working and recording, alarms, door security, incident logs and theft prevention.", "Check CCTV playback and the incident log for the audit week.", "Store manager, checked at the visit."], ["Whether prices are right: shelf-edge labels match the till, promotions scan correctly, and price changes are actioned.", "Scan a sample of 20 lines at the till. 4 means every one correct.", "Store manager, checked at the visit."], ["Tills, scanners, card machines, back-office systems and internet all working, with faults reported.", "Check every till and device is working and any faults have a reference number.", "Store manager, checked at the visit."], ["Online and delivery orders (website and apps such as Deliveroo and Just Eat): picked on time, accurately, with stock and prices kept up to date.", "Check the order history and complaints for the audit week.", "Store manager, checked at the visit."], ["Equipment and building: chillers, freezers, lights, doors, waste collection and repairs reported and followed up.", "Walk the building and check the repairs log. A chiller out of temperature range scores 0.", "Store manager, checked at the visit."]];
 function secInfoHtml(i){ const x=SECINFO[i]; if(!x) return ""; const S=SECTIONS[i];
   if(!SCORED_SEC(i)) return `<div><b>What this section means:</b> ${esc(x[0])}</div><div><b>How to fill it in:</b> ${esc(x[1])}</div><div><b>Must do weekly, no carry forward:</b> these are HR/Ops checks. They don't count towards the audit score, don't become tasks and aren't carried into next week. <b>Filled in by:</b> ${esc(x[2])}</div>`;
   return `<div><b>What this section means:</b> ${esc(x[0])}</div><div><b>How to score:</b> ${esc(x[1])} Every check is scored 0 to 4 (4 is fully compliant with evidence, 0 is failed or missing), or N/A when it doesn't apply. Any 0, 1, 2 or N/A needs a comment.</div><div><b>Worth:</b> ${S.w} points, across ${S.c.length} checks. The audit score adds up sections 3 to 15 (${SCORED_W} points) and shows it out of 100. <b>Filled in by:</b> ${esc(x[2])}</div>`; }
@@ -1982,6 +2034,7 @@ function renderTasks(){
         <label class="f">Deadline${dueBox("td"+key, st.date)}</label>
       </div>
       ${takenBox(x.k)}
+      <div class="saverow" data-sv="task:${x.k}" hidden></div>
     </div>`;}).join("");
   renderCarry();
   hydrate();
@@ -2039,6 +2092,7 @@ function carryCard(x,i,pre){ return `<div class="card finding ${x.weeks>=3?"":x.
         <button type="button" data-ci="${i}" data-st="not" aria-pressed="${x.status==="not"}">Not done</button>
       </div>
       <input type="text" id="${pre}${i}" data-cn="${i}" value="${esc(x.comment||"")}" placeholder="${x.status==="part"||x.status==="not"?"Comment: what's still left to do?":"Comment (optional)"}" aria-label="Comment for ${esc(x.code)}">
+      <div class="saverow" data-sv="carry:${i}" hidden></div>
     </div>`; }
 function carryOrder(){ return st.carry.map((x,i)=>i).filter(i=>carryOn() && !UNSCORED(st.carry[i].k)).sort((a,b)=>{ const A=st.carry[a],B=st.carry[b]; const pa=isPri(A)?0:1, pb=isPri(B)?0:1; if(pa!==pb) return pa-pb; return obsRank(A)-obsRank(B); }); }
 let firstShown=false;
@@ -2100,11 +2154,11 @@ const KPIT = [
  ["Same week last year","m",S=>KV(S,"lastyear"),"From 1.2",null,1],
  ["Net retail sales excl. VAT","m",S=>KV(S,"net"),"From 2.1"],
  ["Gross profit","m",S=>KV(S,"gp"),"From 2.1"],
- ["Retail transactions (number)","n",S=>KV(S,"tx"),"From 1.5"],
+ ["Retail transactions (number)","n",S=>KV(S,"tx"),"From 1.6"],
  ["Labour cost","m",S=>KV(S,"labour"),"From 2.7"],
  ["Wastage and shrinkage","m",S=>KV(S,"waste"),"From 2.7"],
  ["Stock value at cost","m",S=>KV(S,"stock"),"From 2.7"],
- ["Commission services: transaction value","m",S=>KV(S,"commval"),"From 1.4. Kept separate from retail sales"],
+ ["Commission services: transaction value","m",S=>KV(S,"commval"),"From 1.5. Kept separate from retail sales"],
  ["Commission actually earned","m",S=>KV(S,"commearn"),"Actual commission, not transaction value"],
  ["Out-of-stock rate, priority lines (%)","p",S=>KV(S,"oos"),"From 3.2",v=>v===null?null:v<=3?"g":v<=5?"a":"r"],
  ["Online and delivery sales","m",S=>KV(S,"online"),"From 1.3"],
@@ -2281,6 +2335,7 @@ async function saveWeek(quiet, submit){
   if(!OWNER()){ if(!quiet) toast("Only a super admin can approve a visit."); return null; }
   if(slot!=="draft"){ toast("Switch to the earlier week to approve it first."); return null; }
   if(blockIfMissing()) return null;
+  if(blockIfFlags()) return null;
   const prev = weeks.find(x=>x.id===(st.date||today()));
   const w = {id: st.date||today(), savedAt: Date.now(), sum: computeSum(st), json: JSON.stringify(st)};
   w.approved=true; w.approvedAt=Date.now(); try{ w.approvedBy = (window.AUTH && AUTH.me && (AUTH.me.email||AUTH.me.actor)) || w.approvedBy || ""; }catch(e){}
@@ -2319,7 +2374,7 @@ async function switchSlot(to){ if(to===slot) return;
   if(db && role!=="viewer" && st.updatedAt && windowOpenHere()){ try{ await pushDraft(); }catch(e){ keepLocalCopy("not saved before switching week: "+errCode(e)); setSync("error", errCode(e)); } }
   const S=await loadSlot(to); if(!S){ toast("That week couldn't be loaded."); return; }
   if(to!=="draft"){ try{ const pv=prevSlotOf(to); const D = slot===pv ? st : (await loadSlot(pv)); if(D) S.carry = mergeCarry(buildCarry(normalize(Object.assign(blank(), JSON.parse(JSON.stringify(D))))), S.carry); }catch(e){} }
-  slot=to; st=normalize(Object.assign(blank(), S)); lsSet(LSK(), st); prevCache={id:null,st:null}; firstShown=true; lastLogged=JSON.parse(lean(st));
+  slot=to; st=normalize(Object.assign(blank(), S)); lsSet(LSK(), st); prevCache={id:null,st:null}; for(const x in flagCache) delete flagCache[x]; setTimeout(refreshFlagCache,500); firstShown=true; lastLogged=JSON.parse(lean(st));
   init(); renderMgmt(); applyLock(); renderSlotBar(); window.scrollTo(0,0);
   if(to!=="draft" && liveCarry().length && typeof firstCheck==="function"){ firstShown=false; setTimeout(()=>firstCheck(),400); }
   toast(to!=="draft" ? `Now entering next week: ${wkRange(weekStart(st.date))}.` : `Back to the week of ${wkRange(weekStart(st.date))}.`); }
@@ -2352,6 +2407,7 @@ async function startNext(){
   if(!OWNER()){ toast("Only a super admin can approve and finish a visit."); return; }
   if(slot!=="draft"){ toast("Switch to the earlier week to approve it. Next week is approved after that."); return; }
   if(blockIfMissing()) return;
+  if(blockIfFlags()) return;
   await saveWeek(true, lockInfo().phase==="locked");
   const carry = buildCarry(st);
   let next; const pending = nextDate ? await loadSlot("next") : null;
@@ -2700,7 +2756,7 @@ function weeklySuggestions(D){
   const open=D.carry.filter(c=>c.status==="not"||c.status==="part"); if(open.length) out.push(`Follow up the ${open.length} task${open.length===1?"":"s"} from last visit not fully done.`);
   const unm=D.carry.filter(c=>!c.status); if(unm.length) out.push(`Check the ${unm.length} task${unm.length===1?"":"s"} from last visit not marked yet.`);
   if(D.pt.budget){ const r=D.pt.spent/D.pt.budget; if(r>1) out.push(`Purchases went over the ${gbp(D.pt.budget)} budget by ${gbp(D.pt.spent-D.pt.budget)}${(S.pur.overReason||"").trim()?"":", with no reason given"}. Agree an order plan to bring next week back within budget.`); else if(r>0.95) out.push(`Purchases used ${Math.round(r*100)}% of the budget. Keep a close eye on orders next week.`); }
-  if(D.sales[1]==="bad") out.push(`Sales are not on track. Follow up the actions agreed to improve sales${(S.kpi.actions||"").trim()?"":" (none written yet: agree them under check 1.8)"}.`);
+  if(D.sales[1]==="bad") out.push(`Sales are not on track. Follow up the actions agreed to improve sales${(S.kpi.actions||"").trim()?"":" (none written yet: agree them under check 1.4)"}.`);
   if(D.profit[1]==="bad") out.push(`Profit is not on track. Review margins by category, supplier price increases, markdowns and wastage.`);
   if(D.sales[1]==="na" || D.profit[1]==="na") out.push(`Enter the ${[D.sales[1]==="na"?"sales":"",D.profit[1]==="na"?"profit":""].filter(Boolean).join(" and ")} figures so the weekly KPIs can be tracked.`);
   const c=D.chk, notDone=c.sales.open.length+c.sales.no+c.profit.open.length+c.profit.no+c.ops.open.length+c.ops.no+(c.dsr==="yes"?0:1);
@@ -2751,10 +2807,17 @@ async function weeklyPdf(){
     table(null, glance, {columnStyles:{0:{fontStyle:"bold", cellWidth:62}}, didParseCell:h=>{ if(h.section==="body" && h.column.index===1){ const r=h.row.index;
       if(r===1) h.cell.styles.textColor=isPen(sum.total)?BAD:GOOD; if(r===2) h.cell.styles.textColor=tone(D.sales[1]); if(r===3) h.cell.styles.textColor=tone(D.profit[1]); if(r===4 && pb!==null) h.cell.styles.textColor=pb>1?BAD:pb>0.95?AMB:GOOD; if(r===2||r===3) h.cell.styles.fontStyle="bold"; } }});
     if(pb!==null && pb>1) text(`Over-budget reason: ${(S.pur.overReason||"").trim()||"none given"}`,{size:9.5,color:(S.pur.overReason||"").trim()?INK:BAD});
+    // critical issues flagged by HR/Ops or the store manager
+    const FL=Object.entries(S.flags||{}).filter(([k,f])=>f).sort((a,b)=>(a[1].at||0)-(b[1].at||0));
+    if(FL.length){ head("Critical issues flagged");
+      const nOpen=FL.filter(([k,f])=>flagOpen(f)).length;
+      text(nOpen ? `${nOpen} still open: needs immediate attention.` : "All flagged issues are resolved.",{size:10,bold:true,color:nOpen?BAD:GOOD,after:2});
+      table(["Code","Check","Flagged by","Issue","Status"], FL.map(([k,f])=>[(ITEM[k]||{}).code||k, (ITEM[k]||{}).text||"", `${f.by||""}\n${fmtWhen(f.at)}`, (f.why||"").trim()||"-", f.res?`Resolved ${fmtWhen(f.res.at)}${f.res.note?`: ${f.res.note}`:""}`:"Open"]),
+        {columnStyles:{0:{cellWidth:14},2:{cellWidth:30},4:{cellWidth:34}}, didParseCell:h=>{ if(h.section==="body" && h.column.index===4){ h.cell.styles.textColor = h.cell.raw==="Open"?BAD:GOOD; h.cell.styles.fontStyle="bold"; } }}); }
     // suggestions
     head("Suggestions for next week");
     weeklySuggestions(D).forEach((sx,i)=>text(`${i+1}. ${sx}`,{size:10,x:M+1,after:1.2}));
-    if((S.kpi.actions||"").trim()) text(`Actions agreed to improve sales (1.8): ${S.kpi.actions.trim()}`,{size:9.5,color:GREY,after:2});
+    if((S.kpi.actions||"").trim()) text(`Actions agreed to improve sales (1.4): ${S.kpi.actions.trim()}`,{size:9.5,color:GREY,after:2});
     // section scores
     head("Store manager audit: section scores");
     table(["Section","Checks scored","Score","Out of","Result"], D.secs.map(x=>[`${x.i+1}. ${x.n}`, `${x.r.done}/${x.r.n}`, x.r.score.toFixed(1), String(x.w), x.r.pct===null?"–":Math.round(x.r.pct*100)+"%"]).concat([[{content:`Audit score (sections 3 to 15, ${SCORED_W} points, shown out of 100)`,styles:{fontStyle:"bold"}},`${sum.done}/${TOTAL}`,{content:String(sum.total),styles:{fontStyle:"bold"}},"100",""]]),
@@ -2999,14 +3062,168 @@ $("dorestore").addEventListener("click", ()=>{ const b=pendingRestore; $("restor
 function renderGuides(){ const g=$("scoringguide"); if(g) g.innerHTML=scoringGuideHtml();
   const p=$("penguide"); if(p) p.innerHTML=`<h2>Pass mark and penalties</h2><p>The pass mark is <b>${passMark()} out of 100</b>. Each visit below it moves the Store Manager one step up the company's capability or disciplinary procedure (ACAS Code of Practice):</p><ol>${STAGES.map(x=>`<li>${x}</li>`).join("")}</ol><p>Visits below the pass mark count for ${warnWeeks()} weeks. At each stage, meet the Store Manager, let them respond, agree an improvement plan and confirm the outcome in writing. Dismissal needs a formal hearing with HR and a right of appeal.</p>
   <h3>Weekly purchases</h3><p class="formula">Week total = Store purchases + Cash &amp; Carry purchases (Monday to Sunday)<br>Budget used % = week total ÷ weekly budget × 100</p><p>The weekly budget is ${gbp(n0(cfg.budget)||0)}. If the week goes over budget, the store must write a reason, and it appears in the management report.</p>`; }
+/* ---------- flags: a critical issue raised by HR/Ops or the store manager ----------
+   st.flags[<check key>] = {by, at, why, res:{by, at, note}}. Flags on sections 1-2 and the Operations checks
+   are kept in the private part (backend PRIV_MAPS), so the store manager only sees flags on their own sections.
+   Super admins see every open flag in a red banner at the top of every tab, and a week can't be approved
+   while a flag is still open. */
+const FLAG_BY = () => ({owner:"Super admin", super:"HR/Ops", team:"Store manager"})[role] || "";
+const flagOpen = f => !!(f && !f.res);
+var flagCache = {};
+function flagHtml(k){ const f=(st.flags||{})[k], ed=canEditNow() && role!=="viewer" && role!=="loading";
+  if(flagOpen(f)){ const mine = OWNER() || f.by===FLAG_BY();
+    return `<div class="flagbox"><div class="flaghead"><span class="flagico" aria-hidden="true">⚑</span><b>Critical issue flagged</b><span class="tiny">by ${esc(f.by||"")}, ${esc(fmtWhen(f.at))}. The super admins see this at the top of their dashboard.</span></div>
+      <textarea data-flagwhy="${k}" rows="2" placeholder="What is the critical issue? What needs to happen now?" aria-label="Critical issue details">${esc(f.why||"")}</textarea>
+      <div class="flagbtns">${OWNER()?`<input type="text" data-flagnote="${k}" placeholder="How was it resolved? (optional)" value="${esc(f.rnote||"")}" aria-label="How it was resolved"><button type="button" class="btn sm" data-flagres="${k}">Mark resolved</button>`:""}${ed&&mine?`<button type="button" class="notebtn" data-flagdel="${k}">Remove flag (raised by mistake)</button>`:""}</div></div>`; }
+  const last = f && f.res ? `<span class="tiny flagdone">✓ Critical issue resolved by ${esc(f.res.by||"a super admin")}, ${esc(fmtWhen(f.res.at))}${f.res.note?`: ${esc(f.res.note)}`:""}</span>` : "";
+  return `${ed ? `<button type="button" class="flagbtn" data-flag="${k}" title="Flag this as a critical issue that needs a super admin's immediate attention">⚑ Flag critical issue</button>` : ""}${last}`;
+}
+function renderFlag(k){ const el=$("fl"+kk(k)); if(el) el.innerHTML=flagHtml(k); const ck=$("ck"+kk(k)); if(ck) ck.classList.toggle("flagged", flagOpen((st.flags||{})[k])); renderFlagBanner(); queueLock(); queueMarks(); }
+function bannerFlags(){ const out=[];
+  const add=(sl,S)=>{ if(!S) return; Object.entries(S.flags||{}).forEach(([k,f])=>{ if(flagOpen(f)) out.push({sl, k, f, date:S.date}); }); };
+  openSlots().forEach(sl=>add(sl, sl===slot ? st : (flagCache[sl] || lsGet(slotKey(sl)))));
+  return out.sort((a,b)=>(a.f.at||0)-(b.f.at||0)); }
+function renderFlagBanner(){ const el=$("flagbanner"); if(!el) return;
+  const L = OWNER() && role!=="loading" ? bannerFlags() : [];
+  if(!L.length){ if(!el.hidden){ el.hidden=true; el.innerHTML=""; } return; }
+  const n=L.length;
+  const h=`<div class="fbhead"><span class="flagico" aria-hidden="true">⚑</span><div><b>${n} critical issue${n>1?"s":""} flagged: needs your immediate attention</b><span class="tiny">Raised by HR/Ops or the store manager. Mark each one resolved once it's dealt with. A week can't be approved while one is open.</span></div></div>
+    <ul>${L.map(x=>{ const it=ITEM[x.k]||{code:x.k,text:""}; return `<li><div><b>${esc(it.code)} ${esc(it.text)}</b> <span class="tiny muted">· ${esc(it.sec||"")} · week ${esc(wkRange(weekStart(x.date)))} · flagged by ${esc(x.f.by||"")}, ${esc(fmtWhen(x.f.at))}</span>${(x.f.why||"").trim()?`<div>${esc(x.f.why)}</div>`:`<div class="tiny muted">No details added yet.</div>`}</div>
+      <div class="fbbtns"><button type="button" class="btn sm ghost" data-flaggo="${x.k}" data-fslot="${x.sl}">Open it</button>${x.sl===slot?`<button type="button" class="btn sm" data-flagres="${x.k}">Mark resolved</button>`:""}</div></li>`; }).join("")}</ul>`;
+  if(el.innerHTML!==h) el.innerHTML=h; el.hidden=false; }
+// Other open weeks: read their flags from the database now and then, so a flag raised on any week shows up.
+async function refreshFlagCache(){ if(!OWNER() || !db) return;
+  for(const sl of openSlots()){ if(sl===slot) continue; try{ const {remote}=await readSlot(sl); if(remote) flagCache[sl]=remote; }catch(e){} }
+  renderFlagBanner(); }
+setInterval(refreshFlagCache, 60000);
+function blockIfFlags(){ const n=Object.values(st.flags||{}).filter(flagOpen).length; if(!n) return false;
+  toast(`${n} flagged critical issue${n>1?"s are":" is"} still open. Mark ${n>1?"them":"it"} resolved before approving.`);
+  const b=$("flagbanner"); if(b && !b.hidden){ b.scrollIntoView({block:"start"}); window.scrollBy(0,-topH()); } return true; }
+async function goFlag(k, sl){
+  if(sl && sl!==slot) await switchSlot(sl);
+  const tab=k.startsWith("o.")?"ops":"audit"; document.querySelector(`.tab[data-tab="${tab}"]`).click();
+  if(tab==="audit"){ const i=+k.split(".")[0]; const el=$("sec"+i); if(el && !el.classList.contains("open")) el.querySelector(".sechead").click(); }
+  else { const f=$("opsbox"); if(f && !f.classList.contains("open")) openFold(f,true,false); }
+  setTimeout(()=>{ const x=$("ck"+kk(k)); if(x){ x.scrollIntoView({block:"center"}); const t=x.querySelector("[data-flagnote],[data-flagwhy]"); if(t) t.focus({preventScroll:true}); } },80); }
+document.addEventListener("click", e=>{
+  const fg=e.target.closest("[data-flag]");
+  if(fg){ if(!canEditNow()) return; const k=fg.dataset.flag; (st.flags ||= {})[k]={by:FLAG_BY(), at:Date.now(), why:""}; save(); renderFlag(k);
+    const ta=document.querySelector(`[data-flagwhy="${k}"]`); if(ta) ta.focus(); toast("Flagged as a critical issue. Add what's wrong: the super admins see it straight away."); return; }
+  const fr=e.target.closest("[data-flagres]");
+  if(fr){ if(!OWNER()) return; const k=fr.dataset.flagres, f=(st.flags||{})[k]; if(!flagOpen(f)) return;
+    f.res={by:"Super admin", at:Date.now(), note:(f.rnote||"").trim()}; delete f.rnote; save(); renderFlag(k); toast("Critical issue marked resolved."); return; }
+  const fd=e.target.closest("[data-flagdel]");
+  if(fd){ if(!canEditNow()) return; const k=fd.dataset.flagdel; if(st.flags) delete st.flags[k]; save(); renderFlag(k); toast("Flag removed."); return; }
+  const fgo=e.target.closest("[data-flaggo]"); if(fgo){ goFlag(fgo.dataset.flaggo, fgo.dataset.fslot); return; }
+  const sv=e.target.closest("[data-svnow]"); if(sv){ saveStepNow(sv); return; }
+});
+document.addEventListener("input", e=>{ const t=e.target;
+  if(t.dataset.flagwhy){ const f=(st.flags||{})[t.dataset.flagwhy]; if(f && canEditNow()){ f.why=t.value; save(); renderFlagBanner(); } return; }
+  if(t.dataset.flagnote){ const f=(st.flags||{})[t.dataset.flagnote]; if(f && OWNER()){ f.rnote=t.value; save(); } return; }
+});
+
+/* ---------- save each step ----------
+   Every check, task, observation and card has its own "Saved / Not saved yet" line and a Save now button.
+   "Saved" means the database has confirmed this exact entry (it matches the last copy the database accepted).
+   Every input still saves by itself about a second after typing stops; failed saves retry on their own,
+   entries are kept on this device until the database has them, and leaving the page with anything unsaved warns. */
+const mediaSig = a => (a||[]).map(p=>p && typeof p==="object" ? (p.id||p.p||"") : p);
+const kpiOf = k => FIG[k] && FIG[k].fields ? FIG[k].fields.map(f=>f[0]) : [];
+function svSig(S, spec){ S=S||{};
+  const i=spec.indexOf(":"), t=spec.slice(0,i), id=spec.slice(i+1);
+  const s=S.s||{}, n=S.notes||{}, ph=S.photos||{}, dc=S.docs||{}, fl=S.flags||{}, act=S.act||{}, kp=S.kpi||{}, pur=S.pur||{};
+  const m = k => [mediaSig(ph[k]), mediaSig(dc[k])];
+  if(t==="item") return [s[id]??null, n[id]||"", m(id), fl[id]||null, kpiOf(id).map(f=>kp[f]??"")];
+  if(t==="task") return [act[id]||null, m(id+"!t")];
+  if(t==="obs"){ const o=(S.extra||[]).find(x=>x.id===id)||null; return [o, m("x."+id), act["x."+id]||null]; }
+  if(t==="carry"){ const c=(S.carry||[])[+id]||{}; return [c.k||"", c.own?(c.status||""):"", c.comment||"", m((c.k||"")+"!p")]; }
+  if(t==="card"){
+    if(id==="visit") return [S.store||"",S.manager||"",S.auditor||"",S.date||"",S.time||"",S.exit||"",S.visit||""];
+    if(id==="dsr") return [S.dsr||{}, S.dsrHR||{}];
+    if(id==="ol") return [S.ol||{}];
+    if(id==="inv") return [pur.daily||{}, pur.week||""];
+    if(id==="pur") return [pur.rows||[], pur.overReason||""];
+    if(id==="cnt") return [pur.counts||[]];
+  }
+  return null; }
+const svKeys = spec => { const i=spec.indexOf(":"), t=spec.slice(0,i), id=spec.slice(i+1);
+  if(t==="item") return [id]; if(t==="task") return [id+"!t"]; if(t==="obs") return ["x."+id];
+  if(t==="carry"){ const c=(st.carry||[])[+id]; return c ? [c.k+"!p"] : []; } return []; };
+const onDevice = p => p && typeof p==="object" && (p.local || p.data);
+const svLocal = spec => { const ks=svKeys(spec); if(!ks.length) return false; const pd=pendingDocs();
+  return ks.some(k=>(st.photos[k]||[]).some(onDevice) || pd.some(d=>d.k===k && d.date===st.date)); };
+const sigS = x => JSON.stringify(x);
+function svState(spec){
+  if(!db || role==="viewer" || role==="loading" || viewOnly===true || !canEditNow() || !windowOpenHere()) return "off";
+  const mine=sigS(svSig(st, spec)); const b=baseFor(slot); const local=svLocal(spec);
+  if(b && sigS(svSig(b.s, spec))===mine) return local ? "local" : (mine===sigS(svSig({}, spec)) ? "empty" : "saved");
+  if(busy.draft || pendingW.draft) return "saving";
+  return lastErr ? "error" : "unsaved"; }
+const SV_TXT = {saved:"✓ Saved", saving:"Saving…", unsaved:"Not saved yet", error:"Not saved yet: retrying automatically, kept on this device", local:"Photo or document kept on this device only: not uploaded yet"};
+var marksQueued=false;
+function queueMarks(){ if(marksQueued) return; marksQueued=true; requestAnimationFrame(()=>{ marksQueued=false; updSaveMarks(); }); }
+function updSaveMarks(){
+  document.querySelectorAll("[data-sv]").forEach(el=>{ const s=svState(el.dataset.sv);
+    const h = s==="off"||s==="empty" ? "" : `<span class="svst sv-${s}">${SV_TXT[s]}</span>${s==="saved"?"":`<button type="button" class="svbtn" data-svnow="${el.dataset.sv}">${s==="local"?"Upload now":s==="saving"?"Save now":"Save"}</button>`}`;
+    if(el.innerHTML!==h) el.innerHTML=h; if(el.hidden!==!h) el.hidden=!h; }); }
+setInterval(updSaveMarks, 3000);
+// Anything typed here that the database hasn't confirmed yet (used to warn before leaving the page).
+function hasUnsaved(){ if(svState("card:visit")==="off") return false;
+  const specs=ALLK().map(k=>"item:"+k).concat(taskList().filter(x=>!x.obs).map(x=>"task:"+x.k), (st.extra||[]).map(o=>"obs:"+o.id), (st.carry||[]).map((_,i)=>"carry:"+i), ["visit","dsr","ol","inv","pur","cnt"].map(c=>"card:"+c));
+  return specs.some(sp=>{ const s=svState(sp); return s==="unsaved"||s==="saving"||s==="error"||s==="local"; }); }
+// One line with a Save button at the foot of each card on the Audit and Operations tabs.
+function addCardSaveRows(){ [["visitcard","visit"],["ops-dsr","dsr"],["ops-online","ol"],["ops-inv","inv"],["ops-pur","pur"],["ops-cnt","cnt"]].forEach(([id,c])=>{ const card=$(id); if(!card || card.querySelector(`:scope > [data-sv="card:${c}"]`)) return;
+  card.insertAdjacentHTML("beforeend", `<div class="saverow" data-sv="card:${c}" hidden></div>`); }); }
+async function waitIdle(ms){ const t0=Date.now(); while((busy.draft || pendingW.draft) && Date.now()-t0<ms) await new Promise(r=>setTimeout(r,200)); }
+async function saveStepNow(btn){
+  if(viewOnly || role==="viewer"){ toast("You are viewing only. Sign in, or open store manager mode, to save."); return; }
+  if(btn) btn.disabled=true;
+  try{
+    if(!db){ const d=await cu("db"); if(d) db=d; }
+    if(!db){ toast("Not connected to the database. Your entries are kept on this device and save as soon as the connection is back."); return; }
+    if(countDevicePhotos()){ try{ const r=await uploadDevicePhotos(true); if(r.moved){ renderSections(); renderObs(); renderTasks.done=false; renderTasks(); photoNote(); } }catch(e){} }
+    await retryPendingDocs();
+    clearTimeout(timers.draft); pendingW.draft=false; if(!st.updatedAt) st.updatedAt=Date.now();
+    await waitIdle(15000); await pushRemote("draft"); await waitIdle(15000);
+    updSaveMarks();
+    const sp=btn && btn.dataset.svnow, s=sp ? svState(sp) : "";
+    toast(lastErr ? "Not saved to the database yet. It's kept on this device and saving is retried automatically." : s==="local" ? "Saved, but a photo or document is still waiting to upload. It retries automatically." : "Saved to the database.");
+  } finally { if(btn && btn.isConnected) btn.disabled=false; }
+}
+// A failed save tries again by itself: after 3, 8, 20, 45 seconds, then every minute, and straight away when the connection returns.
+var retryN=0; var NORETRY=new Set(["42501","viewonly","not_granted","capability_disabled","capability_removed","revoked"]);
+function scheduleRetry(code){ if(NORETRY.has(String(code))) return; clearTimeout(timers.autoRetry);
+  const d=[3,8,20,45,60][Math.min(retryN,4)]*1000; retryN++; timers.autoRetry=setTimeout(autoRetry, d); }
+async function autoRetry(){ if(!lastErr) return; if(!db){ try{ const d=await cu("db"); if(d) db=d; }catch(e){} } if(!db){ scheduleRetry("nodb"); return; } pushRemote("draft"); }
+window.addEventListener("online", ()=>{ if(lastErr || pendingW.draft){ retryN=0; autoRetry(); } retryPendingDocs(); autoUploadPhotos(); });
+// Photos kept on this device (taken while offline) upload by themselves once the connection is back.
+async function autoUploadPhotos(){ if(!db || role==="viewer" || !canEditNow() || !countDevicePhotos()) return;
+  try{ const r=await uploadDevicePhotos(true); if(r.moved){ save(); renderSections(); renderObs(); renderTasks.done=false; renderTasks(); photoNote(); } }catch(e){} }
+setInterval(()=>{ autoUploadPhotos(); retryPendingDocs(); }, 60000);
+// Documents that couldn't upload are kept on this device (IndexedDB) and retried.
+var PDK="angel-pending-docs-v1";
+const pendingDocs = () => { const L=lsGet(PDK); return Array.isArray(L) ? L : []; };
+async function uploadDocTries(api, f, k){ for(let i=0;i<3;i++){ try{ return await api.upload(f, /^(0|1|o)\./.test(k)); }catch(e){ if(e && e.message==="type") return null; await new Promise(r=>setTimeout(r,[1000,3000,0][i])); } } return null; }
+async function queueDoc(k, f){ try{ const lid="D"+Date.now().toString(36)+Math.random().toString(36).slice(2,6); await idbPut(lid, f);
+  const L=pendingDocs(); L.push({k, lid, n:f.name, sz:f.size, date:st.date, at:Date.now()}); lsSet(PDK, L); queueMarks(); return true; }catch(e){ return false; } }
+var docRetrying=false;
+async function retryPendingDocs(){ if(docRetrying || !db || role==="viewer" || !canEditNow()) return; const L=pendingDocs(); if(!L.some(d=>d.date===st.date)) return;
+  docRetrying=true; try{ const api=await (docsP ||= cu("docs")); if(!api) return; let moved=0; const left=[];
+    for(const d of L){ if(d.date!==st.date){ left.push(d); continue; } let f=null; try{ f=await idbGet(d.lid); }catch(e){} if(!f){ continue; }
+      const blob = f instanceof File ? f : new File([f], d.n||"document", {type:f.type||""});
+      const path=await uploadDocTries(api, blob, d.k); if(path){ ((st.docs ||= {})[d.k] ||= []).push({p:path, n:d.n, sz:d.sz}); moved++; } else left.push(d); }
+    lsSet(PDK, left);
+    if(moved){ save(); Object.keys(st.docs||{}).forEach(renderMedia); renderTasks.done=false; renderTasks(); toast(`${moved} document${moved>1?"s":""} uploaded.`); }
+  } finally { docRetrying=false; queueMarks(); } }
+
 function init(){
-  applyAutoFigs(); renderGuides();
+  if(applyAutoFigs() && AUTH.MEMBER()) setTimeout(save,0); renderGuides();
   ["store","manager","auditor","date"].forEach(k=>$(k).value=st[k]||""); if($("vtime")) $("vtime").value=st.time||""; if($("vexit")) $("vexit").value=st.exit||"";
   document.querySelectorAll("#visit button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.v===st.visit));
   renderTasks.done=false;
   fillMailInputs();
   quiet=true; try{ renderSections(); renderObs(); renderKpiInputs(); renderDsr(); renderOl(); renderPurDaily(true); renderPur(true); renderFillBy(); refresh(); } finally { quiet=false; }
-  setTimeout(()=>firstCheck(),600); renderSlotBar();
+  setTimeout(()=>firstCheck(),600); renderSlotBar(); addCardSaveRows(); renderFlagBanner(); queueMarks();
 }
 setupFolds();
 init();
@@ -3066,7 +3283,7 @@ async function pullRemote(){
 }
 setInterval(pullRemote, 30000);
 // Warn before closing the page while a save is still on its way or has failed.
-window.addEventListener("beforeunload", e=>{ if(role!=="viewer" && (pendingW.draft || busy.draft || lastErr)){ flushNow(); e.preventDefault(); e.returnValue=""; } }); document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) pullRemote(); });
+window.addEventListener("beforeunload", e=>{ if(role!=="viewer" && (pendingW.draft || busy.draft || lastErr || hasUnsaved())){ flushNow(); e.preventDefault(); e.returnValue=""; } }); document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) pullRemote(); });
 
 /* ---------- account: sign in, store manager mode, people ---------- */
 function renderAccount(){
