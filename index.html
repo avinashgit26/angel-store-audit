@@ -1065,7 +1065,7 @@ const CRIT = ["Unsafe food on sale or in stock","Fire exit blocked or fire equip
 const DEF_DSR = ["Till Z-read total","Card takings","Cash takings","Cash banked","Till variance (+/-)","Refunds","Voids and no-sales (number)","Lottery sales","Scratch card sales","Payzone / PayPoint takings","Deliveroo and Just Eat sales","Customer count"];
 const DEF_CATS = ["Grocery","Chilled and dairy","Frozen","Fresh produce","Bakery","Alcohol","Tobacco","Soft drinks and snacks","Household and non-food","Other"];
 const DAYS = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
-const totalChecks = (S=st) => SECTIONS.reduce((a,s,i)=>a+(SCORED_SEC(i)?secCalc0(i,S).n:0),0); // only the store manager's sections (3 to 15) are scored; removed empty items don't count
+const totalChecks = (S=st) => SECTIONS.reduce((a,s,i)=>a+(SCORED_SEC(i)?secCalc0(i,S).n:0),0); // only the store manager's sections (3 to 15) are scored; removed items don't count
 const KEY = "angel-audit-v1", WKEY = "angel-weeks-v1", CKEY = "angel-settings-v1";
 const today = () => new Date().toISOString().slice(0,10);
 const nextSat = d => { const x=new Date((d||today())+"T12:00:00"); if(isNaN(x)) return ""; const n=((6-x.getDay())+7)%7||7; x.setDate(x.getDate()+n); return x.toISOString().slice(0,10); };
@@ -1591,8 +1591,10 @@ const UNSCORED = k => /^(0|1|o)\./.test(k||"");
 const CHECKK = k => UNSCORED(k) && !TEXTONLY.has(k);
 const isYN = v => v==="yes" || v==="no";
 const SCORED_SEC = i => i>=2;
-// Duplicate clean-up (Avi, 4 Dec 2026): these items leave the form from the week of 16 Nov 2026.
-// Nothing is deleted. An item that already holds input in a week stays on the form, in reports and in the score for that week.
+// Duplicate clean-up (Avi, 4 Dec 2026): these items are removed from the week of 16 Nov 2026 onwards.
+// They don't count in the score, tasks, carry forward or reports, and nobody sees them, except Avi:
+// when a removed item still holds input in a week, Avi alone sees it (with its input) so he can review it.
+// Nothing stored is deleted or changed.
 const CLEAN_FROM = "2026-11-16";
 const RETIRED = {"o.2":"4.1 and 4.2","o.3":"3.1 and 3.3","o.4":"10.1","o.8":"the Online orders card","o.11":"the Daily sales record card","o.12":"the Daily and Weekly purchases cards","o.13":"12.2",
   "2.1":"the HR out-of-stock KPI","3.6":"OP6 and the Stock count spot check","7.1":"the HR labour cost KPI","7.6":"OP2","8.1":"9.1","8.7":"1.5"};
@@ -1600,13 +1602,16 @@ const hasInput = (k,S=st) => { const a=(S.act||{})[k]||{}, L=(o,x)=>((o||{})[x]|
   return (S.s||{})[k]!==undefined || !!String((S.notes||{})[k]||"").trim() || !!String(a.action||"").trim() || !!a.tstatus || !!String(a.tcomment||"").trim()
     || L(S.photos,k) || L(S.photos,k+"!t") || L(S.docs,k) || L(S.docs,k+"!t") || !!(S.flags||{})[k]; };
 const cleanOn = (S=st) => !S.date || weekStart(S.date) >= CLEAN_FROM;
-const retired = (k,S=st) => RETIRED[k]!==undefined && cleanOn(S) && !hasInput(k,S);
-const keptNote = (k,S=st) => RETIRED[k]!==undefined && cleanOn(S) && !retired(k,S) ? `<div class="keptnote">Removed from the form in the December 2026 duplicate clean-up (now covered by ${esc(RETIRED[k])}). Kept here because it already has input this week. Nothing was changed.</div>` : "";
+const gone = (k,S=st) => RETIRED[k]!==undefined && cleanOn(S);
+// Avi's own sign-in only (compared as a short hash so the address isn't written in this public page). Display only.
+const isAvi = () => { try{ const t=String((window.AUTH && AUTH.me && AUTH.me.email)||"").trim().toLowerCase(); let h=5381; for(let i=0;i<t.length;i++) h=((h<<5)+h+t.charCodeAt(i))|0; return (h>>>0).toString(36)+t.length.toString(36)==="1ov9of1q"; }catch(e){ return false; } };
+const retired = (k,S=st) => gone(k,S) && !(isAvi() && hasInput(k,S));
+const keptNote = (k,S=st) => gone(k,S) && !retired(k,S) ? `<div class="keptnote">Only you can see this. Removed item (now covered by ${esc(RETIRED[k])}), shown because it still has input this week. It no longer counts in the score, tasks or reports. Nothing stored was changed.</div>` : "";
 const SCORED_W = SECTIONS.reduce((a,s,i)=>a+(SCORED_SEC(i)?s.w:0),0);
 // Check last visit's tasks starts from the week of 23 to 29 Nov 2026, the first week fed by the "Action taken" button.
 const CARRY_FROM = "2026-11-23";
 const carryOn = (S=st) => weekStart(S.date) >= CARRY_FROM;
-const liveCarry = (S=st) => carryOn(S) ? (S.carry||[]).filter(c=>!UNSCORED(c.k)) : [];
+const liveCarry = (S=st) => carryOn(S) ? (S.carry||[]).filter(c=>!UNSCORED(c.k) && !gone(c.k,S)) : [];
 const kn = k => { const v=parseFloat(st.kpi[k]); return isNaN(v)?null:v; };
 const pc1 = v => (v*100).toFixed(1)+"%";
 const sgn = v => (v>=0?"+":"")+pc1(v);
@@ -1816,7 +1821,7 @@ function scoringGuideHtml(){
   <p class="formula">Section score = (points earned ÷ (4 × checks scored, excluding N/A)) × section weight<br>Audit score = sum of the section scores for sections 3 to 15 (the store manager's sections, ${SCORED_W} points) ÷ ${SCORED_W} × 100</p><p>Sections 1 and 2 (Sales and Profit) and the Operations checks are HR/Ops yes/no checks. They are not scored.</p>
   <table class="gtab"><tbody>${SCALE.map(([n,t])=>`<tr><td><b class="num">${n}</b></td><td>${esc(t)}</td></tr>`).join("")}</tbody></table>
   <p class="tiny muted">Tap the <b>i</b> next to any check to see its own guide.</p>
-  ${SECTIONS.map((S,i)=>`<details style="margin-top:10px"${i<2?" open":""}><summary>${i+1}. ${esc(S.n)} ${SCORED_SEC(i)?`(worth ${S.w})`:"(must do weekly, no carry forward)"}</summary>${S.c.map((c,j)=>{ const k=i+"."+j; return `<div class="gitem"><b>${i+1}.${j+1} ${esc(c)}</b>${RETIRED[k]!==undefined?` <span class="tiny muted">(removed December 2026, covered by ${esc(RETIRED[k])}; still shown in a week where it already has input)</span>`:""}${guideHtml(k)}</div>`; }).join("")}</details>`).join("")}<details style="margin-top:10px"><summary>Operations checks (must do weekly, no carry forward)</summary>${OPS.map((o,j)=>`<div class="gitem"><b>OP${j+1} ${esc(o[0])}</b>${RETIRED["o."+j]!==undefined?` <span class="tiny muted">(removed December 2026, covered by ${esc(RETIRED["o."+j])}; still shown in a week where it already has input)</span>`:""}${guideHtml("o."+j)}</div>`).join("")}</details>`; }
+  ${SECTIONS.map((S,i)=>`<details style="margin-top:10px"${i<2?" open":""}><summary>${i+1}. ${esc(S.n)} ${SCORED_SEC(i)?`(worth ${S.w})`:"(must do weekly, no carry forward)"}</summary>${S.c.map((c,j)=>{ const k=i+"."+j; if(RETIRED[k]!==undefined) return ""; return `<div class="gitem"><b>${i+1}.${j+1} ${esc(c)}</b>${guideHtml(k)}</div>`; }).join("")}</details>`).join("")}<details style="margin-top:10px"><summary>Operations checks (must do weekly, no carry forward)</summary>${OPS.map((o,j)=>RETIRED["o."+j]!==undefined?"":`<div class="gitem"><b>OP${j+1} ${esc(o[0])}</b>${guideHtml("o."+j)}</div>`).join("")}</details>`; }
 
 /* ---------- items and scoring ---------- */
 function allItems(){
@@ -1830,8 +1835,8 @@ function secCalc(i, S=st){ if((i===0||i===1) && S._hidden && S._hidden[i] && !AU
 window.__hiddenSections = S => ({0:secCalc0(0,S), 1:secCalc0(1,S)});
 function secCalc0(i, S=st){
   const s = SECTIONS[i]; let earned=0, appl=0, done=0, scored=0;
-  if(!SCORED_SEC(i)){ let n=0, yes=0; s.c.forEach((_,j)=>{ const k=id(i,j); if(!CHECKK(k) || retired(k,S)) return; n++; const v=S.s[k]; if(isYN(v)){ done++; if(v==="yes") yes++; } }); return {score:0, done, n, yes, pct:null, checks:true}; }
-  let n=0; s.c.forEach((_,j)=>{ if(TEXTONLY.has(id(i,j)) || retired(id(i,j),S)) return; n++; const v = S.s[id(i,j)];
+  if(!SCORED_SEC(i)){ let n=0, yes=0; s.c.forEach((_,j)=>{ const k=id(i,j); if(!CHECKK(k) || gone(k,S)) return; n++; const v=S.s[k]; if(isYN(v)){ done++; if(v==="yes") yes++; } }); return {score:0, done, n, yes, pct:null, checks:true}; }
+  let n=0; s.c.forEach((_,j)=>{ if(TEXTONLY.has(id(i,j)) || gone(id(i,j),S)) return; n++; const v = S.s[id(i,j)];
     if(v==="na"){ done++; return; }
     appl += 4;
     if(v!==undefined){ earned += v; done++; scored+=4; }
@@ -1843,16 +1848,16 @@ function secCalc0(i, S=st){
 // Operations checks are yes/no checks now: count how many were answered and how many are Yes. No score.
 function opsCalc(S=st){
   let done=0, yes=0;
-  let n=0; OPS.forEach((_,j)=>{ if(retired("o."+j,S)) return; n++; const v=S.s["o."+j]; if(isYN(v)){ done++; if(v==="yes") yes++; } });
+  let n=0; OPS.forEach((_,j)=>{ if(gone("o."+j,S)) return; n++; const v=S.s["o."+j]; if(isYN(v)){ done++; if(v==="yes") yes++; } });
   return {done, yes, n};
 }
 // Audit score: only the store manager's sections (3 to 15) count, scaled to 100.
 function auditCalc(S=st){ let sum=0, done=0; SECTIONS.forEach((_,i)=>{ if(!SCORED_SEC(i)) return; const r=secCalc(i,S); sum+=r.score; done+=r.done; }); return {total: SCORED_W ? sum/SCORED_W*100 : 0, done}; }
 // Yes/no checks for HR and Ops: sections 1 and 2, the Operations checks and the daily sales record.
 function hrChecks(S=st){ const g=(keys)=>{ let yes=0, no=0; const open=[], nos=[]; keys.forEach(k=>{ const v=(S.s||{})[k]; if(v==="yes") yes++; else if(v==="no"){ no++; nos.push(k); } else open.push(k); }); return {n:keys.length, yes, no, open, nos}; };
-  const keysOf = i => ORD(i).map(j=>id(i,j)).filter(k=>CHECKK(k) && !retired(k,S));
+  const keysOf = i => ORD(i).map(j=>id(i,j)).filter(k=>CHECKK(k) && !gone(k,S));
   const d=(S.dsrHR||{}).done;
-  return {sales:g(keysOf(0)), profit:g(keysOf(1)), ops:g(OPS.map((_,j)=>"o."+j).filter(k=>!retired(k,S))), dsr: d===true?"yes":d===false?"no":""}; }
+  return {sales:g(keysOf(0)), profit:g(keysOf(1)), ops:g(OPS.map((_,j)=>"o."+j).filter(k=>!gone(k,S))), dsr: d===true?"yes":d===false?"no":""}; }
 const passMark = () => { const v=parseFloat(cfg.passMark); return isNaN(v)?95:v; };
 const warnWeeks = () => { const v=parseInt(cfg.warnWeeks,10); return isNaN(v)||v<1?12:v; };
 function belowBefore(id){ const from=plusDays(id,-warnWeeks()*7); return weeks.filter(w=>w.id<id && w.id>=from && w.sum && isPen(w.sum.total)).length; }
@@ -1869,7 +1874,7 @@ function rating(x){
   if(x>=95) return ["Excellent","r-ex"]; if(x>=90) return ["Good","r-good"];
   if(x>=80) return ["Needs improvement","r-ni"]; if(x>=70) return ["Poor","r-poor"]; return ["Critical","r-crit"];
 }
-function taskList(S=st){ return ITEMS.filter(x=>!UNSCORED(x.k) && typeof S.s[x.k]==="number" && S.s[x.k]<4).map(x=>Object.assign({v:S.s[x.k]},x))
+function taskList(S=st){ return ITEMS.filter(x=>!UNSCORED(x.k) && !gone(x.k,S) && typeof S.s[x.k]==="number" && S.s[x.k]<4).map(x=>Object.assign({v:S.s[x.k]},x))
   .concat((S.extra||[]).filter(o=>(o.text||"").trim()).map((o,i)=>({k:"x."+o.id, code:"OBS"+(i+1), by:o.by||"am", pri:o.pri||((o.by||"am")==="sm"?"normal":"high"), text:o.text.trim(), sec:"Additional observations (not on the checklist)", v:3, obs:true}))); }
 const oPri = o => o.pri || ((o.by||"am")==="sm" ? "normal" : "high");
 function renderObs(){
@@ -1890,7 +1895,7 @@ function renderObs(){
     </div>`; }).join("");
   hydrate();
 }
-function carryMap(S=st){ const m={}; (S.carry||[]).forEach(c=>m[c.k]=c); return m; }
+function carryMap(S=st){ const m={}; (S.carry||[]).forEach(c=>{ if(!gone(c.k,S)) m[c.k]=c; }); return m; }
 
 /* ---------- audit sections ---------- */
 function checkHtml(k, code, text, hint, cm){
@@ -1947,8 +1952,8 @@ function secInfoHtml(i){ const x=SECINFO[i]; if(!x) return ""; const S=SECTIONS[
 function noteBox(k,note){ return `<textarea id="n${kk(k)}" data-nk="${k}" rows="1" placeholder="${needsNote(k)?"Comment required: what did you find?":CHECKK(k)?"Comment":"What did you find?"}" aria-label="Note for ${k}">${esc(note)}</textarea><button type="button" class="notebtn clearnote" data-clearnote="${k}"${note?"":" hidden"}>Clear comment</button><span class="needc" id="nc${kk(k)}"${needComment(st,k)?"":" hidden"}>Comment needed: scores of 0, 1, 2 and N/A must be explained</span>`; }
 const needsNote = (k,S=st) => { if(UNSCORED(k)) return false; const v=S.s[k]; return v==="na" || (typeof v==="number" && v<=2); };
 const needComment = (S,k) => needsNote(k,S) && !String((S.notes||{})[k]||"").trim();
-const ALLK = () => ITEMS.map(x=>x.k).concat(OPS.map((_,j)=>"o."+j));
-const missingComments = (S=st) => ALLK().filter(k=>needComment(S,k));
+const ALLK = (S=st) => ITEMS.map(x=>x.k).concat(OPS.map((_,j)=>"o."+j)).filter(k=>!gone(k,S));
+const missingComments = (S=st) => ALLK(S).filter(k=>needComment(S,k));
 function updNeed(k){ const el=$("nc"+kk(k)); if(el) el.hidden=!needComment(st,k); const ta=$("n"+kk(k)); if(ta) ta.classList.toggle("need", needComment(st,k));
   const n=missingComments().length, b=$("needpill"); if(b){ b.hidden=!n; b.textContent=`${n} comment${n===1?"":"s"} needed`; } }
 function jumpMissing(){ const k=missingComments()[0]; if(!k) return; const tab=k.startsWith("o.")?"ops":"audit"; document.querySelector(`.tab[data-tab="${tab}"]`).click();
@@ -2755,7 +2760,7 @@ function weeklyData(S){
   const w=weeks.find(x=>x.id===S.date); const approved=!!(w && isAppr(w) && (S.updatedAt||0) <= (w.savedAt||0)+2000);
   const secs=SECTIONS.map((s,i)=>({i, n:s.n, w:s.w, r:secCalc(i,S)})).filter(x=>SCORED_SEC(x.i));
   const tasks=taskList(S); const chk=hrChecks(S); const pt=purTotals(S); const carry=liveCarry(S);
-  const miss=ALLK().filter(k=>needComment(S,k)).length;
+  const miss=ALLK(S).filter(k=>needComment(S,k)).length;
   return {S, sum, prev:prevW?prevW.sum:null, prevId:prevW?prevW.id:null, approved, secs, tasks, chk, pt, carry, miss, sales:salesTrack(S), profit:profitTrack(S)};
 }
 function weeklySuggestions(D){
@@ -2822,7 +2827,7 @@ async function weeklyPdf(){
       if(r===1) h.cell.styles.textColor=isPen(sum.total)?BAD:GOOD; if(r===2) h.cell.styles.textColor=tone(D.sales[1]); if(r===3) h.cell.styles.textColor=tone(D.profit[1]); if(r===4 && pb!==null) h.cell.styles.textColor=pb>1?BAD:pb>0.95?AMB:GOOD; if(r===2||r===3) h.cell.styles.fontStyle="bold"; } }});
     if(pb!==null && pb>1) text(`Over-budget reason: ${(S.pur.overReason||"").trim()||"none given"}`,{size:9.5,color:(S.pur.overReason||"").trim()?INK:BAD});
     // critical issues flagged by HR/Ops or the store manager
-    const FL=Object.entries(S.flags||{}).filter(([k,f])=>f).sort((a,b)=>(a[1].at||0)-(b[1].at||0));
+    const FL=Object.entries(S.flags||{}).filter(([k,f])=>f && !gone(k,S)).sort((a,b)=>(a[1].at||0)-(b[1].at||0));
     if(FL.length){ head("Critical issues flagged");
       const nOpen=FL.filter(([k,f])=>flagOpen(f)).length;
       text(nOpen ? `${nOpen} still open: needs immediate attention.` : "All flagged issues are resolved.",{size:10,bold:true,color:nOpen?BAD:GOOD,after:2});
@@ -3094,7 +3099,7 @@ function flagHtml(k){ const f=(st.flags||{})[k], ed=canEditNow() && role!=="view
 }
 function renderFlag(k){ const el=$("fl"+kk(k)); if(el) el.innerHTML=flagHtml(k); const ck=$("ck"+kk(k)); if(ck) ck.classList.toggle("flagged", flagOpen((st.flags||{})[k])); renderFlagBanner(); queueLock(); queueMarks(); }
 function bannerFlags(){ const out=[];
-  const add=(sl,S)=>{ if(!S) return; Object.entries(S.flags||{}).forEach(([k,f])=>{ if(flagOpen(f)) out.push({sl, k, f, date:S.date}); }); };
+  const add=(sl,S)=>{ if(!S) return; Object.entries(S.flags||{}).forEach(([k,f])=>{ if(flagOpen(f) && !(gone(k,S) && !isAvi())) out.push({sl, k, f, date:S.date}); }); };
   openSlots().forEach(sl=>add(sl, sl===slot ? st : (flagCache[sl] || lsGet(slotKey(sl)))));
   return out.sort((a,b)=>(a.f.at||0)-(b.f.at||0)); }
 function renderFlagBanner(){ const el=$("flagbanner"); if(!el) return;
