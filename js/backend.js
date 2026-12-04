@@ -13,7 +13,7 @@
   const hashStr = t => { let h = 5381; for(let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + t.length.toString(36); };
   const meaningful = S => { if(!S || typeof S !== "object") return false;
     const n = o => o && typeof o === "object" ? Object.keys(o).length : 0;
-    return n(S.s) || n(S.notes) || n(S.kpi) > 1 || n(S.dsrHR) || n(S.ol) || n(S.pur && S.pur.daily) || (S.pur && S.pur.overReason) || (S.extra || []).length || (S.carry || []).some(c => c && (c.status || c.comment)); };
+    return n(S.s) || n(S.notes) || n(S.flags) || n(S.kpi) > 1 || n(S.dsrHR) || n(S.ol) || n(S.pur && S.pur.daily) || (S.pur && S.pur.overReason) || (S.extra || []).length || (S.carry || []).some(c => c && (c.status || c.comment)); };
   function keepDeviceCopy(slot, raw, why){
     try{
       if(!raw) return; const S = JSON.parse(raw); if(!meaningful(S)) return;
@@ -61,7 +61,7 @@
 
   /* ---------- public / private split ---------- */
   const PRIV_TOP = ["kpi", "pur", "dsr", "dsrHR", "ol"];
-  const PRIV_MAPS = ["s", "notes", "act", "photos", "docs"];
+  const PRIV_MAPS = ["s", "notes", "act", "photos", "docs", "flags"];
   const PRIV_KEY = k => /^(0|1|o)\./.test(k);           // sections 1 and 2, and the Operations checks
   const PRIV_SUM = ["sales", "target", "net", "gp", "pur", "ol"];
   const PRIV_CFG = ["budget", "catBudget", "cats", "mgmtEmails", "smEmail", "dsrFields"];
