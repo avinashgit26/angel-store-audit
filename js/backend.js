@@ -62,7 +62,9 @@
   /* ---------- public / private split ---------- */
   const PRIV_TOP = ["kpi", "pur", "dsr", "dsrHR", "ol"];
   const PRIV_MAPS = ["s", "notes", "act", "photos", "docs", "flags"];
-  const PRIV_KEY = k => /^(0|1|o)\./.test(k);           // sections 1 and 2, and the Operations checks
+  // sections 1 and 2 and the Operations checks; since 5 Dec 2026 also the HR/Ops checks: sections 8 and 9 and checks 13.5, 13.6 and 14.6 (keys 12.4, 12.5, 13.3)
+  const PRIV_OLD = k => /^(0|1|o)\./.test(k);
+  const PRIV_KEY = k => PRIV_OLD(k) || /^(7|8)\./.test(k) || k === "12.4" || k === "12.5" || k === "13.3";
   const PRIV_SUM = ["sales", "target", "net", "gp", "pur", "ol"];
   const PRIV_CFG = ["budget", "catBudget", "cats", "mgmtEmails", "smEmail", "dsrFields"];
   const clone = o => JSON.parse(JSON.stringify(o == null ? null : o));
@@ -71,7 +73,9 @@
     const pub = clone(S) || {}, priv = {};
     PRIV_TOP.forEach(k => { if(k in pub){ priv[k] = pub[k]; delete pub[k]; } });
     PRIV_MAPS.forEach(m => { const src = pub[m] || {}; priv[m] = {};
-      Object.keys(src).forEach(k => { if(PRIV_KEY(k)){ priv[m][k] = src[k]; delete src[k]; } }); });
+      // The store manager can't write the private part, so answers to the newly private HR/Ops checks that are still in the
+      // shared copy stay there until HR or a super admin next saves (which moves them across). Nothing is lost on the way.
+      Object.keys(src).forEach(k => { if(PRIV_KEY(k) && (MEMBER() || PRIV_OLD(k))){ priv[m][k] = src[k]; delete src[k]; } }); });
     if(MEMBER() && typeof window.__hiddenSections === "function"){ try{ pub._hidden = window.__hiddenSections(S); }catch(e){} }
     return { pub, priv };
   }
