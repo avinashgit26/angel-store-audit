@@ -62,7 +62,8 @@
   /* ---------- public / private split ---------- */
   const PRIV_TOP = ["kpi", "pur", "dsr", "dsrHR", "ol"];
   const PRIV_MAPS = ["s", "notes", "act", "photos", "docs", "flags"];
-  const PRIV_KEY = k => /^(0|1|o)\./.test(k);           // sections 1 and 2, and the Operations checks
+  // sections 1 and 2, the Operations checks, and (since 5 Dec 2026) the HR/Ops checks: sections 8 and 9 and checks 13.5, 13.6 and 14.4
+  const PRIV_KEY = k => /^(0|1|o|7|8)\./.test(k) || k === "12.4" || k === "12.5" || k === "13.3";
   const PRIV_SUM = ["sales", "target", "net", "gp", "pur", "ol"];
   const PRIV_CFG = ["budget", "catBudget", "cats", "mgmtEmails", "smEmail", "dsrFields"];
   const clone = o => JSON.parse(JSON.stringify(o == null ? null : o));

@@ -1904,7 +1904,7 @@ function carryMap(S=st){ const m={}; (S.carry||[]).forEach(c=>{ if(!gone(c.k,S))
 /* ---------- audit sections ---------- */
 function checkHtml(k, code, text, hint, cm){
   const v=st.s[k], note=st.notes[k]||"", key=kk(k), c=cm[k];
-  return `<div class="check${flagOpen((st.flags||{})[k])?" flagged":""}" id="ck${key}">${keptNote(k)}
+  return `<div class="check${flagOpen((st.flags||{})[k])?" flagged":""}${HR_ITEMS.has(k) && CHECKK(k)?" privrow":""}" id="ck${key}">${keptNote(k)}
     <div class="q"><b class="num">${code}</b><span>${esc(text)} <button type="button" class="infobtn" data-info="${key}" aria-label="${CHECKK(k)?"About":"How to score"} ${code}" aria-expanded="false">i</button>${c && !UNSCORED(k)?` <span class="pill r-ni carrychip">Task from last visit${c.weeks>=2?` · ${c.weeks} weeks`:""}</span>`:""}${HR_ITEMS.has(k) && CHECKK(k) ? " "+ownerTag("HR/Ops") : ""}${hint?`<span class="hint">${esc(hint)}</span>`:""}</span></div>
     ${CHECKK(k) && typeof v==="number" ? `<div class="keptnote">Scored ${v} out of 4 before this became a Yes/No check. The score is kept but no longer counts. Answer Yes or No for this week.</div>` : ""}
     <div class="guidebox" id="gi${key}" hidden>${guideHtml(k)}</div>
@@ -1936,7 +1936,7 @@ function renderFillBy(){
 function renderSections(){
   const cm = carryMap();
   $("sections").innerHTML = SECTIONS.map((s,i)=>`
-   <div class="sec stripe${st.open===i?" open":""}" id="sec${i}">
+   <div class="sec stripe${st.open===i?" open":""}${i>=2 && !SCORED_SEC(i)?" privrow":""}" id="sec${i}">
      <div class="sechead" role="button" tabindex="0" aria-expanded="${st.open===i}" data-sec="${i}">
        <h3><span class="chev" aria-hidden="true">›</span> ${i+1}. ${esc(s.n)} <button type="button" class="infobtn" data-info="s${i}" aria-label="About section ${i+1}" aria-expanded="false">i</button> ${ownerTag(SEC_OWNER(i))}</h3>
        <span class="secscore num" id="ss${i}"></span>
@@ -1946,7 +1946,7 @@ function renderSections(){
      <div class="secbody">${!SCORED_SEC(i)?`<div class="fbrow" data-fbk="s${i}"></div>`:""}${ORD(i).map((j,pos)=>retired(id(i,j))?"":checkHtml(id(i,j), `${i+1}.${pos+1}`, s.c[j], "", cm)).join("")}</div>
    </div>`).join("");
   renderFillBy();
-  $("secnav").innerHTML = SECTIONS.map((s,i)=>`<button type="button" data-secjump="${i}" class="${i<2?"privchip":""}"><span class="odot ${SEC_OWNER(i)==="HR/Ops"?"hr":"sm"}" aria-hidden="true"></span>${i+1}. ${esc(s.n.split(" & ")[0].split(",")[0])}</button>`).join("") + `<button type="button" data-jump="obsbox"><span class="odot am" aria-hidden="true"></span>Additional observations</button>`;
+  $("secnav").innerHTML = SECTIONS.map((s,i)=>`<button type="button" data-secjump="${i}" class="${!SCORED_SEC(i)?"privchip":""}"><span class="odot ${SEC_OWNER(i)==="HR/Ops"?"hr":"sm"}" aria-hidden="true"></span>${i+1}. ${esc(s.n.split(" & ")[0].split(",")[0])}</button>`).join("") + `<button type="button" data-jump="obsbox"><span class="odot am" aria-hidden="true"></span>Additional observations</button>`;
   $("opschecks").innerHTML = OPS.map((o,j)=>retired("o."+j)?"":checkHtml("o."+j, "OP"+(j+1), o[0], o[1], cm)).join("");
   updateFigs(); hydrate();
 }
@@ -2162,7 +2162,7 @@ function taskText(){
 
 /* ---------- summary & KPIs (unchanged logic) ---------- */
 function renderSummary(total,done){
-  $("sumbody").innerHTML = SECTIONS.map((s,i)=>{ const r=secCalc(i); return r.checks ? `<tr${i<2?' class="privrow"':""}><td>${i+1}. ${esc(s.n)} <span class="tiny muted">(must do weekly, no carry forward)</span></td><td class="r num">${r.done}/${r.n}</td><td class="r num">${r.yes} yes</td><td class="r num">–</td></tr>` : `<tr><td>${i+1}. ${esc(s.n)}</td><td class="r num">${r.done}/${r.n}</td><td class="r num">${r.score.toFixed(1)}</td><td class="r num">${s.w}</td></tr>`; }).join("");
+  $("sumbody").innerHTML = SECTIONS.map((s,i)=>{ const r=secCalc(i); return r.checks ? `<tr class="privrow"><td>${i+1}. ${esc(s.n)} <span class="tiny muted">(must do weekly, no carry forward)</span></td><td class="r num">${r.done}/${r.n}</td><td class="r num">${r.yes} yes</td><td class="r num">–</td></tr>` : `<tr><td>${i+1}. ${esc(s.n)}</td><td class="r num">${r.done}/${r.n}</td><td class="r num">${r.score.toFixed(1)}</td><td class="r num">${s.w}</td></tr>`; }).join("");
   $("sumdone").textContent = done+"/"+totalChecks(); $("sumtotal").textContent = total.toFixed(1); $("sumhead").textContent = `${total.toFixed(1)} / 100`;
   const o=opsCalc(); $("sumopsdone").textContent=o.done+"/"+o.n; $("sumops").textContent=o.yes+" yes";
 }
@@ -3227,7 +3227,7 @@ setInterval(()=>{ autoUploadPhotos(); retryPendingDocs(); }, 60000);
 // Documents that couldn't upload are kept on this device (IndexedDB) and retried.
 var PDK="angel-pending-docs-v1";
 const pendingDocs = () => { const L=lsGet(PDK); return Array.isArray(L) ? L : []; };
-async function uploadDocTries(api, f, k){ for(let i=0;i<3;i++){ try{ return await api.upload(f, /^(0|1|o)\./.test(k)); }catch(e){ if(e && e.message==="type") return null; await new Promise(r=>setTimeout(r,[1000,3000,0][i])); } } return null; }
+async function uploadDocTries(api, f, k){ for(let i=0;i<3;i++){ try{ return await api.upload(f, /^(0|1|o|7|8)\./.test(k) || HR_ITEMS.has(k)); }catch(e){ if(e && e.message==="type") return null; await new Promise(r=>setTimeout(r,[1000,3000,0][i])); } } return null; }
 async function queueDoc(k, f){ try{ const lid="D"+Date.now().toString(36)+Math.random().toString(36).slice(2,6); await idbPut(lid, f);
   const L=pendingDocs(); L.push({k, lid, n:f.name, sz:f.size, date:st.date, at:Date.now()}); lsSet(PDK, L); queueMarks(); return true; }catch(e){ return false; } }
 var docRetrying=false;
