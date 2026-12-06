@@ -210,6 +210,12 @@ textarea.report{min-height:220px;font-size:12.5px;font-family:ui-monospace,Menlo
 .cardhead h2{font-size:17px}
 .guess{background:var(--amber-bg);color:var(--ink);border-radius:8px;padding:9px 12px;font-size:13.5px}
 .guess b{color:var(--amber)}
+.issbar{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}.issbar .f{min-width:260px;flex:1 1 260px}
+.isstabs{display:flex;flex-wrap:wrap;gap:6px}.isstabs button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-weight:600;font-size:13.5px;color:inherit}.isstabs button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.issgrp{display:flex;flex-direction:column;gap:6px}.issgrp h3{margin:8px 0 2px;font-size:15px}
+.issrow{border:1px solid var(--line);border-radius:8px;background:var(--card)}.isshead{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;padding:9px 12px;color:inherit;font:inherit}.isshead .isst{flex:1 1 auto}.issrow.open{border-color:var(--accent)}
+.issbody{padding:0 12px 12px}.ba{display:grid;grid-template-columns:1fr 1fr;gap:12px}.issfilters{display:flex;flex-wrap:wrap;gap:10px}.issfilters .f{min-width:150px}
+td.up{color:var(--good)}td.down{color:var(--bad)}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
 .tile{background:var(--paper);border-radius:8px;padding:10px 12px}
 .tile span{display:block;font-size:12.5px;color:var(--muted);font-weight:500}
@@ -244,6 +250,9 @@ textarea.report{min-height:220px;font-size:12.5px;font-family:ui-monospace,Menlo
 .statusrow button[aria-pressed="true"][data-ts="done"]{background:var(--good);border-color:var(--good);color:#fff}
 .statusrow button[aria-pressed="true"][data-ts="part"]{background:var(--amber);border-color:var(--amber);color:#fff}
 .statusrow button[aria-pressed="true"][data-ts="not"]{background:var(--bad);border-color:var(--bad);color:#fff}
+.statusrow button[aria-pressed="true"][data-hst="done"]{background:var(--good);border-color:var(--good);color:#fff}
+.statusrow button[aria-pressed="true"][data-hst="part"]{background:var(--amber);border-color:var(--amber);color:#fff}
+.statusrow button[aria-pressed="true"][data-hst="not"]{background:var(--bad);border-color:var(--bad);color:#fff}
 /* brand polish */
 .brand{background:var(--card);border-bottom:1px solid var(--line)}
 .brand .wrap{display:flex;align-items:center;gap:14px;padding-top:12px;padding-bottom:12px}
@@ -575,6 +584,7 @@ body:not([data-role]) .panel{visibility:hidden}
     <button class="tab" role="tab" aria-selected="false" data-tab="tasks" id="t-tasks">Actions &amp; tasks<span class="badge" id="fcount" hidden title="Urgent">0</span><span class="badge soft" id="tcount" hidden title="All tasks">0</span></button>
     <button class="tab" role="tab" aria-selected="false" data-tab="summary" id="t-summary">Summary</button>
     <button class="tab" role="tab" aria-selected="false" data-tab="report" id="t-report">Management report</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="issues" id="t-issues" hidden>Issues &amp; progress</button>
     <button class="tab" role="tab" aria-selected="false" data-tab="guide" id="t-guide">How it works</button>
   </div>
 </div><div class="sidefoot">Angel Supermarket · weekly store audit</div></div>
@@ -620,6 +630,12 @@ body:not([data-role]) .panel{visibility:hidden}
       <button type="button" data-jump="ops-inv">Daily purchases</button>
       <button type="button" data-jump="ops-pur">Weekly purchases</button>
       <button type="button" data-jump="ops-cnt">Stock count</button>
+    </div>
+
+    <div class="card stack" id="hrcarrycard" hidden>
+      <div class="cardhead"><h2>Last week's HR/Ops actions <span class="ownertag hr" title="HR or the Operations manager fills this in">HR/Ops</span></h2><span class="tiny muted num" id="hrcarrysum"></span></div>
+      <p class="tiny muted" style="margin:0">Every check answered No last week, and the actions agreed in 1.4, come back here until they are Done. Done needs a photo or document. Partly done needs a comment and a photo or document. Not done needs a comment.</p>
+      <div class="stack" id="hrcarrylist"></div>
     </div>
 
     <div class="sec stripe" id="opsbox" data-fold>
@@ -906,6 +922,16 @@ body:not([data-role]) .panel{visibility:hidden}
   </section>
 
   <!-- GUIDE -->
+  <section class="panel stack" id="p-issues" role="tabpanel" aria-labelledby="t-issues">
+    <div class="card stack">
+      <div class="cardhead"><h2>Issues &amp; progress</h2><span class="tiny muted">Super admins only</span></div>
+      <div class="issbar"><label class="f">Week<select id="isswk" aria-label="Week"></select></label><button type="button" class="btn sm" id="issreport">Download report (with photos)</button></div>
+      <p class="tiny muted" style="margin:0">Week 1 (16 to 22 Nov 2026) is the base week. Every issue stays open until it is marked Done, and records the week it was raised and the week it was closed.</p>
+      <div class="isstabs" role="tablist" id="isstabs"></div>
+    </div>
+    <div class="stack" id="issbody"></div>
+  </section>
+
   <section class="panel stack guide" id="p-guide" role="tabpanel" aria-labelledby="t-guide">
     <div class="gsearch" role="search">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
@@ -1012,7 +1038,7 @@ body:not([data-role]) .panel{visibility:hidden}
 
 <script src="config.js?v=4ae33b4376"></script>
 <script src="vendor/supabase.js?v=34035ac76d"></script>
-<script src="js/backend.js?v=997b6c1189"></script>
+<script src="js/backend.js?v=f64035dd14"></script>
 <script>
 const SECTIONS = [
  {n:"Sales & revenue performance",w:10,c:["Weekly sales target achieved, compared with actual sales","Sales compared with previous week and same week last year","Sales by all retail categories reviewed","Commission income reported separately from shop sales","Average transaction value and transaction count reviewed","Top-selling and underperforming products identified","Peak-hour and overnight sales performance reviewed","Actions agreed to improve next week's sales"],ord:[0,1,2,7,3,4,5,6]},
@@ -1134,7 +1160,7 @@ function lockInfo(S=st){
   return {phase: now<t1 ? "open" : "locked", t1, t2};
 }
 function canEditNow(){ if(role==="viewer"||role==="loading") return false; if(OWNER()) return true; return lockInfo().phase==="open"; }
-const FREE = '[data-doc],[data-ownf],.infobtn,.tab,.sechead,[data-jump],#copy,#showreport,#copytasks,#copymgmt,#dlmgmt,#dlcsv,#inccur,#syncnow,#photonow,#cancelreset,#cancelrestore,#mail_sm,#mail_mg,#dl_tasksheet,#firstdone,#firstall,[data-secjump],#rating,[data-bk],#lbprev,#lbnext,#lbclose,#firstclose,#firstopen,.mailcopy,.mailro,#needpill,[data-slot],#slotnew,#rp_from,#rp_to,[data-rq],#rp_tasks,#rp_taskcsv,#rp_mgmt,#rp_mgmtcsv,[data-taken],#dl_weekly';
+const FREE = '#isswk,#issreport,[data-isstab],[data-issopen],[data-isspage],[data-issf],[data-issgo],[data-doc],[data-ownf],.infobtn,.tab,.sechead,[data-jump],#copy,#showreport,#copytasks,#copymgmt,#dlmgmt,#dlcsv,#inccur,#syncnow,#photonow,#cancelreset,#cancelrestore,#mail_sm,#mail_mg,#dl_tasksheet,#firstdone,#firstall,[data-secjump],#rating,[data-bk],#lbprev,#lbnext,#lbclose,#firstclose,#firstopen,.mailcopy,.mailro,#needpill,[data-slot],#slotnew,#rp_from,#rp_to,[data-rq],#rp_tasks,#rp_taskcsv,#rp_mgmt,#rp_mgmtcsv,[data-taken],#dl_weekly';
 const OWNER_ONLY = '#superlist';
 const REAL_OWNER = '#openedit';
 const OWNER_ANY = '#taskowner,#passmark,#warnweeks,#sm_email,[data-mg],#reset,#donext,#doreset,#backup,#w_team,#w_admin,#w_hour';
@@ -1235,6 +1261,7 @@ function diffSummary(a,b){
   const kpiNames={}; Object.values(FIG).forEach(f=>(f.fields||[]).forEach(([fk,l])=>kpiNames[fk]=(typeof l==="function"?l():l).replace(/ \(.*\)$/,"")));
   keys(a.kpi,b.kpi).forEach(k=>{ if((a.kpi||{})[k]!==(b.kpi||{})[k]) out.push(`${kpiNames[k]||k}: ${(b.kpi||{})[k]||"cleared"}`.slice(0,90)); });
   (b.carry||[]).forEach((c,i)=>{ const o=(a.carry||[])[i]; if(o && o.k===c.k){ if(o.status!==c.status) out.push(`Last visit's task ${c.code}: ${({done:"done",part:"partly done",not:"not done"})[c.status]||"unmarked"}`); else if(o.comment!==c.comment) out.push(`Comment on last visit's task ${c.code}`); } });
+  (b.hrcarry||[]).forEach(c=>{ const o=(a.hrcarry||[]).find(x=>x.k===c.k); if(!o) return; if(o.status!==c.status) out.push(`Last week's HR/Ops action ${c.code}: ${({done:"done",part:"partly done",not:"not done"})[c.status]||"unmarked"}`); else if(o.comment!==c.comment) out.push(`Comment on last week's HR/Ops action ${c.code}`); });
   if(!same((a.pur||{}).daily,(b.pur||{}).daily) || (a.pur||{}).week!==(b.pur||{}).week) out.push("Daily purchases updated");
   if((a.pur||{}).overReason!==(b.pur||{}).overReason) out.push("Over-budget reason updated");
   if(!same(a.dsrHR,b.dsrHR)) out.push("Daily sales record updated");
@@ -1437,6 +1464,7 @@ function mergeStates(a,b){
   const ids=new Set((out.extra||[]).map(e=>e.id)); out.extra=(out.extra||[]).concat((b.extra||[]).filter(e=>!ids.has(e.id)));
   out.pur ||= {rows:[],counts:[]}; if(!(out.pur.rows||[]).length && ((b.pur||{}).rows||[]).length) out.pur.rows=b.pur.rows; if(!(out.pur.counts||[]).length && ((b.pur||{}).counts||[]).length) out.pur.counts=b.pur.counts;
   if(!(out.carry||[]).length && (b.carry||[]).length) out.carry=b.carry;
+  if(!(out.hrcarry||[]).length && (b.hrcarry||[]).length) out.hrcarry=b.hrcarry;
   return out;
 }
 /* take the account copy of the visit but keep any device-only photo data we still hold */
@@ -1571,7 +1599,7 @@ async function openDoc(path){
   try{ const api = await (docsP ||= cu("docs")); const url = await api.url(path); if(w) w.location.href = url; else location.href = url; }
   catch(e){ if(w) w.close(); toast("This document couldn't be opened. You may not have access to it."); }
 }
-function renderMedia(k){ const el=$("ph"+kk(k)); if(el) el.innerHTML = mediaHtml(k); hydrate(); }
+function renderMedia(k){ const el=$("ph"+kk(k)); if(el) el.innerHTML = mediaHtml(k); hydrate(); try{ if(!k.includes("!")) updNeed(k); else { if(k.endsWith("!h")) renderHrCarry(); updNeed(); } }catch(e){} }
 async function handlePhotos(k, files){
   const list=[...files].slice(0,6); if(!list.length) return; toast(list.length>1?"Adding photos…":"Adding photo…");
   let ok=0;
@@ -1615,6 +1643,14 @@ const scoredW = (S=st) => SECTIONS.reduce((a,s,i)=>a+(SCORED_SEC(i,S)?s.w:0),0);
 // Check last visit's tasks starts from the week of 23 to 29 Nov 2026, the first week fed by the "Action taken" button.
 const CARRY_FROM = "2026-11-23";
 const carryOn = (S=st) => weekStart(S.date) >= CARRY_FROM;
+// Redesign (Avi, 6 Dec 2026). From the week starting 30 Nov 2026: every check the store manager or HR/Ops fills in needs
+// "What action will you take?" (the comment box, notes[k]) and a photo or document (photos[k] / docs[k]). Earlier weeks keep their rules.
+// Stored keys and fields are the same as before, so no data is copied or converted.
+const REV_FROM = "2026-11-30";
+const revOn = (S=st) => !!(S && S.date) && weekStart(S.date) >= REV_FROM;
+const hasProof = (k,S=st) => !!(((S.photos||{})[k]||[]).length || (((S.docs||{})[k])||[]).length);
+const needsAction = (k,S=st) => { if(!revOn(S) || gone(k,S) || TEXTONLY.has(k)) return false; const v=(S.s||{})[k]; return CHECKK(k,S) ? isYN(v) : (typeof v==="number" || v==="na"); };
+const needProof = (S,k) => needsAction(k,S) && (S.s||{})[k]!=="na" && !hasProof(k,S);
 const liveCarry = (S=st) => carryOn(S) ? (S.carry||[]).filter(c=>!UNSCORED(c.k,S) && !gone(c.k,S)) : [];
 const kn = k => { const v=parseFloat(st.kpi[k]); return isNaN(v)?null:v; };
 const pc1 = v => (v*100).toFixed(1)+"%";
@@ -1638,7 +1674,7 @@ const FIG = {
    calc(){ const s=kn("sales"), p=kn("prev"), ly=kn("lastyear"); if(s===null||(!p&&!ly)) return null; const ch=[]; let t=[];
      if(p){ const c=(s-p)/p; ch.push(c); t.push(`${sgn(c)} on the previous week (${gbp(p)})`); } if(ly){ const c=(s-ly)/ly; ch.push(c); t.push(`${sgn(c)} on the same week last year (${gbp(ly)})`); }
      const w=Math.min(...ch)*100; return {text:`Audit week ${gbp(s)}: `+t.join(", "), score:band(w,[[2,4],[0,3],[-5,2],[-10,1]])}; }},
- "0.2": {fields:[["online","Online and delivery sales in the audit week (£)"]], guide:[[4,"Every category reviewed, with notes on what moved"],[3,"All main categories reviewed"],[2,"Some categories reviewed"],[1,"Only a total looked at"],[0,"Not reviewed"]]},
+ "0.2": {proof:"Upload the category sales split with the sales figures for every category", fields:[["online","Online and delivery sales in the audit week (£)"]], guide:[[4,"Every category reviewed, with notes on what moved"],[3,"All main categories reviewed"],[2,"Some categories reviewed"],[1,"Only a total looked at"],[0,"Not reviewed"]]},
  "0.3": {fields:[["commval","Commission services: transaction value (£)"],["commearn","Commission actually earned (£)"]],
    formula:"Commission rate = commission earned ÷ transaction value × 100. Commission is not added to shop sales.",
    guide:[[4,"Reported separately and matches the provider statement"],[3,"Reported separately, small difference explained"],[2,"Reported but mixed with shop sales"],[1,"Partly reported"],[0,"Not reported"]],
@@ -1651,7 +1687,8 @@ const FIG = {
      return {text:`ATV £${atv.toFixed(2)} from ${tx} transactions`+extra, score:sc}; }},
  "0.5": {fields:[["top","Top-selling products (list)","t"],["under","Underperforming products (list)","t"]],
    guide:[[4,"Top and bottom 10 listed with an action for each"],[3,"Lists made, actions for most"],[2,"Lists made, no actions"],[1,"Only a few products named"],[0,"Not done"]]},
- "0.6": {fields:[["peak","Peak-hour sales in the audit week (£)"],["overnight","Overnight sales in the audit week, 10pm to 6am (£)"]],
+ "0.6": {help:"Enter the average sales a day for each shift this week. Attach the full day-by-day breakdown for the 7 days as proof.", proof:"Upload the day-by-day breakdown for the 7 days",
+   fields:[["peak","Peak-hour sales in the audit week (£)"],["overnight","Overnight sales in the audit week, 10pm to 6am (£)"],["shday","Average sales a day: day shift, 6am to 6pm (£)"],["sheve","Average sales a day: evening shift, 6pm to 10pm (£)"],["shnight","Average sales a day: overnight shift, 10pm to 6am (£)"]],
    formula:"Overnight share = overnight sales ÷ audit week sales × 100",
    guide:[[4,"Both reviewed, staffing matched to busy hours"],[3,"Both reviewed"],[2,"Only one reviewed"],[1,"Looked at but no figures"],[0,"Not reviewed"]],
    calc(){ const s=kn("sales"), o=kn("overnight"), pk=kn("peak"); if(!s||(o===null&&pk===null)) return null; const t=[]; if(o!==null) t.push(`Overnight ${pc1(o/s)} of sales`); if(pk!==null) t.push(`peak hours ${pc1(pk/s)} of sales`); return {text:t.join(", ")}; }},
@@ -1664,21 +1701,23 @@ const FIG = {
    formula:"Count the errors found when checking invoices against agreed cost prices and pack sizes.",
    guide:[[4,"No errors found"],[3,"1 error"],[2,"2 errors"],[1,"3 or 4 errors"],[0,"5 or more, or nothing checked"]],
    calc(){ const c=kn("invchk"), d=kn("invdisc"); if(!c||d===null) return null; return {text:`${d} error${d===1?"":"s"} in ${c} invoice${c===1?"":"s"} checked`, score:d===0?4:d===1?3:d===2?2:d<=4?1:0}; }},
- "1.2": {guide:[[4,"All sales and costs reported excluding VAT"],[3,"Mostly, one small slip"],[2,"Mixed VAT and non-VAT figures"],[1,"Mostly including VAT"],[0,"Not checked"]]},
+ "1.2": {help:"Enter this week's sales with VAT and without VAT. The VAT is worked out for you. Attach the report you used.", fields:[["vinc","Sales with VAT, audit week (£)"],["vex","Sales without VAT, audit week (£)"]],
+   calc(){ const i=kn("vinc"), x=kn("vex"); if(i===null||!x) return null; const v=i-x; return {text:`VAT ${gbp(v)}, ${pc1(v/x)} of sales without VAT (${gbp(i)} with VAT, ${gbp(x)} without)`}; }, guide:[[4,"All sales and costs reported excluding VAT"],[3,"Mostly, one small slip"],[2,"Mixed VAT and non-VAT figures"],[1,"Mostly including VAT"],[0,"Not checked"]]},
  "1.3": {fields:[["lowmargin","Low-margin and loss-making products (list)","t"]],
    guide:[[4,"Listed, with a price or range action for each"],[3,"Listed, actions for most"],[2,"Listed, no actions"],[1,"A few named"],[0,"Not done"]]},
  "1.4": {fields:[["pinc","Supplier price increases in the audit week (number)"],["pupd","Retail prices updated to match (number)"]],
    formula:"Price changes actioned % = retail prices updated ÷ supplier increases × 100",
    guide:[[4,"100% actioned"],[3,"90% or more"],[2,"75% or more"],[1,"50% or more"],[0,"Below 50%"]],
    calc(){ const i=kn("pinc"), u=kn("pupd"); if(!i||u===null) return null; const r=u/i; return {text:`${pc1(r)} of price increases actioned (${u} of ${i})`, score:band(r*100,[[100,4],[90,3],[75,2],[50,1]])}; }},
- "1.5": {fields:[["markdown","Discounts and markdowns given in the audit week (£)"]],
+ "1.5": {help:"In simple terms: take the money actually received after discounts and promotions, without VAT, and compare it with what that stock cost, without VAT. If the gap is small or below zero, the promotion is losing money even if it sells more. Attach your workings.", fields:[["markdown","Discounts and markdowns given in the audit week (£)"]],
    formula:"Markdown % = discounts and markdowns ÷ net sales excl. VAT × 100",
    guide:[[4,"2% of net sales or less"],[3,"Up to 3%"],[2,"Up to 4%"],[1,"Up to 5%"],[0,"Over 5%"]],
    calc(){ const m=kn("markdown"), n=kn("net"); if(m===null||!n) return null; const r=m/n*100; return {text:`Markdowns ${r.toFixed(1)}% of net sales`, score:r<=2?4:r<=3?3:r<=4?2:r<=5?1:0}; }},
- "1.6": {fields:[["waste","Wastage and shrinkage in the audit week (£)"],["labour","Labour cost for the audit week (£)"],["stock","Stock value at cost, end of the audit week (£)"]],
+ "1.6": {help:"In simple terms: shrinkage is stock we paid for but never sold (theft, damage, out of date, mistakes). Operating costs are what it costs to run the shop (wages, electricity, rent, cleaning). Enter both for this week and attach the figures.",
+   fields:[["waste","Wastage and shrinkage in the audit week (£)"],["labour","Labour cost for the audit week (£)"],["stock","Stock value at cost, end of the audit week (£)"],["opcost","Operating costs for the audit week (£)"]],
    formula:"Wastage % = wastage ÷ net sales excl. VAT × 100. Labour % = labour cost ÷ net sales excl. VAT × 100. The score uses wastage.",
    guide:[[4,"Wastage 1% of net sales or less"],[3,"Up to 1.5%"],[2,"Up to 2%"],[1,"Up to 3%"],[0,"Over 3%"]],
-   calc(){ const w=kn("waste"), l=kn("labour"), n=kn("net"); if(!n||(w===null&&l===null)) return null; const t=[]; let sc=null; if(w!==null){ const r=w/n*100; t.push(`Wastage ${r.toFixed(1)}%`); sc=r<=1?4:r<=1.5?3:r<=2?2:r<=3?1:0; } if(l!==null) t.push(`labour ${(l/n*100).toFixed(1)}% of net sales`); return {text:t.join(", "), score:sc}; }},
+   calc(){ const w=kn("waste"), l=kn("labour"), n=kn("net"), oc0=kn("opcost"); if(!n && (w!==null||oc0!==null)){ const T=kn("target")||50000, t=[]; if(w!==null) t.push(`Shrinkage ${gbp(w)} is ${pc1(w/T)} of the ${gbp(T)} sales target`); if(oc0!==null) t.push(`operating costs ${gbp(oc0)} are ${pc1(oc0/T)} of it`); return {text:t.join(", ")}; } if(!n||(w===null&&l===null)) return null; const t=[]; let sc=null; if(w!==null){ const r=w/n*100; t.push(`Wastage ${r.toFixed(1)}%`); sc=r<=1?4:r<=1.5?3:r<=2?2:r<=3?1:0; } if(l!==null) t.push(`labour ${(l/n*100).toFixed(1)}% of net sales`); const T=kn("target")||50000, oc=kn("opcost"); if(w!==null) t.push(`shrinkage ${gbp(w)} is ${pc1(w/T)} of the ${gbp(T)} sales target`); if(oc!==null) t.push(`operating costs ${gbp(oc)} are ${pc1(oc/T)} of it`); return {text:t.join(", "), score:sc}; }},
  "2.1": {fields:[["oos","Out-of-stock rate, priority lines (%)"]],
    formula:"Out-of-stock rate = priority lines missing ÷ priority lines checked × 100",
    guide:[[4,"2% or less, recorded every day"],[3,"Up to 3%"],[2,"Up to 5%"],[1,"Up to 8%"],[0,"Over 8%, or no record"]],
@@ -1814,7 +1853,7 @@ function figHtml(k){ const f=FIG[k]; if(!f||!f.fields) return ""; const key=kk(k
   const ins = f.fields.map(([fk,label0,type])=>{ const label = typeof label0==="function" ? label0() : label0; let v=st.kpi[fk]; let auto=""; if((v===undefined||v==="") && f.auto && f.auto[fk]){ const a=f.auto[fk](p); if(a!==null&&a!==undefined&&a!==""){ v=a; auto=` <span class="tiny muted">(from ${fmtDate(p._date)})</span>`; } }
     return type==="t" ? `<label class="f full" for="k_${fk}">${esc(label)}<textarea id="k_${fk}" data-kk="${fk}" rows="2">${esc(v||"")}</textarea></label>`
       : `<label class="f" for="k_${fk}">${esc(label)}${auto}<input type="number" step="any" inputmode="decimal" id="k_${fk}" data-kk="${fk}" value="${esc(v??"")}"></label>`; }).join("");
-  return `<div class="figs"><div class="grid2">${ins}</div>${f.calc?`<div class="figout" id="fo${key}"></div>`:""}</div>`; }
+  return `<div class="figs">${f.help?`<p class="tiny muted" style="margin:0 0 6px">${esc(f.help)}</p>`:""}<div class="grid2">${ins}</div>${f.calc?`<div class="figout" id="fo${key}"></div>`:""}</div>`; }
 function updateFigs(){ Object.keys(FIG).forEach(k=>{ const f=FIG[k]; if(!f.calc) return; const el=$("fo"+kk(k)); if(!el) return; const r=f.calc();
   const h = r ? `<span>${esc(r.text)}</span>${typeof r.score==="number" && !UNSCORED(k)?` <span class="sugg">Suggested score <b>${r.score}</b> <button type="button" class="notebtn usescore" data-use="${k}" data-uv="${r.score}">Use ${r.score}</button></span>`:""}` : `<span class="tiny muted">Enter the figures above to work this out.</span>`;
   if(el.innerHTML!==h) el.innerHTML=h; }); }
@@ -1920,13 +1959,13 @@ function checkHtml(k, code, text, hint, cm){
     ${TEXTONLY.has(k) ? "" : CHECKK(k) ? `<div class="scores" role="group" aria-label="Check ${code} done?">
       <button type="button" class="yn yes" data-k="${k}" data-v="yes" aria-pressed="${v==="yes"}">Yes</button>
       <button type="button" class="yn no" data-k="${k}" data-v="no" aria-pressed="${v==="no"}">No</button>
-      <span class="chklabel">Must do weekly · no carry forward</span>
+      <span class="chklabel">${revOn()?"Must do weekly · a No carries forward until done":"Must do weekly · no carry forward"}</span>
     </div>` : `<div class="scores" role="group" aria-label="Score for ${code}">
       ${[0,1,2,3,4].map(n=>`<button type="button" class="v${n}" data-k="${k}" data-v="${n}" aria-pressed="${v===n}">${n}</button>`).join("")}
       <button type="button" class="na" data-k="${k}" data-v="na" aria-pressed="${v==="na"}">N/A</button>
     </div>`}
-    ${TEXTONLY.has(k) && !note ? "" : `<div id="nw${key}">${(note || needsNote(k) || CHECKK(k)) ? noteBox(k,note) : `<button class="notebtn" type="button" data-note="${k}">+ Add note</button>`}</div>`}
-    ${TEXTONLY.has(k) && !(st.photos[k]||[]).length && !((st.docs||{})[k]||[]).length ? "" : CHECKK(k) ? `<div class="proofrow"><span class="tiny muted">Proof: add a photo or document</span><div class="media" id="ph${key}">${mediaHtml(k)}</div></div>` : `<div class="media" id="ph${key}">${mediaHtml(k)}</div>`}
+    ${TEXTONLY.has(k) && !note ? "" : `<div id="nw${key}">${(note || needsNote(k) || CHECKK(k) || revOn()) ? noteBox(k,note) : `<button class="notebtn" type="button" data-note="${k}">+ Add note</button>`}</div>`}
+    ${TEXTONLY.has(k) && !(st.photos[k]||[]).length && !((st.docs||{})[k]||[]).length ? "" : CHECKK(k) ? `<div class="proofrow"><span class="tiny muted">${esc((FIG[k]||{}).proof || "Proof: add a photo or document")}</span><div class="media" id="ph${key}">${mediaHtml(k)}</div>${proofNeedHtml(k)}</div>` : `<div class="media" id="ph${key}">${mediaHtml(k)}</div>${proofNeedHtml(k)}`}
     <div class="saverow" data-sv="item:${k}" hidden></div>
   </div>`;
 }
@@ -1961,23 +2000,36 @@ const SECINFO = [["How the store's sales performed in the audit week: against ta
 function secInfoHtml(i){ const x=SECINFO[i]; if(!x) return ""; const S=SECTIONS[i];
   if(!SCORED_SEC(i)) return `<div><b>What this section means:</b> ${esc(x[0])}</div><div><b>How to fill it in:</b> ${esc(x[1])}</div><div><b>Must do weekly, no carry forward:</b> these are HR/Ops checks. They don't count towards the audit score, don't become tasks and aren't carried into next week. <b>Filled in by:</b> ${esc(i<2?x[2]:"HR or the Operations manager.")}</div>`;
   return `<div><b>What this section means:</b> ${esc(x[0])}</div><div><b>How to score:</b> ${esc(x[1])} Every check is scored 0 to 4 (4 is fully compliant with evidence, 0 is failed or missing), or N/A when it doesn't apply. Any 0, 1, 2 or N/A needs a comment.</div><div><b>Worth:</b> ${S.w} points, across ${secCalc0(i).n} checks. The audit score adds up the store manager's sections (${scoredW()} points) and shows it out of 100. <b>Filled in by:</b> ${esc(x[2])}</div>`; }
-function noteBox(k,note){ return `<textarea id="n${kk(k)}" data-nk="${k}" rows="1" placeholder="${needsNote(k)?"Comment required: what did you find?":CHECKK(k)?"Comment":"What did you find?"}" aria-label="Note for ${k}">${esc(note)}</textarea><button type="button" class="notebtn clearnote" data-clearnote="${k}"${note?"":" hidden"}>Clear comment</button><span class="needc" id="nc${kk(k)}"${needComment(st,k)?"":" hidden"}>Comment needed: scores of 0, 1, 2 and N/A must be explained</span>`; }
-const needsNote = (k,S=st) => { if(UNSCORED(k,S)) return false; const v=S.s[k]; return v==="na" || (typeof v==="number" && v<=2); };
+const notePh = k => revOn() ? (needsNote(k) ? "What action will you take? (required)" : "What action will you take?") : needsNote(k)?"Comment required: what did you find?":CHECKK(k)?"Comment":"What did you find?";
+const needTxt = () => revOn() ? "Write what action you will take" : "Comment needed: scores of 0, 1, 2 and N/A must be explained";
+function noteBox(k,note){ return `<textarea id="n${kk(k)}" data-nk="${k}" rows="1" placeholder="${notePh(k)}" aria-label="${revOn()?"What action will you take on":"Note for"} ${k}">${esc(note)}</textarea><button type="button" class="notebtn clearnote" data-clearnote="${k}"${note?"":" hidden"}>Clear comment</button><span class="needc" id="nc${kk(k)}"${needComment(st,k)?"":" hidden"}>${needTxt()}</span>`; }
+const proofNeedHtml = k => revOn() && !TEXTONLY.has(k) ? `<span class="needc" id="np${kk(k)}"${needProof(st,k)?"":" hidden"}>Add a photo or document as proof</span>` : "";
+const needsNote = (k,S=st) => { if(needsAction(k,S)) return true; if(UNSCORED(k,S)) return false; const v=S.s[k]; return v==="na" || (typeof v==="number" && v<=2); };
 const needComment = (S,k) => needsNote(k,S) && !String((S.notes||{})[k]||"").trim();
 const ALLK = (S=st) => ITEMS.map(x=>x.k).concat(OPS.map((_,j)=>"o."+j)).filter(k=>!gone(k,S));
 const missingComments = (S=st) => ALLK(S).filter(k=>needComment(S,k));
-function updNeed(k){ const el=$("nc"+kk(k)); if(el) el.hidden=!needComment(st,k); const ta=$("n"+kk(k)); if(ta) ta.classList.toggle("need", needComment(st,k));
-  const n=missingComments().length, b=$("needpill"); if(b){ b.hidden=!n; b.textContent=`${n} comment${n===1?"":"s"} needed`; } }
-function jumpMissing(){ const k=missingComments()[0]; if(!k) return; const tab=k.startsWith("o.")?"ops":"audit"; document.querySelector(`.tab[data-tab="${tab}"]`).click();
+const missingProof = (S=st) => ALLK(S).filter(k=>needProof(S,k));
+// Last week's actions (store manager and HR/Ops): Done needs a photo or document, Partly done needs a comment and a photo or document, Not done needs a comment.
+const markNeeds = (c, pk, S, extra) => { const m=[]; if(c.status==="part"||c.status==="not"){ if(!String(c.comment||"").trim()) m.push("a comment"); }
+  if((c.status==="done"||c.status==="part") && !hasProof(pk,S) && !extra) m.push("a photo or document"); return m; };
+const takenProof = c => !!(c.taken && (((c.taken.photos||[]).length) || ((c.taken.docs||[]).length)));
+const carryMissing = (S=st) => !revOn(S) ? [] : liveCarry(S).filter(c=>markNeeds(c, proofKey(c), S, takenProof(c)).length).map(c=>({c, hr:false}))
+  .concat((S.hrcarry||[]).filter(c=>markNeeds(c, c.k+"!h", S).length).map(c=>({c, hr:true})));
+const missingAll = (S=st) => missingComments(S).length + missingProof(S).length + carryMissing(S).length;
+function updNeed(k){ if(k){ const el=$("nc"+kk(k)); if(el) el.hidden=!needComment(st,k); const ta=$("n"+kk(k)); if(ta) ta.classList.toggle("need", needComment(st,k)); const np=$("np"+kk(k)); if(np) np.hidden=!needProof(st,k); }
+  const n=revOn() ? missingAll() : missingComments().length, b=$("needpill"); if(b){ b.hidden=!n; b.textContent = revOn() ? `${n} still needed` : `${n} comment${n===1?"":"s"} needed`; if(revOn()) b.title="Actions, photos or documents, or last week's actions still to complete"; } }
+function jumpMissing(){ const k=missingComments()[0] || missingProof()[0];
+  if(!k){ const c=carryMissing()[0]; if(!c) return; document.querySelector(`.tab[data-tab="${c.hr?"ops":"tasks"}"]`).click(); setTimeout(()=>{ const el=c.hr ? $("hrcarrycard") : $("carrylist"); if(el) el.scrollIntoView({block:"start"}); },80); return; } const tab=k.startsWith("o.")?"ops":"audit"; document.querySelector(`.tab[data-tab="${tab}"]`).click();
   if(tab==="audit"){ const i=+k.split(".")[0]; const el=$("sec"+i); if(!el.classList.contains("open")) el.querySelector(".sechead").click(); } else { const f=$("opsbox"); if(f && !f.classList.contains("open")) openFold(f,true,false); }
-  setTimeout(()=>{ const ta=$("n"+kk(k)); if(ta){ ta.scrollIntoView({block:"center"}); ta.focus(); } },60); }
-function blockIfMissing(){ const n=missingComments().length; if(!n) return false; toast(`${n} check${n===1?"":"s"} scored 0, 1, 2 or N/A still need${n===1?"s":""} a comment. Add ${n===1?"it":"them"} before approving.`); jumpMissing(); return true; }
+  setTimeout(()=>{ const ta=needComment(st,k) ? $("n"+kk(k)) : ($("ph"+kk(k))||$("n"+kk(k))); if(ta){ ta.scrollIntoView({block:"center"}); if(ta.focus) ta.focus(); } },60); }
+function blockIfMissing(){ if(revOn()){ const n=missingAll(); if(!n) return false; toast(`${n} item${n===1?"":"s"} still need${n===1?"s":""} an action, a photo or document, or a comment on last week's actions. Add ${n===1?"it":"them"} before approving.`); jumpMissing(); return true; }
+  const n=missingComments().length; if(!n) return false; toast(`${n} check${n===1?"":"s"} scored 0, 1, 2 or N/A still need${n===1?"s":""} a comment. Add ${n===1?"it":"them"} before approving.`); jumpMissing(); return true; }
 
 const periodOf = t => { const h=parseInt(String(t||"").slice(0,2),10); return isNaN(h)?"Day":(h>=6&&h<18)?"Day":(h>=18&&h<22)?"Evening":"Overnight"; };
 const visitLabel = S => S.time ? `${S.time} (${(S.visit||periodOf(S.time)).toLowerCase()})` : (S.visit||"");
 function brandSub(){ const bs=$("brandsub"); if(bs){ const v=`${st.store||"Angel Supermarket"} · Audit week ${wk()} · visited ${fmtDate(st.date)}${st.time?" at "+st.time:" ("+(st.visit||"Day").toLowerCase()+")"}`; if(bs.textContent!==v) bs.textContent=v; }
   const aw=$("auditweek"); if(aw){ const h=`<b>Audit week: Monday to Sunday, ${wk()}.</b> Score what happened in the store during those 7 days. Sales, purchases, the daily sales record and online orders all cover the same week. The visit itself is on ${fmtDate(st.date)}.`; if(aw.innerHTML!==h) aw.innerHTML=h; } }
-function refresh(){ try{ renderFillBy(); }catch(e){}
+function refresh(){ try{ renderFillBy(); }catch(e){} try{ renderHrCarry(); }catch(e){}
   brandSub();
   const ac=auditCalc(); const total=ac.total, done=ac.done;
   SECTIONS.forEach((s,i)=>{ const r=secCalc(i);
@@ -2122,9 +2174,28 @@ function carryCard(x,i,pre){ return `<div class="card finding ${x.weeks>=3?"":x.
         <button type="button" data-ci="${i}" data-st="part" aria-pressed="${x.status==="part"}">Partly done</button>
         <button type="button" data-ci="${i}" data-st="not" aria-pressed="${x.status==="not"}">Not done</button>
       </div>
-      <input type="text" id="${pre}${i}" data-cn="${i}" value="${esc(x.comment||"")}" placeholder="${x.status==="part"||x.status==="not"?"Comment: what's still left to do?":"Comment (optional)"}" aria-label="Comment for ${esc(x.code)}">
+      <input type="text" id="${pre}${i}" data-cn="${i}" value="${esc(x.comment||"")}" placeholder="${revOn() ? (MARK_LBL[x.status]||"Comment") : x.status==="part"||x.status==="not"?"Comment: what's still left to do?":"Comment (optional)"}" aria-label="Comment for ${esc(x.code)}">
+      ${revOn() ? `<span class="needc" data-cneed="${i}"${markNeeds(x, proofKey(x), st, takenProof(x)).length?"":" hidden"}>Still needed: ${markNeeds(x, proofKey(x), st, takenProof(x)).join(" and ")}</span>` : ""}
       <div class="saverow" data-sv="carry:${i}" hidden></div>
     </div>`; }
+const MARK_LBL = {done:"Comment: what was done, and how it will be kept up", part:"Comment (required): what is done, what is left, and your next action", not:"Comment (required): why not, and your next action"};
+function renderHrCarry(){ const card=$("hrcarrycard"); if(!card) return; const L=st.hrcarry||[];
+  card.hidden = !(AUTH.MEMBER() && L.length); if(card.hidden){ $("hrcarrylist").innerHTML=""; return; }
+  $("hrcarrysum").textContent = `${L.filter(c=>c.status).length} of ${L.length} marked`;
+  const h = L.map((x,i)=>{ const pk=x.k+"!h", m=markNeeds(x, pk, st);
+    return `<div class="card finding ${x.weeks>=3?"":x.status==="done"?"sev3":"sev2"} stack">
+      <div class="cardhead"><h3>${esc(x.code)} ${esc(x.text)}</h3>${x.weeks>=3?`<span class="pill r-crit">Open ${x.weeks} weeks: escalate</span>`:x.weeks===2?`<span class="pill r-ni">2nd week running</span>`:""}</div>
+      <span class="tiny muted">${x.action?"Agreed":"Answered No"} on ${fmtDate(x.from)}${x.first && x.first!==x.from?` · first raised ${fmtDate(x.first)}`:""}</span>
+      ${x.action?`<span>${esc(x.action)}</span>`:""}${x.note?`<span class="muted">Action written then: ${esc(x.note)}</span>`:""}
+      ${(x.photos||[]).length||(x.docs||[]).length?`<div class="media">${(x.photos||[]).map((p,j)=>`<span class="thumb"><img ${imgSrc(p)} alt="Photo ${j+1}" data-view="1" loading="lazy"></span>`).join("")}${docChips("_",{docs:{_:x.docs||[]}},false)}</div>`:""}
+      <div class="statusrow hstatus" role="group" aria-label="Status for ${esc(x.code)}">${["done","part","not"].map(v=>`<button type="button" data-hci="${i}" data-hst="${v}" aria-pressed="${x.status===v}">${TK_LABEL[v]}</button>`).join("")}</div>
+      <textarea rows="2" data-hcn="${i}" placeholder="${esc(MARK_LBL[x.status]||"Comment")}" aria-label="Comment for ${esc(x.code)}">${esc(x.comment||"")}</textarea>
+      <div class="proofrow"><span class="tiny muted">Photo or document${x.status==="not"?" (optional)":""}</span><div class="media" id="ph${kk(pk)}">${mediaHtml(pk)}</div></div>
+      <span class="needc" id="hneed${i}"${m.length?"":" hidden"}>Still needed: ${m.join(" and ")}</span>
+      ${x.by||x.at?`<span class="tiny muted">Last marked by ${esc(x.by||"")}${x.at?", "+esc(fmtWhen(x.at)):""}</span>`:""}
+    </div>`; }).join("");
+  const ae=document.activeElement, aid=ae && ae.dataset && ae.dataset.hcn;
+  if($("hrcarrylist").innerHTML!==h){ $("hrcarrylist").innerHTML=h; hydrate(); if(aid!==undefined){ const t=document.querySelector(`[data-hcn="${aid}"]`); if(t){ t.focus(); t.setSelectionRange(t.value.length,t.value.length); } } } }
 function carryOrder(){ return st.carry.map((x,i)=>i).filter(i=>carryOn() && !UNSCORED(st.carry[i].k)).sort((a,b)=>{ const A=st.carry[a],B=st.carry[b]; const pa=isPri(A)?0:1, pb=isPri(B)?0:1; if(pa!==pb) return pa-pb; return obsRank(A)-obsRank(B); }); }
 let firstShown=false;
 function firstCheck(force){
@@ -2404,7 +2475,8 @@ async function switchSlot(to){ if(to===slot) return;
   clearTimeout(timers.draft); pendingW.draft=false;
   if(db && role!=="viewer" && st.updatedAt && windowOpenHere()){ try{ await pushDraft(); }catch(e){ keepLocalCopy("not saved before switching week: "+errCode(e)); setSync("error", errCode(e)); } }
   const S=await loadSlot(to); if(!S){ toast("That week couldn't be loaded."); return; }
-  if(to!=="draft"){ try{ const pv=prevSlotOf(to); const D = slot===pv ? st : (await loadSlot(pv)); if(D) S.carry = mergeCarry(buildCarry(normalize(Object.assign(blank(), JSON.parse(JSON.stringify(D))))), S.carry); }catch(e){} }
+  if(to!=="draft"){ try{ const pv=prevSlotOf(to); const D = slot===pv ? st : (await loadSlot(pv)); if(D) S.carry = mergeCarry(buildCarry(normalize(Object.assign(blank(), JSON.parse(JSON.stringify(D))))), S.carry);
+      if(D && AUTH.MEMBER()){ const H=mergeHrCarry(buildHrCarry(D), S.hrcarry); if(H.length || (S.hrcarry||[]).length) S.hrcarry=H; } }catch(e){} }
   slot=to; st=normalize(Object.assign(blank(), S)); lsSet(LSK(), st); prevCache={id:null,st:null}; for(const x in flagCache) delete flagCache[x]; setTimeout(refreshFlagCache,500); firstShown=true; lastLogged=JSON.parse(lean(st));
   init(); renderMgmt(); applyLock(); renderSlotBar(); window.scrollTo(0,0);
   if(to!=="draft" && liveCarry().length && typeof firstCheck==="function"){ firstShown=false; setTimeout(()=>firstCheck(),400); }
@@ -2426,10 +2498,24 @@ function buildCarry(S){
   const carry = tasks.map(t=>{ const p=pm[t.k]; const a=act[t.k]||{}; const tk=t.k+"!t";
     const taken = (a.tstatus || (a.tcomment||"").trim() || (photos[tk]||[]).length || ((S.docs||{})[tk]||[]).length) ? {status:a.tstatus||"", comment:a.tcomment||"", by:a.tby||"", at:a.tat||0, photos:(photos[tk]||[]).slice(0,6), docs:((S.docs||{})[tk]||[]).slice(0,6)} : null;
     return {k:t.k, code:t.code, by:t.by, pri:t.pri, text:t.text, v:t.v, note:notes[t.k]||"", action:a.action||"", owner:normOwner(a.owner,t.k), due:dueTs(S.date), weeks:p?(p.weeks||1)+1:1, obs:!!t.obs, from:S.date, photos:(photos[t.k]||[]).slice(0,3), docs:((S.docs||{})[t.k]||[]).slice(0,4), status:a.tstatus||"", taken}; });
-  prev.forEach(c=>{ if(UNSCORED(c.k) || c.status==="done" || tasks.some(t=>t.k===c.k)) return; const v=sc[c.k]; if(v==="na" || (typeof v==="number" && v>=4)) return;
+  // Since 6 Dec 2026 (Avi): an action stays on the list every week until it is marked Done, even if the check scores well again.
+  prev.forEach(c=>{ if(UNSCORED(c.k) || c.status==="done" || tasks.some(t=>t.k===c.k)) return;
     carry.push(Object.assign({}, c, {weeks:(c.weeks||1)+1, status:"", comment:"", own:false, taken:null})); });
   return carry;
 }
+// HR/Ops actions (Avi, 6 Dec 2026): every HR/Ops check answered No, and the actions agreed in 1.4, come back the following week
+// to mark Done, Partly done or Not done, and keep coming back until Done. Kept in "hrcarry", which only super admins and HR can read.
+const HR_ACTS = S => cleanOn(S) && String((S.kpi||{}).actions||"").trim() ? [{k:"0.7@"+S.date, code:numFor("0.7",S), text:"Actions agreed to lift sales next week", action:String(S.kpi.actions).trim()}] : [];
+function buildHrCarry(S){
+  const prev = (S.hrcarry||[]); const pm={}; prev.forEach(c=>pm[c.k]=c); const out=[];
+  const notes=S.notes||{}, photos=S.photos||{}, docs=S.docs||{};
+  ITEMS.forEach(x=>{ const k=x.k; if(!CHECKK(k,S) || gone(k,S) || (S.s||{})[k]!=="no") return; const p=pm[k];
+    out.push({k, code:numFor(k,S), text:x.text, action:"", note:String(notes[k]||""), from:S.date, first:p&&p.status!=="done"?(p.first||p.from):S.date, weeks:p&&p.status!=="done"?(p.weeks||1)+1:1, photos:(photos[k]||[]).slice(0,3), docs:(docs[k]||[]).slice(0,4), status:"", comment:""}); });
+  HR_ACTS(S).forEach(a=>out.push(Object.assign({note:"", from:S.date, first:S.date, weeks:1, photos:[], docs:[], status:"", comment:""}, a)));
+  prev.forEach(c=>{ if(c.status==="done" || out.some(o=>o.k===c.k)) return; out.push(Object.assign({}, c, {weeks:(c.weeks||1)+1, status:"", comment:""})); });
+  return out;
+}
+const mergeHrCarry = (fresh, old) => { const m={}; (old||[]).forEach(c=>m[c.k]=c); return fresh.map(c=>{ const o=m[c.k]; return o ? Object.assign({}, c, {status:o.status||"", comment:o.comment||""}) : c; }); };
 // Keep ticks and comments already made on next week's copy of the tasks.
 // A status set at the check itself (own) wins; otherwise the status the team gave with "Action taken" is used.
 function mergeCarry(fresh, old){ const m={}; (old||[]).forEach(c=>m[c.k]=c);
@@ -2442,7 +2528,8 @@ async function startNext(){
   await saveWeek(true, lockInfo().phase==="locked");
   const carry = buildCarry(st);
   let next; const pending = nextDate ? await loadSlot("next") : null;
-  if(pending){ next = normalize(Object.assign(blank(), pending)); next.carry = mergeCarry(carry, next.carry);
+  const hrc = AUTH.MEMBER() ? buildHrCarry(st) : [];
+  if(pending){ next = normalize(Object.assign(blank(), pending)); next.carry = mergeCarry(carry, next.carry); if(AUTH.MEMBER()){ const H=mergeHrCarry(hrc, next.hrcarry); if(H.length || (next.hrcarry||[]).length) next.hrcarry=H; }
     if(!next.manager) next.manager=st.manager; if(!next.auditor) next.auditor=st.auditor;
     // weeks after "next" move up one place: next2 becomes next, next3 becomes next2, ...
     const chain=["next"].concat(extraSlots()); let moved=false;
@@ -2453,7 +2540,7 @@ async function startNext(){
     try{ localStorage.removeItem(slotKey(lastSl)); }catch(e){} setSlotDate(lastSl, null); setBase(lastSl, 0, null);
     if(db){ try{ await db.doc("audit/"+lastSl).set({json:"", updatedAt:Date.now(), merged:true}); }catch(e){} } }
   else { next = blank(); const nd = today()===st.date ? plusDays(st.date,7) : today();
-    Object.assign(next, {store:st.store, manager:st.manager, auditor:st.auditor, kpi:{target:st.kpi.target||"50000"}, carry, date:nd}); }
+    Object.assign(next, {store:st.store, manager:st.manager, auditor:st.auditor, kpi:{target:st.kpi.target||"50000"}, carry, date:nd}); if(hrc.length) next.hrcarry=hrc; }
   logEvent(`Approved the visit of ${fmtDate(st.date)} and started the next week`); lastLogged=null;
   st = next; draftDate = st.date; firstShown=false; save(); init(); renderSlotBar(); lastLogged=JSON.parse(lean(st));
   toast(`Week saved. ${carry.length} task${carry.length===1?"":"s"} carried into the next visit.`);
@@ -2914,11 +3001,149 @@ function setupFolds(){
 }
 function toast(t){ const el=$("toast"); el.textContent=t; el.classList.add("on"); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove("on"),2600); }
 
+/* ---------- Issues & progress (super admins only, Avi 6 Dec 2026) ----------
+   Built from the weeks already saved (approved weeks plus the weeks still open). It only reads: nothing here changes stored data,
+   except the Close / Keep open buttons on the week being entered, which set the same status as Actions & tasks. */
+const BASE_FROM = "2026-11-16";
+const ISSV = {tab:"week", wk:"", status:"open", who:"all", q:"", page:0, open:{}};
+const WHO_SM="Store manager", WHO_HR="HR/Ops", WHO_AM="Area manager";
+const wkOf = d => wkRange(weekStart(d));
+const weeksBetween = (a,b) => Math.max(0, Math.round((new Date(weekStart(b)+"T12:00:00") - new Date(weekStart(a)+"T12:00:00"))/(7*864e5)));
+const photoSrcOf = p => p && (p.data || (/^sb:/.test(p.id||"") ? photoUrl(p.id) : p.id ? "/_blob/"+p.id : ""));
+function issueWeeks(){
+  const m={};
+  weeks.filter(w=>w.approved||w.submitted).forEach(w=>{ try{ m[w.id]={id:w.id, S:normalize(Object.assign(blank(), JSON.parse(w.json))), approved:true, w}; }catch(e){} });
+  openSlots().forEach(sl=>{ const S0 = sl===slot ? st : lsGet(slotKey(sl)); if(!S0 || !S0.date) return; const ap=m[S0.date];
+    m[S0.date]={id:S0.date, S:normalize(Object.assign(blank(), JSON.parse(JSON.stringify(S0)))), approved:!!ap, w:ap&&ap.w, slot:sl}; });
+  return Object.values(m).filter(x=>weekStart(x.id)>=BASE_FROM).sort((a,b)=>a.id<b.id?-1:1);
+}
+function raisedIn(S){
+  const out=[], P=S.photos||{}, D=S.docs||{};
+  taskList(S).forEach(t=>out.push({k:t.k, code:t.code, text:t.text, sec:t.sec, who:t.obs?((t.by||"am")==="sm"?WHO_SM:WHO_AM):WHO_SM, v:t.obs?"Observation":"Scored "+t.v, note:(S.notes||{})[t.k]||"", action:((S.act||{})[t.k]||{}).action||"", photos:(P[t.k]||[]).slice(), docs:(D[t.k]||[]).slice()}));
+  ITEMS.forEach(x=>{ if(!CHECKK(x.k,S) || gone(x.k,S) || (S.s||{})[x.k]!=="no") return; out.push({k:x.k, code:numFor(x.k,S), text:x.text, sec:x.sec, who:WHO_HR, v:"Answered No", note:(S.notes||{})[x.k]||"", action:"", photos:(P[x.k]||[]).slice(), docs:(D[x.k]||[]).slice()}); });
+  HR_ACTS(S).forEach(a=>out.push({k:a.k, code:a.code, text:a.text, sec:SECTIONS[0].n, who:WHO_HR, v:"Action agreed", note:"", action:a.action, photos:[], docs:[]}));
+  return out;
+}
+function issueModel(){
+  const W=issueWeeks(), open={}, all=[];
+  W.forEach(x=>{ const S=x.S, P=S.photos||{}, D=S.docs||{}, raised=raisedIn(S), marks={};
+    liveCarry(S).forEach(c=>{ const pk=proofKey(c); marks[c.k]={status:c.status||"", comment:c.comment||"", photos:(P[pk]||[]).concat((c.taken&&c.taken.photos)||[]), docs:(D[pk]||[]).concat((c.taken&&c.taken.docs)||[])}; });
+    (S.hrcarry||[]).forEach(c=>{ const pk=c.k+"!h"; marks[c.k]={status:c.status||"", comment:c.comment||"", photos:(P[pk]||[]).slice(), docs:(D[pk]||[]).slice()}; });
+    Object.values(open).forEach(I=>{ const mk=marks[I.k];
+      if(mk){ I.trail.push({wk:x.id, st:mk.status||"", c:mk.comment}); if(mk.photos.length||mk.docs.length){ I.after=mk.photos; I.afterDocs=mk.docs; }
+        if(mk.status==="done"){ I.closed=x.id; I.how="Marked Done"; delete open[I.k]; } else I.live=x.id; }
+      else if(!raised.some(r=>r.k===I.k)){ I.closed=x.id; I.how="Scored fine at the next audit"; I.trail.push({wk:x.id, st:"fine", c:""}); delete open[I.k]; } });
+    raised.forEach(r=>{ const I=open[r.k]; if(I){ I.trail.push({wk:x.id, st:"again", c:r.note}); I.live=x.id; if(r.photos.length) I.latest=r.photos; return; }
+      const N=Object.assign({uid:r.k+"@"+x.id, opened:x.id, live:x.id, trail:[{wk:x.id, st:"raised", c:r.note||r.action}], after:[], afterDocs:[]}, r); open[r.k]=N; all.push(N); });
+  });
+  const last = W.length ? W[W.length-1].id : today();
+  all.forEach(I=>{ I.weeksOpen = I.closed ? Math.max(1, weeksBetween(I.opened, I.closed)) : weeksBetween(I.opened, last)+1; });
+  return {W, all, last};
+}
+const ISS_ST = {done:"Done", part:"Partly done", not:"Not done", "":"Not marked", raised:"Raised", again:"Raised again", fine:"Scored fine"};
+function issThumbs(L, alt){ return (L||[]).slice(0,4).map((p,j)=>{ const u=photoSrcOf(p); return u?`<span class="thumb"><img src="${esc(u)}" alt="${alt} ${j+1}" data-view="1" loading="lazy"></span>`:""; }).join(""); }
+function issRow(I, ctx){ const open=!!ISSV.open[I.uid]; const atW = ctx && ctx.wk;
+  const state = I.closed && (!atW || I.closed<=atW) ? `<span class="pill r-good">Closed ${esc(fmtDate(I.closed))}</span>` : `<span class="pill ${I.weeksOpen>=4?"r-crit":I.weeksOpen>=2?"r-ni":"r-mut"}">Open · ${I.weeksOpen} week${I.weeksOpen===1?"":"s"}</span>`;
+  return `<div class="issrow${open?" open":""}"><button type="button" class="isshead" data-issopen="${esc(I.uid)}" aria-expanded="${open}"><b class="num">${esc(I.code)}</b><span class="isst">${esc(I.text)}<span class="tiny muted"> · ${esc(I.who)} · ${esc(I.v)} · raised ${esc(wkOf(I.opened))}</span></span>${state}</button>
+    ${open?`<div class="issbody stack"><div class="ba"><div><b class="tiny">Before (${esc(fmtDate(I.opened))})</b><div class="media">${issThumbs(I.photos,"Before photo")||'<span class="tiny muted">No photo</span>'}${docChips("_",{docs:{_:I.docs||[]}},false)}</div>${I.note?`<div class="tiny">${esc(I.note)}</div>`:""}${I.action?`<div class="tiny"><b>Action:</b> ${esc(I.action)}</div>`:""}</div>
+      <div><b class="tiny">After${I.closed?` (${esc(fmtDate(I.closed))})`:""}</b><div class="media">${issThumbs(I.after,"After photo")||'<span class="tiny muted">No photo yet</span>'}${docChips("_",{docs:{_:I.afterDocs||[]}},false)}</div></div></div>
+      <div class="tiny"><b>History:</b> ${I.trail.map(t=>`${esc(fmtDate(t.wk))}: ${esc(ISS_ST[t.st]||t.st)}${t.c?` (“${esc(t.c)}”)`:""}`).join(" → ")}${I.closed?` → <b>Closed ${esc(fmtDate(I.closed))}</b> (${esc(I.how)}), open ${I.weeksOpen} week${I.weeksOpen===1?"":"s"}`:""}</div>
+      ${ctx && ctx.editable && !I.closed ? issActions(I) : ""}</div>`:""}</div>`; }
+// Close / keep open on the week being entered: the same status buttons as on Actions & tasks (or the HR/Ops card).
+function issActions(I){ const ci=(st.carry||[]).findIndex(c=>c.k===I.k), hi=(st.hrcarry||[]).findIndex(c=>c.k===I.k);
+  if(ci>=0){ const c=st.carry[ci]; return `<div class="statusrow" role="group" aria-label="Status for ${esc(I.code)}"><button type="button" data-ci="${ci}" data-st="done" aria-pressed="${c.status==="done"}">Close (Done)</button><button type="button" data-ci="${ci}" data-st="part" aria-pressed="${c.status==="part"}">Keep open (Partly done)</button><button type="button" data-ci="${ci}" data-st="not" aria-pressed="${c.status==="not"}">Keep open (Not done)</button></div><div class="proofadd">${photoLabel(proofKey(c)).replace("+ Add photo","+ Add after photo")}</div>`; }
+  if(hi>=0){ const c=st.hrcarry[hi]; return `<div class="statusrow hstatus" role="group" aria-label="Status for ${esc(I.code)}"><button type="button" data-hci="${hi}" data-hst="done" aria-pressed="${c.status==="done"}">Close (Done)</button><button type="button" data-hci="${hi}" data-hst="part" aria-pressed="${c.status==="part"}">Keep open (Partly done)</button><button type="button" data-hci="${hi}" data-hst="not" aria-pressed="${c.status==="not"}">Keep open (Not done)</button></div><div class="proofadd">${photoLabel(c.k+"!h").replace("+ Add photo","+ Add after photo")}</div>`; }
+  return `<span class="tiny muted">Marked on next week's list.</span>`; }
+const ISS_TABS = [["week","This week's issues"],["changed","What changed since week 1"],["register","Issue register"],["trail","Audit trail"],["approve","Approve week"],["who","Who does what"]];
+function renderIssues(){ const el=$("issbody"); if(!el || !OWNER()) return; const M=issueModel(); renderIssues.M=M;
+  if(!M.W.length){ el.innerHTML=`<div class="empty muted">No weeks from ${fmtDate(BASE_FROM)} onwards yet.</div>`; return; }
+  if(!M.W.some(x=>x.id===ISSV.wk)) ISSV.wk = (M.W.find(x=>x.slot===slot)||M.W[M.W.length-1]).id;
+  const Wx=M.W.find(x=>x.id===ISSV.wk), wi=M.W.indexOf(Wx), base=M.W[0];
+  $("isswk").innerHTML = M.W.map((x,i)=>`<option value="${x.id}"${x.id===ISSV.wk?" selected":""}>Week ${i+1}: ${esc(wkOf(x.id))}${i===0?" (base week)":""}${x.approved?"":" · awaiting approval"}</option>`).join("");
+  $("isstabs").innerHTML = ISS_TABS.map(([k,l])=>`<button type="button" role="tab" data-isstab="${k}" aria-selected="${ISSV.tab===k}">${k==="week"?`Week ${wi+1} issues`:l}</button>`).join("");
+  const ctx={wk:Wx.id, editable: Wx.slot===slot && canEditNow()};
+  const atOpen = I => I.opened<=Wx.id && (!I.closed || I.closed>Wx.id);
+  let h="";
+  if(ISSV.tab==="week"){
+    const nw=M.all.filter(I=>I.opened===Wx.id), still=M.all.filter(I=>I.opened<Wx.id && atOpen(I)), closed=M.all.filter(I=>I.closed===Wx.id);
+    const grp=(t,L,empty)=>`<div class="issgrp"><h3>${t} <span class="tiny muted">${L.length}</span></h3>${L.length?L.map(I=>issRow(I,ctx)).join(""):`<div class="tiny muted">${empty}</div>`}</div>`;
+    h = `<div class="tiles"><div class="tile"><span>New this week</span><strong class="num">${nw.length}</strong></div><div class="tile"><span>Still open from earlier weeks</span><strong class="num">${still.length}</strong></div><div class="tile"><span>Closed this week</span><strong class="num">${closed.length}</strong></div><div class="tile"><span>Open 4 weeks or more</span><strong class="num">${still.filter(I=>I.weeksOpen>=4).length}</strong></div></div>`
+      + grp("Still open from earlier weeks", still.sort((a,b)=>a.opened<b.opened?-1:1), "Nothing open from earlier weeks.") + grp("New this week", nw, "No new issues this week.") + grp("Closed this week", closed, "Nothing closed this week.");
+  } else if(ISSV.tab==="changed"){
+    const B=base.S, C=Wx.S, tb=auditCalc(B).total, tc=auditCalc(C).total;
+    const rows=SECTIONS.map((s,i)=>{ if(!SCORED_SEC(i,C)) return ""; const a=secCalc0(i,B).pct, b=secCalc0(i,C).pct; const d=(a===null||b===null)?null:Math.round((b-a)*100);
+      return `<tr><td>${i+1}. ${esc(s.n)}</td><td class="r num">${a===null?"–":Math.round(a*100)+"%"}</td><td class="r num">${b===null?"–":Math.round(b*100)+"%"}</td><td class="r num ${d>0?"up":d<0?"down":""}">${d===null?"–":(d>0?"+":"")+d+" pts"}</td></tr>`; }).join("");
+    const bi=M.all.filter(I=>I.opened===base.id), bc=bi.filter(I=>I.closed && I.closed<=Wx.id), bo=bi.filter(atOpen);
+    h = `<div class="tiles"><div class="tile"><span>Store manager score, base week</span><strong class="num">${tb.toFixed(1)}</strong></div><div class="tile"><span>Store manager score, ${esc(wkOf(Wx.id))}</span><strong class="num">${tc.toFixed(1)}</strong></div><div class="tile"><span>Base week issues closed</span><strong class="num">${bc.length} of ${bi.length}</strong></div><div class="tile"><span>Base week issues still open</span><strong class="num">${bo.length}</strong></div></div>
+      <div class="tablewrap"><table><thead><tr><th>Section (store manager)</th><th class="r">Base week ${esc(wkOf(base.id))}</th><th class="r">${esc(wkOf(Wx.id))}</th><th class="r">Change</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <div class="issgrp"><h3>Base week issues closed, before and after <span class="tiny muted">${bc.length}</span></h3>${bc.length?bc.map(I=>issRow(I,ctx)).join(""):'<div class="tiny muted">None closed yet.</div>'}</div>
+      <div class="issgrp"><h3>Base week issues still open <span class="tiny muted">${bo.length}</span></h3>${bo.length?bo.map(I=>issRow(I,ctx)).join(""):'<div class="tiny muted">All closed.</div>'}</div>`;
+  } else if(ISSV.tab==="register"){
+    const q=ISSV.q.trim().toLowerCase();
+    const L=M.all.filter(I=>(ISSV.status==="all" || (ISSV.status==="open" ? atOpen(I) : (I.closed && I.closed<=Wx.id))) && I.opened<=Wx.id && (ISSV.who==="all" || I.who===ISSV.who) && (!q || (I.code+" "+I.text+" "+I.sec+" "+(I.note||"")).toLowerCase().includes(q)))
+      .sort((a,b)=>a.opened<b.opened?-1:a.opened>b.opened?1:0);
+    const pages=Math.max(1,Math.ceil(L.length/25)); if(ISSV.page>=pages) ISSV.page=pages-1;
+    h = `<div class="issfilters"><label class="f">Show<select data-issf="status"><option value="open"${ISSV.status==="open"?" selected":""}>Open</option><option value="closed"${ISSV.status==="closed"?" selected":""}>Closed</option><option value="all"${ISSV.status==="all"?" selected":""}>All</option></select></label>
+      <label class="f">Who<select data-issf="who">${[["all","Everyone"],[WHO_SM,WHO_SM],[WHO_HR,WHO_HR],[WHO_AM,"Area manager observations"]].map(([v,l])=>`<option value="${esc(v)}"${ISSV.who===v?" selected":""}>${esc(l)}</option>`).join("")}</select></label>
+      <label class="f">Search<input type="search" data-issf="q" value="${esc(ISSV.q)}" placeholder="e.g. fridge, 5.3"></label></div>
+      <div class="tiny muted">${L.length} issue${L.length===1?"":"s"}, as at ${esc(wkOf(Wx.id))}, oldest first. ${pages>1?`Page ${ISSV.page+1} of ${pages}.`:""}</div>
+      ${L.slice(ISSV.page*25, ISSV.page*25+25).map(I=>issRow(I,ctx)).join("")}
+      ${pages>1?`<div class="rowbtns"><button type="button" class="btn sm ghost" data-isspage="-1"${ISSV.page?"":" disabled"}>Previous 25</button><button type="button" class="btn sm ghost" data-isspage="1"${ISSV.page<pages-1?"":" disabled"}>Next 25</button></div>`:""}`;
+  } else if(ISSV.tab==="trail"){
+    const op=M.all.filter(atOpen), cl=M.all.filter(I=>I.closed && I.closed<=Wx.id).sort((a,b)=>a.closed<b.closed?1:-1);
+    const lr=(logRows||[]).filter(r=>!r.visit || weekStart(r.visit)===weekStart(Wx.id));
+    h = `<div class="tiles"><div class="tile"><span>Open 1 week</span><strong class="num">${op.filter(I=>I.weeksOpen<=1).length}</strong></div><div class="tile"><span>Open 2 to 3 weeks</span><strong class="num">${op.filter(I=>I.weeksOpen>=2&&I.weeksOpen<=3).length}</strong></div><div class="tile"><span>Open 4 weeks or more</span><strong class="num">${op.filter(I=>I.weeksOpen>=4).length}</strong></div><div class="tile"><span>Closed so far</span><strong class="num">${cl.length}</strong></div></div>
+      <div class="issgrp"><h3>Closed issues: when raised, when closed, how long open</h3>${cl.length?`<div class="tablewrap"><table><thead><tr><th>Item</th><th>Who</th><th>Raised</th><th>Closed</th><th class="r">Weeks open</th></tr></thead><tbody>${cl.map(I=>`<tr><td><b class="num">${esc(I.code)}</b> ${esc(I.text)}</td><td>${esc(I.who)}</td><td>${esc(wkOf(I.opened))}</td><td>${esc(wkOf(I.closed))}<br><span class="tiny muted">${esc(I.how)}</span></td><td class="r num">${I.weeksOpen}</td></tr>`).join("")}</tbody></table></div>`:'<div class="tiny muted">None closed yet.</div>'}</div>
+      <div class="issgrp"><h3>Who changed what, ${esc(wkOf(Wx.id))}</h3>${lr.length?lr.slice(0,120).map(r=>`<div class="logrow"><div class="loghead"><b>${esc(r.actor||"Unknown")}</b> <span class="tiny muted">${esc(fmtWhen(r.at))}</span></div><ul class="listplain">${(r.what||[]).map(w=>`<li>${esc(w)}</li>`).join("")}</ul></div>`).join(""):'<div class="tiny muted">No changes recorded for this week yet. The full change history is also on the Summary tab.</div>'}</div>`;
+  } else if(ISSV.tab==="approve"){
+    const ok=Wx.approved, miss=Wx.slot===slot ? (revOn() ? missingAll() : missingComments().length) : 0;
+    h = `<div class="card stack"><div><b>${esc(wkOf(Wx.id))}</b> <span class="pill ${ok?"r-good":"r-ni"}">${ok?"Approved":"Awaiting approval"}</span></div>
+      <div>Store manager score: <b>${auditCalc(Wx.S).total.toFixed(1)}</b> out of 100. Issues open: <b>${M.all.filter(atOpen).length}</b>. ${Wx.slot===slot && miss?`<span class="needc">${miss} item${miss===1?"":"s"} still needed before approval.</span>`:""}</div>
+      ${Wx.slot ? `<div class="rowbtns"><button type="button" class="btn" data-issgo="${esc(Wx.slot)}">Open this week's approval on the Summary tab</button></div>` : `<div class="tiny muted">This week is already approved.</div>`}</div>`;
+  } else {
+    const row=(n,t,w,how)=>`<tr><td>${n}</td><td>${esc(t)}</td><td>${ownerTag(w)}</td><td>${esc(how)}</td></tr>`;
+    h = `<div class="tablewrap"><table><thead><tr><th>#</th><th>Section</th><th>Who fills it in</th><th>How</th></tr></thead><tbody>${SECTIONS.map((s,i)=>row(i+1, s.n, SCORED_SEC(i,Wx.S)?"Store Manager":"HR/Ops", SCORED_SEC(i,Wx.S)?"Scored 0 to 4 (or N/A), with what action they will take and a photo or document":"Yes or No, with what action they will take and a photo or document. A No carries forward until done")).join("")}
+      ${row("OP","Operations checks","HR/Ops","Yes or No, with what action they will take and a photo or document. A No carries forward until done")}
+      ${row("","13.5, 13.6 and 14.6 (online and website checks moved from the store manager)","HR/Ops","Yes or No, with proof")}
+      ${row("","Additional observations","Area Manager","Added at the visit. High priority unless added by the store manager")}</tbody></table></div>
+      <p class="tiny muted">HR and Operations are one person for now. The store manager never sees sales, profit or the HR/Ops checks. Every action carries forward week after week until it is marked Done.</p>`;
+  }
+  el.innerHTML=h; hydrate(); applyLock();
+}
+function issueReport(){ const M=renderIssues.M || issueModel(); const Wx=M.W.find(x=>x.id===ISSV.wk); if(!Wx) return; const base=M.W[0];
+  const atOpen = I => I.opened<=Wx.id && (!I.closed || I.closed>Wx.id);
+  const im = L => (L||[]).slice(0,3).map(p=>{ const u=photoSrcOf(p); return u?`<img src="${esc(/^data:/.test(u)?u:new URL(u, location.href).href)}" alt="">`:""; }).join("");
+  const card = I => `<div class="i"><div><b>${esc(I.code)}</b> ${esc(I.text)} <small>${esc(I.who)} · ${esc(I.v)} · raised ${esc(wkOf(I.opened))}${I.closed&&I.closed<=Wx.id?` · closed ${esc(wkOf(I.closed))} after ${I.weeksOpen} week${I.weeksOpen===1?"":"s"}`:` · open ${I.weeksOpen} week${I.weeksOpen===1?"":"s"}`}</small></div>${I.note?`<div><small>${esc(I.note)}</small></div>`:""}<div class="ba"><div><small>Before</small><br>${im(I.photos)||"<small>No photo</small>"}</div><div><small>After</small><br>${im(I.after)||"<small>No photo yet</small>"}</div></div></div>`;
+  const sec=(t,L)=>`<h2>${t} (${L.length})</h2>${L.map(card).join("")||"<p><small>None.</small></p>"}`;
+  const nw=M.all.filter(I=>I.opened===Wx.id), still=M.all.filter(I=>I.opened<Wx.id && atOpen(I)), closed=M.all.filter(I=>I.closed===Wx.id);
+  const html=`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Angel weekly audit report ${esc(wkOf(Wx.id))}</title><style>body{font:14px/1.4 Arial,sans-serif;margin:24px;color:#141a33}h1{font-size:20px;margin:0}h2{font-size:16px;margin:18px 0 6px;border-bottom:2px solid #14228a}.i{border:1px solid #ccd;border-radius:6px;padding:8px;margin:6px 0;page-break-inside:avoid}.ba{display:flex;gap:16px;margin-top:4px}.ba img{width:140px;height:105px;object-fit:cover;border-radius:4px;margin:2px}small{color:#555}table{border-collapse:collapse}td,th{border:1px solid #ccd;padding:4px 8px;text-align:left}</style></head><body>
+    <h1>Angel Supermarket weekly audit report</h1><p>${esc(wkOf(Wx.id))} (visit ${esc(fmtDate(Wx.id))}) · ${Wx.approved?"Approved":"Awaiting approval"}</p>
+    <table><tr><th></th><th>Base week ${esc(wkOf(base.id))}</th><th>This week</th></tr><tr><td>Store manager score</td><td>${auditCalc(base.S).total.toFixed(1)}</td><td>${auditCalc(Wx.S).total.toFixed(1)}</td></tr><tr><td>Issues open</td><td>${M.all.filter(I=>I.opened===base.id).length}</td><td>${M.all.filter(atOpen).length}</td></tr></table>
+    ${sec("Still open from earlier weeks", still)}${sec("New this week", nw)}${sec("Closed this week", closed)}
+    <script>window.onload=()=>setTimeout(()=>window.print(),600)<\/script></body></html>`;
+  const w=window.open("", "_blank"); if(w){ w.document.open(); w.document.write(html); w.document.close(); toast("Report opened. Choose Save as PDF to download it."); return; }
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([html],{type:"text/html"})); a.download=`angel-weekly-report-${Wx.id}.html`; document.body.appendChild(a); a.click(); a.remove(); toast("Report downloaded. Open it and print to PDF.");
+}
+document.addEventListener("click", e=>{ const t=e.target;
+  const tb=t.closest("[data-isstab]"); if(tb){ ISSV.tab=tb.dataset.isstab; ISSV.page=0; renderIssues(); return; }
+  const op=t.closest("[data-issopen]"); if(op){ ISSV.open[op.dataset.issopen]=!ISSV.open[op.dataset.issopen]; renderIssues(); return; }
+  const pg=t.closest("[data-isspage]"); if(pg){ ISSV.page+=+pg.dataset.isspage; renderIssues(); $("p-issues").scrollIntoView({block:"start"}); return; }
+  const go=t.closest("[data-issgo]"); if(go){ const sl=go.dataset.issgo; const after=()=>{ $("t-summary").click(); setTimeout(()=>{ const b=$("saveweek"); if(b) b.scrollIntoView({block:"center"}); },80); }; if(sl!==slot) switchSlot(sl).then(after); else after(); return; }
+  if(t.closest("#issreport")){ issueReport(); return; }
+  if(t.closest("[data-ci],[data-hst]") && $("p-issues").classList.contains("on")) setTimeout(renderIssues,50);
+});
+document.addEventListener("change", e=>{ const t=e.target;
+  if(t.id==="isswk"){ ISSV.wk=t.value; ISSV.page=0; renderIssues(); return; }
+  if(t.dataset && t.dataset.issf && t.dataset.issf!=="q"){ ISSV[t.dataset.issf]=t.value; ISSV.page=0; renderIssues(); }
+  if(t.dataset && t.dataset.pk && $("p-issues").classList.contains("on")) setTimeout(renderIssues,1500);
+});
+document.addEventListener("input", e=>{ const t=e.target; if(t.dataset && t.dataset.issf==="q"){ ISSV.q=t.value; ISSV.page=0; clearTimeout(renderIssues.t); renderIssues.t=setTimeout(()=>{ renderIssues(); const q=document.querySelector('[data-issf="q"]'); if(q){ q.focus(); q.setSelectionRange(q.value.length,q.value.length); } },300); } });
+
 /* ---------- events ---------- */
 document.addEventListener("click", e=>{
   const tab=e.target.closest(".tab");
   if(tab){ document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected", t===tab)); document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on", p.id==="p-"+tab.dataset.tab)); window.scrollTo(0,0);
-    if(tab.dataset.tab==="report") renderMgmt(); if(tab.dataset.tab==="tasks"){ renderTasks.done=false; renderTasks(); } if(tab.dataset.tab==="actions") renderFindings(); return; }
+    if(tab.dataset.tab==="report") renderMgmt(); if(tab.dataset.tab==="tasks"){ renderTasks.done=false; renderTasks(); } if(tab.dataset.tab==="actions") renderFindings(); if(tab.dataset.tab==="issues") renderIssues(); return; }
   if(e.target.closest("#needpill")){ jumpMissing(); return; }
   const sb_=e.target.closest("[data-slot]"); if(sb_){ switchSlot(sb_.dataset.slot); return; }
   if(e.target.closest("#slotnew")){ startNextWeek(); return; }
@@ -2940,7 +3165,7 @@ document.addEventListener("click", e=>{
     sb.parentNode.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed", String(st.s[k]!==undefined && String(st.s[k])===b.dataset.v)));
     const w=$("nw"+kk(k));
     if(w && needsNote(k) && !w.querySelector("textarea")) w.innerHTML=noteBox(k,st.notes[k]||"");
-    if(w && w.querySelector("textarea")){ const ta=w.querySelector("textarea"); ta.placeholder=needsNote(k)?"Comment required: what did you find?":CHECKK(k)?"Comment":"What did you find?"; if(!$("nc"+kk(k))) ta.insertAdjacentHTML("afterend",`<span class="needc" id="nc${kk(k)}" hidden>Comment needed: scores of 0, 1, 2 and N/A must be explained</span>`); }
+    if(w && w.querySelector("textarea")){ const ta=w.querySelector("textarea"); ta.placeholder=notePh(k); if(!$("nc"+kk(k))) ta.insertAdjacentHTML("afterend",`<span class="needc" id="nc${kk(k)}" hidden>${needTxt()}</span>`); }
     updNeed(k);
     refresh(); return; }
   const of=e.target.closest("[data-ownf]"); if(of){ OWNF=of.dataset.ownf; try{ localStorage.setItem("ownf",OWNF); }catch(e){} renderTasks.done=false; renderTasks(); applyLock(); return; }
@@ -2974,9 +3199,13 @@ document.addEventListener("click", e=>{
     renderTasks.done=false; renderTasks();
     if((a.tstatus==="done"||a.tstatus==="part") && !(st.photos[k+"!t"]||[]).length && !((st.docs||{})[k+"!t"]||[]).length){ const inp=document.getElementById("pf"+kk(k+"!t")); if(inp) inp.click(); }
     return; }
+  const hs=e.target.closest("[data-hst]");
+  if(hs){ if(!canEditNow()) return; const c=(st.hrcarry||[])[+hs.dataset.hci]; if(!c) return; c.status = c.status===hs.dataset.hst ? "" : hs.dataset.hst; c.by=takenWho(); c.at=Date.now(); save(); renderHrCarry(); updNeed();
+    if((c.status==="done"||c.status==="part") && !hasProof(c.k+"!h")){ const inp=document.getElementById("pf"+kk(c.k+"!h")); if(inp) inp.click(); }
+    return; }
   const cs=e.target.closest(".statusrow button");
   if(cs){ const c=st.carry[+cs.dataset.ci]; c.status = c.status===cs.dataset.st ? "" : cs.dataset.st; c.own=true;
-    cs.parentNode.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.st===c.status))); renderCarryHead(); save();
+    cs.parentNode.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.st===c.status))); renderCarryHead(); save(); updNeed();
     renderTasks.done=false; renderTasks(); refreshFirst();
     if((c.status==="done"||c.status==="part") && !(st.photos[proofKey(c)]||[]).length){ const inp=document.getElementById("pf"+kk(proofKey(c))); if(inp) inp.click(); }
     return; }
@@ -3002,7 +3231,8 @@ document.addEventListener("input", e=>{
   if(t.dataset.pday){ ((st.pur.daily ||= {store:{},cc:{}})[t.dataset.ptype] ||= {})[t.dataset.pday]=t.value; renderPurDaily(false); renderPur(false); save(); return; }
   if(t.dataset.ol){ st.ol[t.dataset.ol]=t.value; renderOlOut(); save(); return; }
   if(t.dataset.xo){ const o=st.extra.find(x=>x.id===t.dataset.xo); if(o){ o.text=t.value; save(); renderTasks(); } return; }
-  if(t.dataset.cn!==undefined){ st.carry[+t.dataset.cn].comment=t.value; save(); return; }
+  if(t.dataset.cn!==undefined){ const c=st.carry[+t.dataset.cn]; c.comment=t.value; document.querySelectorAll(`[data-cneed="${t.dataset.cn}"]`).forEach(el=>{ const m=markNeeds(c, proofKey(c), st, takenProof(c)); el.hidden=!m.length; el.textContent="Still needed: "+m.join(" and "); }); updNeed(); save(); return; }
+  if(t.dataset.hcn!==undefined){ const c=(st.hrcarry||[])[+t.dataset.hcn]; if(!c) return; c.comment=t.value; const el=$("hneed"+t.dataset.hcn); if(el){ const m=markNeeds(c, c.k+"!h", st); el.hidden=!m.length; el.textContent="Still needed: "+m.join(" and "); } updNeed(); save(); return; }
   if(t.id==="vtime"){ st.time=t.value; st.visit=periodOf(t.value); save(); brandSub(); return; }
   if(t.id==="vexit"){ st.exit=t.value; save(); return; }
   if(["store","manager","auditor","date"].includes(t.id)){ st[t.id]=t.value; save(); brandSub(); }
@@ -3324,6 +3554,8 @@ function renderAccount(){
     <div class="acctbtns">${m.role==="viewer" ? `<button type="button" class="btn sm" id="signin">Sign in</button><button type="button" class="btn sm ghost" id="smbtn">Store manager</button>` : `<button type="button" class="btn sm ghost" id="signout">${m.role==="sm"?"Leave store manager mode":"Sign out"}</button>`}</div>`;
   const pc=$("peoplecard"); if(pc){ pc.hidden = m.role!=="super"; if(m.role==="super") renderPeople(); }
   const rc=$("reccard"); if(rc) rc.hidden = m.role!=="super";
+  const ti=$("t-issues"); if(ti){ ti.hidden = m.role!=="super"; if(ti.hidden && ti.getAttribute("aria-selected")==="true") $("t-audit").click(); }
+  try{ renderHrCarry(); updNeed(); }catch(e){}
 }
 function openDlg(id){ document.querySelectorAll(".authdlg").forEach(d=>d.classList.remove("on")); const d=$(id); d.classList.add("on"); const f=d.querySelector("input"); if(f) setTimeout(()=>f.focus(),30); }
 function closeDlg(){ document.querySelectorAll(".authdlg").forEach(d=>d.classList.remove("on")); }
