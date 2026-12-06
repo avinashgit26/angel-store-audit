@@ -556,6 +556,146 @@ body.v2[data-step="hr-pur"] #p-ops > :not(#ops-inv):not(#ops-pur):not(#ops-cnt){
 .sendrows{display:flex;flex-direction:column}
 .sendrow{display:flex;justify-content:space-between;gap:10px;padding:12px 4px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;font:inherit;color:inherit;cursor:pointer}
 .sendrow b.good{color:var(--good)}.sendrow b.bad{color:var(--bad)}
+/* ---------- prototype look (6 Dec 2026): signed-in screens match the approved prototype ---------- */
+.pvh[hidden],.pvnav[hidden],.pvintro[hidden],.pvfoot[hidden]{display:none!important}
+body.v2{padding-left:0!important}
+body.v2 .topfix{display:none!important}
+.pvh{background:var(--card);border-bottom:1px solid var(--line)}
+.pvstripe{height:4px;display:flex}.pvstripe i{flex:1;background:var(--brand-red)}.pvstripe i+i{flex:2;background:var(--brand-blue)}
+.pvhw{max-width:1200px;margin:0 auto;padding:14px 24px 0;display:flex;flex-direction:column;gap:10px}
+.pvtop{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.pvtt{display:flex;flex-direction:column;gap:2px;flex:1 1 300px;min-width:0}
+.pvtitle{font-family:var(--display);font-size:22px;font-weight:700;line-height:1.25}
+.pvsub{font-size:14px;color:var(--muted)}
+.pvright{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.pvwk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.pvwk select{min-height:44px;padding:0 10px;border:1px solid #c9d0de;border-radius:8px;background:var(--card);color:var(--ink);font-size:14px;max-width:300px}
+.pvbtn{min-height:44px;padding:0 16px;border-radius:8px;border:0;background:var(--accent);color:var(--on-accent);font-size:14px;font-weight:600}
+.pvbtn:hover{background:#14228a}
+.pvbtn2{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid #c9d0de;background:var(--card);color:var(--ink);font-size:14px}
+.pvlink{border:0;background:none;padding:0;color:var(--accent);text-decoration:underline;font-size:14px}
+.pvtabs{display:flex;gap:4px;flex-wrap:wrap;align-items:stretch}
+.pvtab{min-height:44px;padding:0 14px;border:0;border-bottom:3px solid transparent;background:none;font-size:15px;font-weight:500;color:var(--muted);white-space:nowrap}
+.pvtab:hover{color:var(--ink)}
+.pvtab[aria-selected="true"]{font-weight:700;color:#14228a;border-bottom-color:var(--accent)}
+.pvmore{position:relative;margin-left:auto}
+.pvmenu{position:absolute;right:0;top:100%;z-index:20;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(20,26,51,.14);padding:6px;display:flex;flex-direction:column;min-width:230px}
+.pvmenu[hidden]{display:none}
+.pvmenu button{border:0;background:none;text-align:left;padding:10px 12px;border-radius:8px;font-size:14px;color:var(--ink)}
+.pvmenu button:hover{background:var(--accent-soft)}
+.pvmenu hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+.chip{display:inline-block;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap;line-height:1.35}
+.pv-mut{background:#e9ecf3;color:#3d4559}.pv-good{background:var(--good-bg);color:#185e36}.pv-amber{background:var(--amber-bg);color:#7a4d06}.pv-bad{background:var(--bad-bg);color:#8f2a20}.pv-blue{background:var(--accent-soft);color:#14228a}
+body.v2 #mainwrap{max-width:1200px;padding:24px 24px 60px;display:flex;flex-direction:column;gap:16px}
+body.v2 .panel{padding:0!important}
+body.v2 .panel.on.stack{gap:16px}
+.pvintro{display:flex;flex-direction:column;gap:8px}
+.pvintro h1{font-family:var(--display);font-size:24px;margin:0;line-height:1.25}
+.pvintro p{margin:0;font-size:14px;color:var(--muted);max-width:820px}
+.pvchips{display:flex;gap:8px;flex-wrap:wrap}
+.pvfoot{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.pvnext{min-height:48px;padding:0 20px;border-radius:8px;border:0;background:var(--accent);color:var(--on-accent);font-size:15px;font-weight:600}
+/* audit and weekly checks: section list on the left, one section's checks on the right */
+body.v2.pvgrid #mainwrap{display:grid;grid-template-columns:minmax(240px,292px) minmax(0,1fr);gap:16px;align-items:start}
+body.v2.pvgrid #mainwrap > *{grid-column:2}
+body.v2.pvgrid #mainwrap > #pvnav{grid-column:1;grid-row:1 / span 20;position:sticky;top:12px}
+body.v2.pvgrid #mainwrap > #flagbanner{grid-column:1 / -1}
+.pvnav{padding:8px;display:flex;flex-direction:column;gap:2px}
+.pvnav button{display:flex;justify-content:space-between;gap:8px;align-items:center;text-align:left;min-height:44px;padding:6px 12px;border:0;border-radius:8px;font-size:14px;background:transparent;color:var(--ink);font-weight:500}
+.pvnav button:hover{background:var(--accent-soft)}
+.pvnav button.on{background:var(--accent-soft);color:#14228a;font-weight:700}
+.pvnav .pvvisit{margin-top:6px;border-top:1px solid var(--line);padding-top:6px}
+body.v2.pvgrid #sections{gap:0}
+body.v2.pvgrid .sec{background:transparent;border:0!important;border-radius:0;overflow:visible}
+body.v2.pvgrid .sec .sechead{display:flex!important;flex-wrap:wrap;gap:4px 10px;align-items:baseline;justify-content:space-between;padding:0 0 12px;cursor:default;pointer-events:none;background:none!important}
+body.v2.pvgrid .sechead .infobtn{pointer-events:auto}
+body.v2.pvgrid .sechead h3{font-size:22px;font-weight:700}
+body.v2.pvgrid .sechead .chev,body.v2.pvgrid .sechead .ownertag,body.v2.pvgrid .sechead .secscore,body.v2.pvgrid .sechead .secsub{display:none!important}
+body.v2.pvgrid .sechead::after{content:"Score 0 to 4. Every check needs the action you will take and a photo or document.";font-size:13px;color:var(--muted);font-family:var(--body)}
+body.v2[data-step="hr-checks"] .sechead::after{content:"Yes or No, the action you will take, and a photo or document on every check. Not scored."}
+body.v2.pvgrid .secbody{border-top:0!important;display:none;flex-direction:column;gap:12px}
+body.v2.pvgrid .sec.open .secbody,body.v2.pvgrid #opsbox .secbody{display:flex}
+body.v2.pvgrid #opsbox{display:block}
+body.v2.pvgrid .secbody > .check{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;gap:10px}
+body.v2.pvgrid .secbody > .check.pvwarn{border-color:#e0b56a}
+body.v2.pvgrid .check .q{justify-content:space-between;align-items:flex-start}
+body.v2.pvgrid .check .q b.num{color:var(--ink);font-weight:700;font-size:15px;min-width:0}
+body.v2.pvgrid .check .q > span{flex:1 1 auto;font-weight:700;font-size:15px}
+body.v2.pvgrid .check .q .hint{font-weight:400}
+body.v2.pvgrid .check .q > .pvst{flex:0 0 auto;font-weight:600;font-size:12px}
+.pvst{display:none}body.v2.pvgrid .pvst{display:inline-block}
+body.v2 .scores button{min-width:46px;min-height:44px;height:auto;border-radius:8px;border:1px solid #c9d0de;background:var(--card);color:var(--ink);font-size:15px;font-weight:400}
+body.v2 .scores button.yn{min-width:70px;font-weight:600}
+body.v2 .scores button[aria-pressed="true"]{border:2px solid var(--accent)!important;background:var(--accent-soft)!important;color:#14228a!important;font-weight:700}
+body.v2 .scores .chklabel{display:none}
+.pvlbl{display:none}
+.pvact{display:flex;flex-direction:column;gap:8px}
+.pvact:not(:has(*:not(.pvlbl))){display:none}
+body.v2 .pvact{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:10px;background:#f8f9fc}
+body.v2 .pvact .pvlbl{display:block;font-size:14px;font-weight:500}
+body.v2.pvgrid .check.pvq .pvact{display:none}
+body.v2 .pvact textarea{min-height:56px}
+body.v2 .pvact .proofrow > .tiny{display:none}
+body.v2 .media label.notebtn{border:1px dashed #b3261e;color:#8f2a20;border-radius:8px;min-height:40px;padding:0 12px;display:inline-flex;align-items:center;font-size:13px;font-weight:500;background:var(--card)}
+body.v2 .media label.notebtn[for^="df"]{margin-left:0}
+body.v2 .media:has(.thumb,.docchip) label.notebtn{border:1px solid #c9d0de;color:var(--ink)}
+body.v2 .needc{color:#8f2a20;font-weight:500;font-size:13px}
+body.v2 .flagbtn{border:0;padding:0;font-weight:500;font-size:12.5px;color:var(--muted);text-decoration:underline;background:none}
+body.v2 .check.flagged{border-left:4px solid var(--bad)!important}
+body.v2[data-step="hr-checks"][data-pvshow="1"] #p-audit{display:none!important}
+body.v2[data-step="hr-checks"][data-pvshow="0"] #p-ops{display:none!important}
+body.v2[data-step="hr-checks"] #sections:has(> .sec.open) > .sec:not(.open){display:none}
+body.v2.pvgrid #visitcard{order:5}
+/* last week's actions: one list, one row per action */
+body.v2 [data-carrycard]{background:none;border:0;padding:0}
+body.v2 [data-carrycard] > :not(#carrylist){display:none!important}
+.pvlist{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.pvrow{border-bottom:1px solid #eef0f5}.pvrow:last-child{border-bottom:0}
+.pvrowhead{width:100%;display:flex;gap:12px;align-items:center;text-align:left;padding:12px 16px;border:0;background:var(--card);color:var(--ink);min-height:56px}
+.pvrow.open > .pvrowhead{background:#f6f7fc}
+.pvrowhead .pvn{font-size:13px;font-weight:700;color:var(--muted);width:44px;flex:0 0 44px}
+.pvrowhead .pvtx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.pvrowhead .pvtx b{font-size:14px}.pvrowhead .pvtx span{font-size:12px;color:var(--muted)}
+.pvar{font-size:14px;color:var(--muted);width:16px;flex:0 0 16px}
+.pvrowbody{display:none;padding:4px 16px 16px 72px;gap:16px;flex-wrap:wrap}
+.pvrow.open > .pvrowbody{display:flex}
+.pvbefore{display:flex;flex-direction:column;gap:6px;width:170px}
+.pvbefore img{width:170px;height:200px;object-fit:cover;border-radius:8px;cursor:zoom-in}
+.pvbefore .pvph{width:170px;height:120px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--muted);background:repeating-linear-gradient(135deg,#eef0f6 0 10px,#e4e8f1 10px 20px)}
+.pvbefore .pvmore2{display:flex;gap:4px;flex-wrap:wrap}.pvbefore .pvmore2 .thumb{width:40px;height:40px}
+.pvbefore > span{font-size:12px;color:var(--muted)}
+.pvmain{flex:1 1 380px;min-width:0;display:flex;flex-direction:column;gap:10px}
+.pvmain ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:13px}
+body.v2 .statusrow button{min-height:44px;padding:0 16px;border-radius:8px;font-size:14px;font-weight:600;border:1px solid #c9d0de;background:var(--card);color:var(--ink)}
+body.v2 .statusrow button[aria-pressed="true"]:is([data-st="done"],[data-hst="done"]){border:2px solid var(--good);background:var(--good-bg);color:#185e36}
+body.v2 .statusrow button[aria-pressed="true"]:is([data-st="part"],[data-hst="part"]){border:2px solid var(--amber);background:var(--amber-bg);color:#7a4d06}
+body.v2 .statusrow button[aria-pressed="true"]:is([data-st="not"],[data-hst="not"]){border:2px solid #b3261e;background:var(--bad-bg);color:#8f2a20}
+body.v2 #hrcarrycard{background:none;border:0;padding:0}
+body.v2 #hrcarrycard > :not(#hrcarrylist){display:none!important}
+/* super admin */
+body.v2 #p-issues > .card:first-child{display:none}
+body.v2 #p-send > .card .cardhead{display:none}
+.pvtiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.pvtile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 12px;display:flex;flex-direction:column;gap:2px}
+.pvtile span{font-size:13px;color:var(--muted)}.pvtile strong{font-family:var(--display);font-size:28px;font-weight:700;line-height:1.2}.pvtile small{font-size:12px;color:var(--muted)}.pvtile small.up{color:var(--good)}.pvtile small.down{color:var(--bad)}
+.pvgrp{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.pvgrph{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid #eef0f5}
+.pvgrph h2{font-family:var(--display);font-size:17px;margin:0}
+.pvgrp .issrow{border:0;border-bottom:1px solid #eef0f5;border-radius:0}
+.pvgrp .issrow:last-child{border-bottom:0}
+.pvgrp .isshead{padding:12px 16px;min-height:56px;gap:12px}
+.pvgrp .isshead > b.num{width:44px;flex:0 0 44px;font-size:13px;color:var(--muted)}
+.pvgrp .isshead .isst{display:flex;flex-direction:column;gap:2px}.pvgrp .isshead .isst > b{font-size:14px}.pvgrp .isshead .isst > span{font-size:12px;color:var(--muted)}
+.pvgrp .issrow.open > .isshead{background:#f6f7fc}
+.pvgrp .issbody{padding:4px 16px 16px 72px}
+.pvgrp .pvempty{padding:12px 16px;font-size:14px;color:var(--muted)}
+.pvshow{display:block;width:100%;border:0;border-top:1px solid #eef0f5;background:none;padding:12px;color:var(--accent);font-weight:600;font-size:14px}
+body.v2 #issbody > .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+body.v2 #issbody .tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 12px}
+body.v2 #issbody .tile strong{font-size:28px}
+body.v2 #issbody .tablewrap,body.v2 #issbody .issgrp{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+body.v2 #issbody .issgrp h3{font-size:17px}
+body.v2 #issbody .issgrp .issrow{border:0;border-bottom:1px solid #eef0f5;border-radius:0}
+@media (max-width:820px){ body.v2.pvgrid #mainwrap{display:flex} body.v2.pvgrid #mainwrap > #pvnav{position:static} .pvrowbody,.pvgrp .issbody{padding-left:16px} .pvhw,body.v2 #mainwrap{padding-left:14px;padding-right:14px} .pvtab{padding:0 10px;font-size:14px} }
 /* ---------- what each role sees ---------- */
 body:not([data-role="super"]):not([data-role="hr"]) :is(#t-ops,#t-report,#p-ops,#p-report,#sec0,#sec1,.privrow,.privchip,.opsrow,#logcard,#opsbar){display:none!important}
 body:not([data-role="super"]) :is(#saveweek,#reset,#windowset,#penset,#imp_btn,#backup,label[for="restore"]){display:none!important}
@@ -595,6 +735,7 @@ body:not([data-role]) .panel{visibility:hidden}
 </style>
 </head>
 <body>
+<header class="pvh" id="pvh" hidden><div class="pvstripe" aria-hidden="true"><i></i><i></i></div><div class="pvhw"><div class="pvtop"><div class="pvtt"><div class="pvtitle" id="pvtitle"></div><div class="pvsub" id="pvsub"></div></div><div class="pvright" id="pvright"></div></div><nav class="pvtabs" id="pvtabs" aria-label="Steps"></nav></div></header>
 
 
 <div class="topfix" id="topfix">
@@ -633,8 +774,10 @@ body:not([data-role]) .panel{visibility:hidden}
 </div><div class="sidefoot">Angel Supermarket · weekly store audit</div></div>
 </div>
 
-<div class="wrap">
+<div class="wrap" id="mainwrap">
   <div class="flagbanner" id="flagbanner" role="alert" hidden></div>
+  <nav class="card pvnav" id="pvnav" aria-label="Sections" hidden></nav>
+  <div class="pvintro" id="pvintro" hidden></div>
 
   <!-- AUDIT -->
   <section class="panel on stack" id="p-audit" role="tabpanel" aria-labelledby="t-audit">
@@ -1039,6 +1182,7 @@ body:not([data-role]) .panel{visibility:hidden}
       <p style="margin-top:8px">The store trades 24 hours, so rotate visit times: daytime some weeks, evenings in others, and overnight now and then.</p>
     </div>
   </section>
+  <div class="pvfoot" id="pvfoot" hidden></div>
 </div>
 
 <div class="dialog" id="confirm" role="dialog" aria-modal="true" aria-labelledby="confirmtitle">
@@ -1209,7 +1353,7 @@ function lockInfo(S=st){
   return {phase: now<t1 ? "open" : "locked", t1, t2};
 }
 function canEditNow(){ if(role==="viewer"||role==="loading") return false; if(OWNER()) return true; return lockInfo().phase==="open"; }
-const FREE = '#v2week,.sendrow,[data-v2act],#isswk,#issreport,[data-isstab],[data-issopen],[data-isspage],[data-issf],[data-issgo],[data-doc],[data-ownf],.infobtn,.tab,.sechead,[data-jump],#copy,#showreport,#copytasks,#copymgmt,#dlmgmt,#dlcsv,#inccur,#syncnow,#photonow,#cancelreset,#cancelrestore,#mail_sm,#mail_mg,#dl_tasksheet,#firstdone,#firstall,[data-secjump],#rating,[data-bk],#lbprev,#lbnext,#lbclose,#firstclose,#firstopen,.mailcopy,.mailro,#needpill,[data-slot],#slotnew,#rp_from,#rp_to,[data-rq],#rp_tasks,#rp_taskcsv,#rp_mgmt,#rp_mgmtcsv,[data-taken],#dl_weekly';
+const FREE = '[data-pvtog],[data-issmore],#pvslot,#pvweek,[data-pvops],[data-pvsec],[data-pvvisit],.pvnext,#v2week,.sendrow,[data-v2act],#isswk,#issreport,[data-isstab],[data-issopen],[data-isspage],[data-issf],[data-issgo],[data-doc],[data-ownf],.infobtn,.tab,.sechead,[data-jump],#copy,#showreport,#copytasks,#copymgmt,#dlmgmt,#dlcsv,#inccur,#syncnow,#photonow,#cancelreset,#cancelrestore,#mail_sm,#mail_mg,#dl_tasksheet,#firstdone,#firstall,[data-secjump],#rating,[data-bk],#lbprev,#lbnext,#lbclose,#firstclose,#firstopen,.mailcopy,.mailro,#needpill,[data-slot],#slotnew,#rp_from,#rp_to,[data-rq],#rp_tasks,#rp_taskcsv,#rp_mgmt,#rp_mgmtcsv,[data-taken],#dl_weekly';
 const OWNER_ONLY = '#superlist';
 const REAL_OWNER = '#openedit';
 const OWNER_ANY = '#taskowner,#passmark,#warnweeks,#sm_email,[data-mg],#reset,#donext,#doreset,#backup,#w_team,#w_admin,#w_hour';
@@ -2000,7 +2144,7 @@ function carryMap(S=st){ const m={}; (S.carry||[]).forEach(c=>{ if(!gone(c.k,S))
 function checkHtml(k, code, text, hint, cm){
   const v=st.s[k], note=st.notes[k]||"", key=kk(k), c=cm[k];
   return `<div class="check${flagOpen((st.flags||{})[k])?" flagged":""}${HR_ITEMS.has(k) && CHECKK(k)?" privrow":""}" id="ck${key}">${keptNote(k)}
-    <div class="q"><b class="num">${code}</b><span>${esc(text)} <button type="button" class="infobtn" data-info="${key}" aria-label="${CHECKK(k)?"About":"How to score"} ${code}" aria-expanded="false">i</button>${c && !UNSCORED(k)?` <span class="pill r-ni carrychip">Task from last visit${c.weeks>=2?` · ${c.weeks} weeks`:""}</span>`:""}${HR_ITEMS.has(k) && CHECKK(k) ? " "+ownerTag("HR/Ops") : ""}${hint?`<span class="hint">${esc(hint)}</span>`:""}</span></div>
+    <div class="q"><b class="num">${code}</b><span>${esc(text)} <button type="button" class="infobtn" data-info="${key}" aria-label="${CHECKK(k)?"About":"How to score"} ${code}" aria-expanded="false">i</button>${c && !UNSCORED(k)?` <span class="pill r-ni carrychip">Task from last visit${c.weeks>=2?` · ${c.weeks} weeks`:""}</span>`:""}${HR_ITEMS.has(k) && CHECKK(k) ? " "+ownerTag("HR/Ops") : ""}${hint?`<span class="hint">${esc(hint)}</span>`:""}</span><span class="chip pvst" id="pst${key}"></span></div>
     ${CHECKK(k) && typeof v==="number" ? `<div class="keptnote">Scored ${v} out of 4 before this became a Yes/No check. The score is kept but no longer counts. Answer Yes or No for this week.</div>` : ""}
     <div class="guidebox" id="gi${key}" hidden>${guideHtml(k)}</div>
     ${figHtml(k)}
@@ -2013,8 +2157,9 @@ function checkHtml(k, code, text, hint, cm){
       ${[0,1,2,3,4].map(n=>`<button type="button" class="v${n}" data-k="${k}" data-v="${n}" aria-pressed="${v===n}">${n}</button>`).join("")}
       <button type="button" class="na" data-k="${k}" data-v="na" aria-pressed="${v==="na"}">N/A</button>
     </div>`}
+    <div class="pvact"><span class="pvlbl">What action will you take?</span>
     ${TEXTONLY.has(k) && !note ? "" : `<div id="nw${key}">${(note || needsNote(k) || CHECKK(k) || revOn()) ? noteBox(k,note) : `<button class="notebtn" type="button" data-note="${k}">+ Add note</button>`}</div>`}
-    ${TEXTONLY.has(k) && !(st.photos[k]||[]).length && !((st.docs||{})[k]||[]).length ? "" : CHECKK(k) ? `<div class="proofrow"><span class="tiny muted">${esc((FIG[k]||{}).proof || "Proof: add a photo or document")}</span><div class="media" id="ph${key}">${mediaHtml(k)}</div>${proofNeedHtml(k)}</div>` : `<div class="media" id="ph${key}">${mediaHtml(k)}</div>${proofNeedHtml(k)}`}
+    ${TEXTONLY.has(k) && !(st.photos[k]||[]).length && !((st.docs||{})[k]||[]).length ? "" : CHECKK(k) ? `<div class="proofrow"><span class="tiny muted">${esc((FIG[k]||{}).proof || "Proof: add a photo or document")}</span><div class="media" id="ph${key}">${mediaHtml(k)}</div>${proofNeedHtml(k)}</div>` : `<div class="media" id="ph${key}">${mediaHtml(k)}</div>${proofNeedHtml(k)}`}</div>
     <div class="saverow" data-sv="item:${k}" hidden></div>
   </div>`;
 }
@@ -2232,7 +2377,7 @@ const MARK_LBL = {done:"Comment: what was done, and how it will be kept up", par
 function renderHrCarry(){ const card=$("hrcarrycard"); if(!card) return; const L=st.hrcarry||[];
   card.hidden = !(AUTH.MEMBER() && L.length); if(card.hidden){ $("hrcarrylist").innerHTML=""; return; }
   $("hrcarrysum").textContent = `${L.filter(c=>c.status).length} of ${L.length} marked`;
-  const h = L.map((x,i)=>{ const pk=x.k+"!h", m=markNeeds(x, pk, st);
+  const h = document.body.classList.contains("v2") ? `<div class="pvlist">${L.map((x,i)=>pvHrRow(x,i)).join("")}</div>` : L.map((x,i)=>{ const pk=x.k+"!h", m=markNeeds(x, pk, st);
     return `<div class="card finding ${x.weeks>=3?"":x.status==="done"?"sev3":"sev2"} stack">
       <div class="cardhead"><h3>${esc(x.code)} ${esc(x.text)}</h3>${x.weeks>=3?`<span class="pill r-crit">Open ${x.weeks} weeks: escalate</span>`:x.weeks===2?`<span class="pill r-ni">2nd week running</span>`:""}</div>
       <span class="tiny muted">${x.action?"Agreed":"Answered No"} on ${fmtDate(x.from)}${x.first && x.first!==x.from?` · first raised ${fmtDate(x.first)}`:""}</span>
@@ -2261,6 +2406,7 @@ function firstCheck(force){
 function renderCarry(){
   renderCarryHead();
   const c=st.carry, nLive=liveCarry().length;
+  if(document.body.classList.contains("v2")){ const ord=carryOrder(); $("carrylist").innerHTML = nLive ? `<div class="pvlist">${ord.map(i=>pvCarryRow(c[i],i)).join("")}</div>` : `<div class="card"><p class="muted" style="margin:0">Nothing carried from last week. Every check scored below 4 this week, and anything else to fix, will show here next week until it is Done.</p></div>`; hydrate(); return; }
   if(true){ const ord=carryOrder().filter(i=>ownOk(normOwner(c[i].owner,c[i].k))), cb=bucketBar(ord.map(i=>({b:bucketOf(c[i]), done:!!c[i].status})), "c");
     $("carrylist").innerHTML = nLive && !ord.length ? `<div class="empty muted">No tasks from last visit for ${esc(ownfGet())}.</div>` : nLive ? cb.html + ord.filter(i=>bucketOf(c[i])===cb.cur).map(i=>carryCard(c[i],i,"cc")).join("") : `<div class="empty muted">Nothing to check yet. After you finish a visit, its tasks show up here at the next one.</div>`; return; }
   $("carrylist").innerHTML = c.length ? c.map((x,i)=>`<div class="card finding ${x.weeks>=3?"":x.status==="done"?"sev3":"sev2"} stack">
@@ -3120,7 +3266,8 @@ function renderIssues(){ const el=$("issbody"); if(!el || !OWNER()) return; cons
   const ctx={wk:Wx.id, editable: Wx.slot===slot && canEditNow()};
   const atOpen = I => I.opened<=Wx.id && (!I.closed || I.closed>Wx.id);
   let h="";
-  if(ISSV.tab==="week"){
+  if(ISSV.tab==="week" && document.body.classList.contains("v2")){ h = pvIssWeek(M, Wx, ctx, atOpen); }
+  else if(ISSV.tab==="week"){
     const nw=M.all.filter(I=>I.opened===Wx.id), still=M.all.filter(I=>I.opened<Wx.id && atOpen(I)), closed=M.all.filter(I=>I.closed===Wx.id);
     const grp=(t,L,empty)=>`<div class="issgrp"><h3>${t} <span class="tiny muted">${L.length}</span></h3>${L.length?L.map(I=>issRow(I,ctx)).join(""):`<div class="tiny muted">${empty}</div>`}</div>`;
     h = `<div class="tiles"><div class="tile"><span>New this week</span><strong class="num">${nw.length}</strong></div><div class="tile"><span>Still open from earlier weeks</span><strong class="num">${still.length}</strong></div><div class="tile"><span>Closed this week</span><strong class="num">${closed.length}</strong></div><div class="tile"><span>Open 4 weeks or more</span><strong class="num">${still.filter(I=>I.weeksOpen>=4).length}</strong></div></div>`
@@ -3164,7 +3311,7 @@ function renderIssues(){ const el=$("issbody"); if(!el || !OWNER()) return; cons
       ${row("","Additional observations","Area Manager","Added at the visit. High priority unless added by the store manager")}</tbody></table></div>
       <p class="tiny muted">HR and Operations are one person for now. The store manager never sees sales, profit or the HR/Ops checks. Every action carries forward week after week until it is marked Done.</p>`;
   }
-  el.innerHTML=h; hydrate(); applyLock();
+  el.innerHTML=h; hydrate(); applyLock(); if(document.body.classList.contains("v2")) pvRender();
 }
 function issueReport(){ const M=renderIssues.M || issueModel(); const Wx=M.W.find(x=>x.id===ISSV.wk); if(!Wx) return; const base=M.W[0];
   const atOpen = I => I.opened<=Wx.id && (!I.closed || I.closed>Wx.id);
@@ -3214,7 +3361,7 @@ const v2Home = () => role==="owner" ? "sa" : role==="super" ? "hr" : "sm";
 function v2Apply(){
   const on = v2On(); document.body.classList.toggle("v2", on);
   const back=$("t-v2"); if(back) back.hidden = on || !role || role==="viewer" || role==="loading";
-  if(!on){ if(V2.step){ V2.step=null; V2.screen=null; delete document.body.dataset.step; document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on", p.id==="p-audit")); document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected", String(t.id==="t-audit"))); $("brandtitle0") && ($("brandtitle0").textContent="Weekly store audit"); } renderSlotBar(); return; }
+  if(!on){ if(V2.step){ V2.step=null; V2.screen=null; delete document.body.dataset.step; document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on", p.id==="p-audit")); document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected", String(t.id==="t-audit"))); $("brandtitle0") && ($("brandtitle0").textContent="Weekly store audit"); } pvRender(); try{ renderTasks.done=false; renderTasks(); renderHrCarry(); }catch(e){} renderSlotBar(); return; }
   if(!V2.screen || (V2.screen==="sa" && role!=="owner")) V2.screen = v2Home();
   let want=null; try{ want=sessionStorage.getItem("v2step"); }catch(e){}
   const all=V2_STEPS[V2.screen].map(x=>x[0]).concat("guide");
@@ -3241,7 +3388,7 @@ function v2SecList(){ const hr = V2.step==="hr-checks";
     return `<button type="button" class="v2sec${st.open===i?" on":""}" data-secjump="${i}"><span>${i+1}. ${esc(s.n.split(" & ")[0].split(",")[0])}</span><span class="num">${done}/${n}</span></button>`; }).join("");
   const ops = hr ? (()=>{ const o=opsCalc(); return `<button type="button" class="v2sec" data-jump="opsbox"><span>Operations checks</span><span class="num">${o.done}/${o.n}</span></button>`; })() : "";
   return `<div class="v2secs">${items}${ops}</div>`; }
-function v2Render(){ const el=$("v2tabs"); if(!el) return; if(!document.body.classList.contains("v2")){ el.innerHTML=""; return; }
+function v2Render(){ const el=$("v2tabs"); if(!el) return; if(!document.body.classList.contains("v2")){ el.innerHTML=""; pvRender(); return; }
   const scr=V2.screen, home=v2Home();
   let h = "";
   if(scr!==home) h += `<button type="button" class="v2tab v2back" data-v2screen="${home}">‹ Back to ${home==="sa"?"super admin":home==="hr"?"HR/Ops":"store manager"}</button>`;
@@ -3250,7 +3397,7 @@ function v2Render(){ const el=$("v2tabs"); if(!el) return; if(!document.body.cla
   else if(scr==="hr" && home==="hr"){ h += `<div class="v2sep">Also</div><button type="button" class="v2tab" data-v2screen="sm">Store manager screen</button><button type="button" class="v2tab" data-v2step="sa-report">Management report</button>`; }
   h += `<div class="v2sep"></div><button type="button" class="v2tab" data-v2step="guide" aria-selected="${V2.step==="guide"}">How it works</button><button type="button" class="v2tab v2classic" id="v2classic">Classic view</button>`;
   if(el.innerHTML!==h) el.innerHTML=h;
-  const bt=$("brandtitle0"); if(bt){ const t=V2_TITLE[scr]||"Weekly store audit"; if(bt.textContent!==t) bt.textContent=t; } }
+  const bt=$("brandtitle0"); if(bt){ const t=V2_TITLE[scr]||"Weekly store audit"; if(bt.textContent!==t) bt.textContent=t; } pvRender(); }
 // Step 4/5: check and send to the area manager
 function sendRows(scr){ const S=st, rows=[];
   if(scr==="sm"){
@@ -3298,6 +3445,170 @@ function goTab(tab){ if(!document.body.classList.contains("v2")){ const b=docume
   const step = tab==="tasks" ? "sm-last" : tab==="ops" ? (V2.screen==="sm"?"sm-audit":"hr-checks") : tab==="audit" ? (hrScr?"hr-checks":"sm-audit") : tab==="summary" ? "sa-more" : tab==="hrlast" ? "hr-last" : tab==="hrchecks" ? "hr-checks" : "sm-audit";
   if(step.startsWith("hr") && V2.screen!=="hr") V2.screen="hr"; else if(step.startsWith("sm") && V2.screen!=="sm") V2.screen = (role==="team"?"sm":"sm");
   v2Go(step); }
+/* ---------- prototype look (6 Dec 2026, Avi: "i want it ditto same" as the prototype) ----------
+   Header with the red/blue stripe, title, week and status on the right, steps as tabs underneath;
+   the audit shows the section list on the left and one section's checks as cards on the right;
+   last week's actions are one list with a row per action. Same boxes, buttons and saving underneath. */
+var PV = {open:{}, more:{}, menu:false, hrops:false};
+var pvChip = (txt, kind) => `<span class="chip pv-${kind}">${esc(txt)}</span>`;
+function pvMiss(k){ const v=st.s[k];
+  if(CHECKK(k) ? !isYN(v) : v===undefined) return [CHECKK(k) ? "Yes or No" : "a score"];
+  const m=[]; if(needComment(st,k)) m.push("the action you will take"); if(needProof(st,k)) m.push("a photo or document"); return m; }
+var pvSmKeys = () => ALLK().filter(k=>!UNSCORED(k) && !TEXTONLY.has(k));
+var pvHrKeys = () => ALLK().filter(k=>CHECKK(k));
+var pvDone = L => L.filter(k=>!pvMiss(k).length).length;
+var pvCarryOk = x => !!x.status && !markNeeds(x, proofKey(x), st, takenProof(x)).length;
+var pvHrOk = x => !!x.status && !markNeeds(x, x.k+"!h", st).length;
+function pvSecKeys(i, hr){ const out=[]; ORD(i).forEach(j=>{ const k=id(i,j); if(gone(k) || retired(k) || TEXTONLY.has(k)) return; if(hr ? !CHECKK(k) : UNSCORED(k)) return; out.push(k); }); return out; }
+function pvSecs(hr){ const L=[]; SECTIONS.forEach((s,i)=>{ const ks=pvSecKeys(i,hr); if(ks.length) L.push({i, n:`${i+1} ${s.n}`, ks}); }); return L; }
+function pvStatus(){ const scr=V2.screen==="hr"?"hr":"sm"; const w=weeks.find(x=>x.id===st.date); const ap=w && (w.approved||w.submitted) && !((st.updatedAt||0) > (w.savedAt||0)+2000);
+  if(ap) return ["Approved","good"]; if(((st.sent||{})[scr])) return ["Sent","blue"]; if(lockInfo().phase!=="open") return ["Locked","mut"]; return ["Draft","amber"]; }
+function pvSlotSelect(){ const L=openSlots(); if(L.length<2 && !canStartNext()) return "";
+  const ap=draftApproved(); let o=L.map(sl=>`<option value="${sl}"${slot===sl?" selected":""}>${esc(wkRange(weekStart(slotDate(sl))))}${sl==="draft"?(ap?"":" · awaiting approval"):""}</option>`).join("");
+  if(canStartNext()) o+=`<option value="__new">+ Start next week (${esc(wkRange(plusDays(weekStart(lastOpenDate()),7)))})</option>`;
+  return `<label class="pvwk"><span>Week</span><select id="pvslot" aria-label="Week">${o}</select></label>`; }
+function pvTabs(){ const scr=V2.screen, home=v2Home(), S=V2.step;
+  const tab=(step,label)=>`<button type="button" class="pvtab" data-v2step="${step}" aria-selected="${S===step}">${esc(label)}</button>`;
+  let h="", more=[];
+  if(scr==="sm"){ const c=liveCarry(), ks=pvSmKeys();
+    h = tab("sm-last",`Step 1 · Last week's actions (${c.filter(pvCarryOk).length}/${c.length})`) + tab("sm-audit",`Step 2 · This week's audit (${pvDone(ks)}/${ks.length})`) + tab("sm-obs","Step 3 · Anything else") + tab("sm-send","Step 4 · Send"); }
+  else if(scr==="hr"){ const c=st.hrcarry||[], ks=pvHrKeys();
+    h = tab("hr-last",`Step 1 · Last week's actions (${c.filter(pvHrOk).length}/${c.length})`) + tab("hr-checks",`Step 2 · Weekly checks (${pvDone(ks)}/${ks.length})`) + tab("hr-dsr","Step 3 · Daily sales record") + tab("hr-pur","Step 4 · Purchases") + tab("hr-send","Step 5 · Send"); }
+  else { const M=renderIssues.M, wi=M ? M.W.findIndex(x=>x.id===ISSV.wk) : -1;
+    h = tab("sa-week",`This week's issues${wi>=0?` (Week ${wi+1})`:""}`) + tab("sa-changed","What changed since week 1") + tab("sa-register","Issue register") + tab("sa-trail","Audit trail") + tab("sa-approve","Approve week") + tab("sa-who","Who does what");
+    more.push(["sa-report","Management report"],["sa-more","Settings & history"],["-"],["@sm","Store manager screen"],["@hr","HR/Ops screen"]); }
+  if(scr!==home) more.unshift(["@"+home, `Back to ${home==="sa"?"super admin":home==="hr"?"HR/Ops":"store manager"}`],["-"]);
+  else if(scr==="hr") more.push(["@sm","Store manager screen"],["sa-report","Management report"]);
+  if(more.length) more.push(["-"]); more.push(["guide","How it works"],["#classic","Classic view"]);
+  const sel = more.some(([k])=>k===S);
+  const items = more.map(([k,l])=>k==="-" ? "<hr>" : k==="#classic" ? `<button type="button" id="v2classic">${esc(l)}</button>` : k[0]==="@" ? `<button type="button" data-v2screen="${k.slice(1)}">${esc(l)}</button>` : `<button type="button" data-v2step="${k}">${esc(l)}</button>`).join("");
+  const cur = sel ? (more.find(([k])=>k===S)||[])[1] : "";
+  return h + `<div class="pvmore"><button type="button" class="pvtab" id="pvmorebtn" aria-haspopup="true" aria-expanded="${PV.menu}" aria-selected="${sel}">${esc(cur||"More")} ▾</button><div class="pvmenu" id="pvmenu"${PV.menu?"":" hidden"}>${items}</div></div>`; }
+function pvHead(){ const scr=V2.screen, L=lockInfo(), yr=(st.date||"").slice(0,4);
+  const T = scr==="sa" ? "Super admin · weekly store audit" : scr==="hr" ? "HR/Ops · weekly checks" : "Store manager · weekly audit";
+  let sub, right="";
+  if(scr==="sa"){ const key=weeks.map(w=>w.id+(w.approved||w.submitted?1:0)).join()+"|"+openSlots().map(slotDate).join()+"|"+slot;
+    if(!renderIssues.M || pvHead.key!==key){ pvHead.key=key; if(V2_ISS[V2.step]) renderIssues(); else renderIssues.M=issueModel(); }
+    const M=renderIssues.M;
+    sub = `Week 1 (${wkRange(BASE_FROM)}) is the base week. Issues stay open until closed.`;
+    const o=M.W.map((x,i)=>`<option value="${x.id}"${x.id===ISSV.wk?" selected":""}>Week ${i+1} · ${esc(wkOf(x.id))}</option>`).join("") + (canStartNext()?`<option value="__new">+ Start next week (${esc(wkRange(plusDays(weekStart(lastOpenDate()),7)))})</option>`:"");
+    right = `<label class="pvwk"><span>Week</span><select id="pvweek" aria-label="Week">${o}</select></label><button type="button" class="pvbtn" id="pvreport">Download report</button>`; }
+  else { sub = `Week ${wkRange(weekStart(st.date))}${/\d{4}/.test(wkRange(weekStart(st.date)))?"":" "+yr} · ${L.phase==="open" ? "you can edit until "+fmtWhen(L.t1) : "editing closed "+fmtWhen(L.t1)+(OWNER()?" (super admins can still edit)":"")}`;
+    const [a,b]=pvStatus(); right = pvSlotSelect() + pvChip(a,b); }
+  right += `<button type="button" class="pvlink" id="pvswitch">Switch login</button>`;
+  const set=(id,v,html)=>{ const e=$(id); if(!e) return; if(html){ if(e.innerHTML!==v) e.innerHTML=v; } else if(e.textContent!==v) e.textContent=v; };
+  set("pvtitle",T); set("pvsub",sub);
+  const ae=document.activeElement; if(!(ae && $("pvright").contains(ae) && ae.tagName==="SELECT")) set("pvright",right,1);
+  set("pvtabs",pvTabs(),1); }
+var PV_INTRO = {
+  "sm-last":["Step 1 · Last week's actions","Every action you promised stays on this list, week after week, until you mark it Done with a comment and an after photo. Partly done and Not done still count as not done. Click an action to answer it."],
+  "hr-last":["Step 1 · Last week's actions","Every action you promised (from a No answer or an action box) stays on this list, week after week, until you mark it Done with a comment and an after photo. Partly done and Not done still count as not done. Click an action to answer it."],
+  "sm-obs":["Step 3 · Anything else to fix","Things not covered by a check. Each one becomes an open issue."],
+  "hr-dsr":["Step 3 · Daily sales record","Check the daily sales record for every day of the audit week, note any issues and add proof. Online orders for the week are below."],
+  "hr-pur":["Step 4 · Purchases","Daily purchases from the store and Cash & Carry, the weekly total against the £25,000 budget, and the stock count."],
+  "sm-send":["Step 4 · Check and send to the area manager",""], "hr-send":["Step 5 · Check and send to the area manager",""],
+  "sa-register":["Issue register","Every issue from week 1 onwards. It stays open until it is closed. Click one to see its photos and history."],
+  "sa-trail":["Audit trail",""], "sa-who":["Who does what",""], "sa-report":["Management report",""], "sa-more":["Settings & history",""], "guide":["How it works",""] };
+function pvIntro(){ const el=$("pvintro"), S=V2.step; let h="";
+  const M=renderIssues.M, Wx=M && M.W.find(x=>x.id===ISSV.wk), wn=Wx ? `Week ${M.W.indexOf(Wx)+1} · ${wkOf(Wx.id)}` : "";
+  const x = S==="sa-week" ? [`This week's issues · ${wn}`,""] : S==="sa-changed" ? [`What changed: week 1 (base) compared with ${wn}`,""] : S==="sa-approve" ? [`Approve ${wn}`,""] : PV_INTRO[S];
+  if(x){ h = `<h1>${esc(x[0])}</h1>${x[1]?`<p>${esc(x[1])}</p>`:""}`;
+    if(S==="sm-last"||S==="hr-last"){ const c = S==="sm-last" ? liveCarry() : (st.hrcarry||[]), ok=c.filter(S==="sm-last"?pvCarryOk:pvHrOk).length;
+      h += `<div class="pvchips">${pvChip(`${c.length} action${c.length===1?"":"s"} carried`,"mut")}${pvChip(`${ok} answered`,"good")}${pvChip(`${c.length-ok} still to answer`,c.length-ok?"bad":"good")}</div>`; } }
+  el.hidden=!h; if(el.innerHTML!==h) el.innerHTML=h; }
+function pvNav(){ const el=$("pvnav"), S=V2.step, hr=S==="hr-checks";
+  const grid = S==="sm-audit" || hr; document.body.classList.toggle("pvgrid", grid); el.hidden=!grid;
+  if(!grid){ delete document.body.dataset.pvshow; return; }
+  const L=pvSecs(hr);
+  if(!PV.hrops || !hr){ if(!L.some(x=>x.i===st.open) && L.length){ const sec=$("sec"+L[0].i), h=sec && sec.querySelector(".sechead"); if(h && !sec.classList.contains("open")) h.click(); } }
+  document.body.dataset.pvshow = hr && PV.hrops ? "1" : "0";
+  const btn=(on,attr,n,d,t)=>`<button type="button" class="${on?"on":""}" ${attr}><span>${esc(n)}</span>${pvChip(`${d}/${t}`, d===t?"good":"mut")}</button>`;
+  let h = L.map(x=>btn(!(hr&&PV.hrops) && st.open===x.i, `data-secjump="${x.i}" data-pvsec="1"`, x.n, pvDone(x.ks), x.ks.length)).join("");
+  if(hr){ const ok=OPS.map((_,j)=>"o."+j).filter(k=>!gone(k) && !retired(k)); h += btn(PV.hrops, `data-pvops="1"`, "Operations checks", pvDone(ok), ok.length); }
+  if(!hr) h += `<button type="button" class="pvvisit" data-pvvisit="1"><span>Visit date and time</span></button>`;
+  if(el.innerHTML!==h) el.innerHTML=h; pvChecks(); }
+// The chip on each check card: To do, Answers needed or Complete, as in the prototype.
+function pvChecks(){ document.querySelectorAll("body.v2.pvgrid .check").forEach(c=>{ const ch=c.querySelector(".pvst"); if(!ch) return; const key=ch.id.slice(3); const k=pvKeyOf(key); if(!k) return;
+  const m=pvMiss(k), v=st.s[k], none=CHECKK(k)?!isYN(v):v===undefined, t = none ? "To do" : m.length ? "Answers needed" : "Complete", cls="chip pvst pv-"+(none?"mut":m.length?"amber":"good");
+  if(ch.textContent!==t) ch.textContent=t; if(ch.className!==cls) ch.className=cls;
+  c.classList.toggle("pvwarn", !none && m.length>0);
+  c.classList.toggle("pvq", none && !String(st.notes[k]||"").trim() && !(st.photos[k]||[]).length && !((st.docs||{})[k]||[]).length); }); }
+var pvKeyOf = key => { pvKeyOf.m = pvKeyOf.m || (()=>{ const m={}; ALLK().concat(OPS.map((_,j)=>"o."+j)).forEach(k=>m[kk(k)]=k); return m; })(); return pvKeyOf.m[key]; };
+function pvFoot(){ const el=$("pvfoot"), S=V2.step; let h="";
+  if(S==="sm-audit" || (S==="hr-checks" && !PV.hrops)){ const L=pvSecs(S==="hr-checks"), i=L.findIndex(x=>x.i===st.open);
+    if(i>=0 && i<L.length-1) h=`<button type="button" class="pvnext" data-secjump="${L[i+1].i}" data-pvsec="1">Next section</button>`;
+    else h = S==="sm-audit" ? `<button type="button" class="pvnext" data-v2step="sm-obs">Next: anything else to fix</button>` : `<button type="button" class="pvnext" data-pvops="1">Next: operations checks</button>`; }
+  else if(S==="hr-checks") h=`<button type="button" class="pvnext" data-v2step="hr-dsr">Next: daily sales record</button>`;
+  else { const st2 = (V2_STEPS[V2.screen]||[]).map(x=>x[0]), i=st2.indexOf(S); if(V2.screen!=="sa" && i>=0 && i<st2.length-1){ const nx=V2_STEPS[V2.screen][i+1]; h=`<button type="button" class="pvnext" data-v2step="${nx[0]}">Next: ${esc(nx[2].toLowerCase())}</button>`; } }
+  el.hidden=!h; if(el.innerHTML!==h) el.innerHTML=h; }
+function pvRender(){ const on=document.body.classList.contains("v2"); const hd=$("pvh"); if(!hd) return;
+  hd.hidden=!on;
+  if(!on){ ["pvnav","pvintro","pvfoot"].forEach(i=>{ const e=$(i); if(e) e.hidden=true; }); document.body.classList.remove("pvgrid"); delete document.body.dataset.pvshow; return; }
+  try{ pvHead(); pvIntro(); pvNav(); pvFoot(); }catch(e){ console.error(e); } }
+// Super admin, this week's issues: tiles, then Done / New / Still open, each as a card of rows (prototype layout).
+function pvIssRow(I, ctx, M, Wx){ const open=!!ISSV.open[I.uid], full=issRow(I,ctx), cut=full.indexOf("</button>")+9;
+  const wn = k => { const i=M.W.findIndex(x=>x.id===k); return i>=0 ? "Week "+(i+1) : wkOf(k); };
+  const tr = I.trail.filter(t=>t.wk===Wx.id).pop(), closed = I.closed && I.closed<=Wx.id;
+  const chip = closed ? pvChip(I.how==="Marked Done"?"Done":"Closed","good") : I.opened===Wx.id ? pvChip("New","blue") : tr && tr.st==="part" ? pvChip("Partly done","amber") : tr && tr.st==="not" ? pvChip("Not done","bad") : pvChip("Not marked yet","mut");
+  const sub = `${I.sec} · ${I.who} · opened ${wn(I.opened)} · ${closed?`closed ${wn(I.closed)}`:`open ${I.weeksOpen} week${I.weeksOpen===1?"":"s"}`}`;
+  return `<div class="issrow${open?" open":""}"><button type="button" class="isshead" data-issopen="${esc(I.uid)}" aria-expanded="${open}"><b class="num">${esc(I.code)}</b><span class="isst"><b>${esc(I.text)}</b><span>${esc(sub)}</span></span>${chip}<span class="pvar" aria-hidden="true">${open?"▲":"▼"}</span></button>${full.slice(cut)}`; }
+function pvIssWeek(M, Wx, ctx, atOpen){ const base=M.W[0], more=ISSV.more||{};
+  const nw=M.all.filter(I=>I.opened===Wx.id), still=M.all.filter(I=>I.opened<Wx.id && atOpen(I)).sort((a,b)=>a.opened<b.opened?-1:1), done=M.all.filter(I=>I.closed===Wx.id);
+  const tc=auditCalc(Wx.S).total, tb=auditCalc(base.S).total, d=tc-tb;
+  const grp=(key,t,L,kind,empty)=>{ const all=more[key+Wx.id], shown=all?L:L.slice(0,6);
+    return `<section class="pvgrp"><div class="pvgrph"><h2>${esc(t)}</h2>${pvChip(String(L.length),kind)}</div>${L.length?shown.map(I=>pvIssRow(I,ctx,M,Wx)).join(""):`<div class="pvempty">${esc(empty)}</div>`}${!all && L.length>6?`<button type="button" class="pvshow" data-issmore="${key+Wx.id}">Show all ${L.length}</button>`:""}</section>`; };
+  return `<div class="pvtiles"><div class="pvtile"><span>Store manager score</span><strong class="num">${tc.toFixed(1)}</strong>${Wx.id!==base.id?`<small class="${d>0?"up":d<0?"down":""}">${d>0?"▲ ":d<0?"▼ ":""}${Math.abs(d).toFixed(1)} since week 1</small>`:`<small>base week</small>`}</div>
+    <div class="pvtile"><span>New this week</span><strong class="num">${nw.length}</strong><small>raised this week</small></div>
+    <div class="pvtile"><span>Still open</span><strong class="num">${still.length}</strong><small>carried, not done yet</small></div>
+    <div class="pvtile"><span>Done this week</span><strong class="num">${done.length}</strong><small>marked Done and closed</small></div>
+    <div class="pvtile"><span>Open 4 weeks or more</span><strong class="num">${still.filter(I=>I.weeksOpen>=4).length}</strong><small>needs escalating</small></div></div>`
+    + grp("d","Done this week",done,"good","Nothing marked Done this week.") + grp("n","New this week",nw,"blue","No new issues this week.") + grp("s","Still open, carried from earlier weeks",still,"bad","Nothing open from earlier weeks."); }
+// Last week's actions as rows that open, like the prototype.
+function pvRow(key, num, title, sub, chip, body){ const open=!!PV.open[key];
+  return `<div class="pvrow${open?" open":""}"><button type="button" class="pvrowhead" data-pvtog="${esc(key)}" aria-expanded="${open}"><span class="pvn">${esc(num)}</span><span class="pvtx"><b>${esc(title)}</b><span>${esc(sub)}</span></span>${chip}<span class="pvar" aria-hidden="true">${open?"▲":"▼"}</span></button><div class="pvrowbody">${body}</div></div>`; }
+function pvBefore(photos, docs, when){ const P=photos||[]; const first=P[0];
+  return `<div class="pvbefore">${first?`<img ${imgSrc(first)} alt="Before photo" data-view="1" loading="lazy">`:`<div class="pvph">No before photo</div>`}${P.length>1||(docs||[]).length?`<div class="pvmore2 media">${P.slice(1).map((p,j)=>`<span class="thumb"><img ${imgSrc(p)} alt="Photo ${j+2}" data-view="1" loading="lazy"></span>`).join("")}${docChips("_",{docs:{_:docs||[]}},false)}</div>`:""}<span>Before · ${esc(when)}</span></div>`; }
+function pvCarryChip(x, ok){ if(ok) return pvChip("Answered · "+TK_LABEL[x.status],"good"); if(x.status) return pvChip("Answers needed","amber");
+  return x.weeks>=2 ? pvChip(`Open ${x.weeks} weeks`, x.weeks>=3?"bad":"amber") : pvChip("New action from last week","blue"); }
+function pvCarryRow(x,i){ const sec = x.obs ? "Additional observations" : ((ITEM[x.k]||{}).sec||""), ok=pvCarryOk(x), m=markNeeds(x, proofKey(x), st, takenProof(x));
+  const trail = `<ol>${x.note?`<li><b>${esc(fmtDate(x.from))} · Found:</b> ${esc(x.note)}</li>`:""}${x.action?`<li><b>Action agreed:</b> ${esc(x.action)}</li>`:""}${!x.note&&!x.action?`<li><b>${esc(fmtDate(x.from))} · Raised:</b> ${x.obs?"observation":"scored "+x.v}</li>`:""}</ol>`;
+  const body = pvBefore(x.photos, x.docs, fmtDate(x.from)) + `<div class="pvmain">${trail}${takenHtml(x)}<div style="font-size:14px;font-weight:600">This week:</div>
+      <div class="statusrow" role="group" aria-label="Status for ${esc(x.code)}"><button type="button" data-ci="${i}" data-st="done" aria-pressed="${x.status==="done"}">Done</button><button type="button" data-ci="${i}" data-st="part" aria-pressed="${x.status==="part"}">Partly done</button><button type="button" data-ci="${i}" data-st="not" aria-pressed="${x.status==="not"}">Not done</button></div>
+      <input type="text" id="cc${i}" data-cn="${i}" value="${esc(x.comment||"")}" placeholder="${esc(MARK_LBL[x.status]||"Comment")}" aria-label="Comment for ${esc(x.code)}">
+      ${proofHtml(x)}
+      <span class="needc" data-cneed="${i}"${m.length?"":" hidden"}>Still needed: ${m.join(" and ")}</span>
+      <div class="saverow" data-sv="carry:${i}" hidden></div></div>`;
+  return pvRow("c:"+x.k, x.code, x.text, `${sec}${sec?" · ":""}${x.obs?"observation":"scored "+x.v} · set ${fmtDate(x.from)}${x.weeks>=2?` · open ${x.weeks} weeks`:""}`, pvCarryChip(x,ok), body); }
+function pvHrRow(x,i){ const pk=x.k+"!h", m=markNeeds(x, pk, st), ok=pvHrOk(x);
+  const trail = `<ol>${x.action?`<li><b>${esc(fmtDate(x.from))} · Action agreed:</b> ${esc(x.action)}</li>`:`<li><b>${esc(fmtDate(x.from))} · Answered No</b>${x.note?`: ${esc(x.note)}`:""}</li>`}${x.first && x.first!==x.from?`<li><b>First raised:</b> ${esc(fmtDate(x.first))}</li>`:""}</ol>`;
+  const body = pvBefore(x.photos, x.docs, fmtDate(x.from)) + `<div class="pvmain">${trail}<div style="font-size:14px;font-weight:600">This week:</div>
+      <div class="statusrow hstatus" role="group" aria-label="Status for ${esc(x.code)}">${["done","part","not"].map(v=>`<button type="button" data-hci="${i}" data-hst="${v}" aria-pressed="${x.status===v}">${TK_LABEL[v]}</button>`).join("")}</div>
+      <textarea rows="2" data-hcn="${i}" placeholder="${esc(MARK_LBL[x.status]||"Comment")}" aria-label="Comment for ${esc(x.code)}">${esc(x.comment||"")}</textarea>
+      <div class="proofrow"><span class="tiny muted">Photo or document${x.status==="not"?" (optional)":""}</span><div class="media" id="ph${kk(pk)}">${mediaHtml(pk)}</div></div>
+      <span class="needc" id="hneed${i}"${m.length?"":" hidden"}>Still needed: ${m.join(" and ")}</span>
+      ${x.by||x.at?`<span class="tiny muted">Last marked by ${esc(x.by||"")}${x.at?", "+esc(fmtWhen(x.at)):""}</span>`:""}</div>`;
+  const chip = ok ? pvChip("Answered · "+TK_LABEL[x.status],"good") : x.status ? pvChip("Answers needed","amber") : x.weeks>=2 ? pvChip(`Open ${x.weeks} weeks`, x.weeks>=3?"bad":"amber") : x.action ? pvChip("New action from last week","blue") : pvChip("Not done last week","bad");
+  const sec = (ITEM[x.k]||{}).sec || (x.action ? SECTIONS[0].n : "");
+  return pvRow("h:"+x.k, x.code, x.text, `${sec}${sec?" · ":""}${x.action?"written by you":"answered No"} ${fmtDate(x.from)}${x.weeks>=2?` · open ${x.weeks} weeks`:""}`, chip, body); }
+document.addEventListener("click", e=>{ const t=e.target;
+  const tg=t.closest("[data-pvtog]"); if(tg){ const k=tg.dataset.pvtog, row=tg.parentElement, o=!PV.open[k]; PV.open[k]=o; row.classList.toggle("open",o); tg.setAttribute("aria-expanded",String(o)); const a=tg.querySelector(".pvar"); if(a) a.textContent=o?"▲":"▼"; return; }
+  if(t.closest("#pvmorebtn")){ PV.menu=!PV.menu; pvHead(); return; }
+  if(PV.menu && (!t.closest("#pvmenu") || t.closest("#pvmenu button"))){ PV.menu=false; setTimeout(pvHead,0); }
+  if(t.closest("#pvswitch")){ const b=$("signout"); if(b) b.click(); return; }
+  if(t.closest("#pvreport")){ const b=$("issreport"); if(b) b.click(); return; }
+  const ps=t.closest("[data-pvsec]"); if(ps){ PV.hrops=false; setTimeout(pvRender,90); }
+  if(t.closest("[data-pvops]")){ PV.hrops=true; const f=$("opsbox"); if(f) setFold(f,true); pvRender(); window.scrollTo(0,0); return; }
+  if(t.closest("[data-pvvisit]")){ const v=$("visitcard"); if(v){ v.scrollIntoView({block:"start"}); } return; }
+  const sm=t.closest("[data-issmore]"); if(sm){ ISSV.more=ISSV.more||{}; ISSV.more[sm.dataset.issmore]=true; renderIssues(); return; }
+  if(document.body.classList.contains("v2") && t.closest(".scores button,[data-ci],[data-hci],.notebtn,[data-clearnote]")) setTimeout(pvRender,120);
+});
+document.addEventListener("input", e=>{ if(document.body.classList.contains("v2") && e.target.closest("[data-nk],[data-cn],[data-hcn]")){ clearTimeout(pvRender.t); pvRender.t=setTimeout(pvRender,400); } });
+document.addEventListener("change", e=>{ const t=e.target;
+  if(t.id==="pvslot"){ const v=t.value; (v==="__new" ? startNextWeek() : switchSlot(v)).then(()=>{ if(document.body.classList.contains("v2")) v2Go(V2.step,true); }); return; }
+  if(t.id==="pvweek"){ const v=t.value; if(v==="__new"){ startNextWeek().then(()=>{ renderIssues(); v2Go(V2.step,true); }); return; }
+    ISSV.wk=v; ISSV.page=0; const M=renderIssues.M||issueModel(), W=M.W.find(x=>x.id===v);
+    if(W && W.slot && W.slot!==slot) switchSlot(W.slot).then(()=>{ ISSV.wk=v; renderIssues(); v2Go(V2.step,true); });
+    else { renderIssues(); pvRender(); } } });
 /* ---------- events ---------- */
 document.addEventListener("click", e=>{
   const tab=e.target.closest(".tab");
