@@ -559,6 +559,11 @@ body.v2[data-step="hr-pur"] #p-ops > :not(#ops-inv):not(#ops-pur):not(#ops-cnt){
 /* ---------- prototype look (6 Dec 2026): signed-in screens match the approved prototype ---------- */
 .pvh[hidden],.pvnav[hidden],.pvintro[hidden],.pvfoot[hidden]{display:none!important}
 body.v2{padding-left:0!important}
+/* The prototype is a light page: keep these screens light even when the phone or computer is in dark mode. */
+body.v2{--ink:#141a33; --muted:#5b6478; --paper:#f3f5fa; --card:#ffffff; --line:#dde2ec; --accent:#1b2fb3; --accent-soft:#e6e9fb; --series2:#8a3ffc; --brand-red:#e11d1d; --brand-blue:#1b2fb3; --on-accent:#fff; --good:#1f8a4c; --amber:#c27c0e; --bad:#c23b2e; --crit:#7d1d14; --good-bg:#e3f3e9; --amber-bg:#fbf0dc; --bad-bg:#f9e2df; color-scheme:light; background:var(--paper); color:var(--ink)}
+body.v2 :is(input,textarea,select){color-scheme:light}
+body.v2 .secwrap{display:none!important}
+body.v2 #mainwrap > *{min-width:0;max-width:100%}
 body.v2 .topfix{display:none!important}
 .pvh{background:var(--card);border-bottom:1px solid var(--line)}
 .pvstripe{height:4px;display:flex}.pvstripe i{flex:1;background:var(--brand-red)}.pvstripe i+i{flex:2;background:var(--brand-blue)}
@@ -619,7 +624,7 @@ body.v2.pvgrid #opsbox{display:block}
 body.v2.pvgrid .secbody > .check{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;gap:10px}
 body.v2.pvgrid .secbody > .check.pvwarn{border-color:#e0b56a}
 body.v2.pvgrid .check .q{justify-content:space-between;align-items:flex-start}
-body.v2.pvgrid .check .q b.num{color:var(--ink);font-weight:700;font-size:15px;min-width:0}
+body.v2.pvgrid .check .q b.num{color:var(--ink);font-weight:700;font-size:15px;min-width:0;flex:0 0 auto}
 body.v2.pvgrid .check .q > span{flex:1 1 auto;font-weight:700;font-size:15px}
 body.v2.pvgrid .check .q .hint{font-weight:400}
 body.v2.pvgrid .check .q > .pvst{flex:0 0 auto;font-weight:600;font-size:12px}
