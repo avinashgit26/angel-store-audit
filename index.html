@@ -1272,7 +1272,10 @@ const OPS = [
  ["No of mistakes during stock in","How many mistakes were found when stock was booked in this week (wrong quantities, prices or missing items). Write the number and what was done in the comment."],
  ["No of mistakes in tills","How many till mistakes there were this week (wrong items, wrong prices, voids, cash errors). Write the number and what was done in the comment."],
  ["Incident of the week (if any reported)","Any incident reported this week: theft, accident, damage, customer or staff issue. Describe what happened and the reference in the comment."],
- ["Check utility reconciliation","Gas, electricity and water bills reconciled against meter readings and invoices (the task sheet calls this \"reconsolidation\")."]
+ ["Check utility reconciliation","Gas, electricity and water bills reconciled against meter readings and invoices (the task sheet calls this \"reconsolidation\")."],
+ // 6 Dec 2026 (Avi): taken off the store manager (old 4.4 and 4.8) and added here, from the week of 30 Nov 2026.
+ ["Weekly wastage reviewed against target","Weekly wastage in £ and as a % of sales reviewed against the target, with the reasons for anything over it."],
+ ["Supplier credits and returns claimed","Credits for short, damaged or wrong deliveries and supplier returns claimed this week. Attach the credit notes or returns paperwork."]
 ];
 const KPIS = [
  ["sales","Gross retail sales this week"],["target","Weekly sales target"],["prev","Gross retail sales last week"],["lastyear","Same week last year"],
@@ -1822,16 +1825,20 @@ const SCORED_SEC = (i,S=st) => i>=2 && !(HR_SECS.has(i) && cleanOn(S||{}));
 // Nothing stored is deleted or changed.
 const CLEAN_FROM = "2026-11-16";
 const RETIRED = {"o.2":"4.1 and 4.2","o.3":"3.1 and 3.2","o.4":"10.1","o.8":"the Online orders card","o.11":"the Daily sales record card","o.12":"the Daily and Weekly purchases cards","o.13":"12.2",
-  "2.1":"the HR out-of-stock KPI","3.6":"OP3 and the Stock count spot check","7.1":"the HR labour cost KPI","7.2":"OP1","7.3":"OP2","7.6":"OP2","o.6":"9.1","8.1":"9.1","8.7":"1.5"};
+  "2.1":"the HR out-of-stock KPI","3.6":"OP3 and the Stock count spot check","7.1":"the HR labour cost KPI","7.2":"OP1","7.3":"OP2","7.6":"OP2","o.6":"9.1","8.1":"9.1","8.7":"1.5",
+  // 6 Dec 2026 (Avi): removed completely from the store manager's checks: 4.4 weekly wastage reviewed against target, 4.8 supplier credits and returns claimed.
+  "3.3":"","3.7":""};
 const hasInput = (k,S=st) => { const a=(S.act||{})[k]||{}, L=(o,x)=>((o||{})[x]||[]).length;
   return (S.s||{})[k]!==undefined || !!String((S.notes||{})[k]||"").trim() || !!String(a.action||"").trim() || !!a.tstatus || !!String(a.tcomment||"").trim()
     || L(S.photos,k) || L(S.photos,k+"!t") || L(S.docs,k) || L(S.docs,k+"!t") || !!(S.flags||{})[k]; };
 const cleanOn = (S=st) => !S || !S.date || weekStart(S.date) >= CLEAN_FROM;
-const gone = (k,S=st) => RETIRED[k]!==undefined && cleanOn(S);
+// Operations checks added later only apply from the week they were added.
+const OPS_FROM = {"o.18":"2026-11-30","o.19":"2026-11-30"};
+const gone = (k,S=st) => (RETIRED[k]!==undefined && cleanOn(S)) || (OPS_FROM[k]!==undefined && !!(S||{}).date && weekStart(S.date) < OPS_FROM[k]);
 // Avi's own sign-in only (compared as a short hash so the address isn't written in this public page). Display only.
 const isAvi = () => { try{ const t=String((window.AUTH && AUTH.me && AUTH.me.email)||"").trim().toLowerCase(); let h=5381; for(let i=0;i<t.length;i++) h=((h<<5)+h+t.charCodeAt(i))|0; return (h>>>0).toString(36)+t.length.toString(36)==="1ov9of1q"; }catch(e){ return false; } };
 const retired = (k,S=st) => gone(k,S) && !(isAvi() && hasInput(k,S));
-const keptNote = (k,S=st) => gone(k,S) && !retired(k,S) ? `<div class="keptnote">Only you can see this. Removed item (now covered by ${esc(RETIRED[k])}), shown because it still has input this week. It no longer counts in the score, tasks or reports. Nothing stored was changed.</div>` : "";
+const keptNote = (k,S=st) => gone(k,S) && !retired(k,S) ? `<div class="keptnote">Only you can see this. Removed item${RETIRED[k]?` (now covered by ${esc(RETIRED[k])})`:""}, shown because it still has input this week. It no longer counts in the score, tasks or reports. Nothing stored was changed.</div>` : "";
 const scoredW = (S=st) => SECTIONS.reduce((a,s,i)=>a+(SCORED_SEC(i,S)?s.w:0),0);
 // Check last visit's tasks starts from the week of 23 to 29 Nov 2026, the first week fed by the "Action taken" button.
 const CARRY_FROM = "2026-11-23";
