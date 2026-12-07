@@ -3284,6 +3284,8 @@ function raisedIn(S){
 const cntSummary = S => { const L=(S.pur||{}).counts||[]; if(!L.length) return ""; let v=0, off=0; L.forEach(c=>{ const d=(n0(c.cnt)||0)-(n0(c.sys)||0); v+=d*(n0(c.cost)||0); if(d) off++; });
   return `Stock count: ${L.length} line${L.length===1?"":"s"} counted, ${off} with a difference (${L.filter(c=>(n0(c.cnt)||0)!==(n0(c.sys)||0)).map(c=>`${c.line} ${((n0(c.cnt)||0)-(n0(c.sys)||0))>0?"+":""}${(n0(c.cnt)||0)-(n0(c.sys)||0)}`).join(", ")||"none"}), variance ${gbp(v)}`; };
 // Flagged critical and still open as at week wk (flags go on top of the issue lists, Avi 7 Dec 2026).
+// Avi, 7 Dec 2026: tags read "Open since N weeks", counted up to the week being looked at (raised that week = 1 week).
+const openWks = (I, wk) => wk ? Math.max(1, weeksBetween(I.opened, wk)+1) : I.weeksOpen;
 const critAt = (I, wk) => !!(I.crit && (!wk || I.crit.wk<=wk) && !(I.closed && (!wk || I.closed<=wk)));
 const critFirst = wk => (a,b) => critAt(b,wk)-critAt(a,wk);
 // Avi, 6 Dec 2026: one line per check, open from the week it was first raised until someone marks it Done
@@ -3338,7 +3340,7 @@ document.addEventListener("click", e=>{ const ew=e.target.closest("[data-ew]"); 
 const ISS_ST = {done:"Done", part:"Partly done", not:"Not done", "":"Not marked", raised:"Raised", again:"Raised again", fine:"Scored fine"};
 function issThumbs(L, alt){ return (L||[]).slice(0,4).map((p,j)=>{ const u=photoSrcOf(p); return u?`<span class="thumb"><img src="${esc(u)}" alt="${alt} ${j+1}" data-view="1" loading="lazy"></span>`:""; }).join(""); }
 function issRow(I, ctx){ const open=!!ISSV.open[I.uid]; const atW = ctx && ctx.wk;
-  const state = I.closed && (!atW || I.closed<=atW) ? `<span class="pill r-good">Closed ${esc(fmtDate(I.closed))}</span>` : `<span class="pill ${I.weeksOpen>=4?"r-crit":I.weeksOpen>=2?"r-ni":"r-mut"}">Open · ${I.weeksOpen} week${I.weeksOpen===1?"":"s"}</span>`;
+  const state = I.closed && (!atW || I.closed<=atW) ? `<span class="pill r-good">Closed ${esc(fmtDate(I.closed))}</span>` : (n=>`<span class="pill ${n>=4?"r-crit":n>=2?"r-ni":"r-mut"}">Open since ${n} week${n===1?"":"s"}</span>`)(openWks(I, atW));
   const cr=critAt(I, atW);
   return `<div class="issrow${open?" open":""}${cr?" crit":""}"><button type="button" class="isshead" data-issopen="${esc(I.uid)}" aria-expanded="${open}"><b class="num">${esc(I.code)}</b><span class="isst">${esc(I.text)}<span class="tiny muted"> · ${esc(I.who)} · ${esc(I.v)} · raised ${esc(wkOf(I.opened))}</span>${cr&&I.crit.why?`<span class="tiny" style="color:var(--bad)"> ⚑ ${esc(I.crit.why)}</span>`:""}</span>${cr?`<span class="pill crit">⚑ Critical</span>`:""}${state}</button>
     ${open?`<div class="issbody stack"><div class="ba"><div><b class="tiny">Before (${esc(fmtDate(I.opened))})</b><div class="media">${issThumbs(I.photos,"Before photo")||'<span class="tiny muted">No photo</span>'}${docChips("_",{docs:{_:I.docs||[]}},false)}</div>${I.note?`<div class="tiny">${esc(I.note)}</div>`:""}${I.action?`<div class="tiny"><b>Action:</b> ${esc(I.action)}</div>`:""}</div>
@@ -3696,7 +3698,7 @@ function pvIssRow(I, ctx, M, Wx){ const open=!!ISSV.open[I.uid], full=issRow(I,c
   const tr = I.trail.filter(t=>t.wk===Wx.id).pop(), closed = I.closed && I.closed<=Wx.id;
   const cr = critAt(I, Wx.id);
   const chip = (cr ? pvChip("⚑ Critical","crit") : "") + (closed ? pvChip(I.how==="Marked Done"?"Done":"Closed","good") : I.opened===Wx.id ? pvChip("New","blue") : tr && tr.st==="part" ? pvChip("Partly done","amber") : tr && tr.st==="not" ? pvChip("Not done","bad") : pvChip("Not marked yet","mut"));
-  const sub = `${cr&&I.crit.why?"⚑ "+I.crit.why+" · ":""}${I.sec} · ${I.who} · opened ${wn(I.opened)} · ${closed?`closed ${wn(I.closed)}`:`open ${I.weeksOpen} week${I.weeksOpen===1?"":"s"}`}`;
+  const sub = `${cr&&I.crit.why?"⚑ "+I.crit.why+" · ":""}${I.sec} · ${I.who} · opened ${wn(I.opened)} · ${closed?`closed ${wn(I.closed)}`:(n=>`open since ${n} week${n===1?"":"s"}`)(openWks(I, Wx.id))}`;
   return `<div class="issrow${open?" open":""}${cr?" crit":""}"><button type="button" class="isshead" data-issopen="${esc(I.uid)}" aria-expanded="${open}"><b class="num">${esc(I.code)}</b><span class="isst"><b>${esc(I.text)}</b><span>${esc(sub)}</span></span>${chip}<span class="pvar" aria-hidden="true">${open?"▲":"▼"}</span></button>${full.slice(cut)}`; }
 function pvIssWeek(M, Wx, ctx, atOpen){ const base=M.W[0], more=ISSV.more||{}, os=onSide(ISSV.side);
   const nw=M.all.filter(I=>I.opened===Wx.id && os(I)), still=M.all.filter(I=>I.opened<Wx.id && atOpen(I) && os(I)).sort((a,b)=>a.opened<b.opened?-1:1), done=M.all.filter(I=>I.closed===Wx.id && os(I));
