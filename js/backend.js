@@ -198,7 +198,7 @@
     return () => { stop = true; clearInterval(t); weeksBus.delete(run); document.removeEventListener("visibilitychange", vis); };
   }
   async function listLog(){
-    if(!MEMBER()) throw fail(null, "history is only for super admins and HR");
+    if(!MEMBER() && me.role !== "sm") throw fail(null, "history is only for super admins, HR and the store manager");
     const r = await sb.from("audit_log").select("*").order("at", { ascending: false }).limit(300);
     if(r.error) throw fail(r.error);
     return (r.data || []).map(x => ({ id: String(x.id), data: () => ({ at: Date.parse(x.at), actor: x.actor, role: x.role, visit: x.visit,
@@ -297,8 +297,21 @@
   window.photoUrl = id => C.url + "/storage/v1/object/public/photos/" + String(id).replace(/^sb:/, "").split("/").map(encodeURIComponent).join("/");
 
   /* ---------- sign in, store manager mode, people ---------- */
+  // Avi, 7 Dec 2026: the store manager login (PIN) can view the super admin screens and download the report with
+  // everything in them, read only. The private parts are fetched here only for the store manager and kept in memory,
+  // apart from the store manager's own working copy, so they are never written back into the shared (public) copy.
+  // The database only returns them to a signed-in store manager session (supabase-update-sm-view.sql); never to the public link.
+  async function smPrivate(){
+    if(me.role !== "sm") return null;
+    const out = { weeks: {}, drafts: {} };
+    const w = await sb.from("weeks_private").select("id,sum,data"); if(w.error) throw fail(w.error);
+    (w.data || []).forEach(x => out.weeks[x.id] = x.data || null);
+    const d = await sb.from("drafts_private").select("slot,data"); if(d.error) throw fail(d.error);
+    (d.data || []).forEach(x => out.drafts[x.slot] = x.data || null);
+    return out;
+  }
   window.AUTH = {
-    sb, ready, get me(){ return me; }, refreshMe, MEMBER, CAN_EDIT, listBackups, slotNames, keepDeviceCopy, sendDeviceCopies,
+    sb, ready, smPrivate, joinState, get me(){ return me; }, refreshMe, MEMBER, CAN_EDIT, listBackups, slotNames, keepDeviceCopy, sendDeviceCopies,
     async sendCode(email){
       const r = await sb.auth.signInWithOtp({ email: email.trim().toLowerCase(), options: { shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname } });
       if(r.error) throw fail(r.error);
