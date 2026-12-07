@@ -546,7 +546,9 @@ body.v2 #p-ops > .subnav,body.v2 #isstabs{display:none}
 body.v2[data-step="sm-last"] #p-tasks > :not([data-carrycard]){display:none!important}
 body.v2[data-step="sm-audit"] #obsbox,body.v2[data-step="sm-audit"] .sec.own-hr,body.v2[data-step="sm-audit"] .check.privrow{display:none!important}
 body.v2[data-step="sm-audit"] #sections:has(> .sec.open) > .sec:not(.open){display:none}
-body.v2[data-step="sm-obs"] #p-audit > :not(#obsbox){display:none!important}
+body.v2[data-step="sm-obs"] #p-audit > :not(#obsbox),body.v2[data-step="sa-obs"] #p-audit > :not(#obsbox){display:none!important}
+/* Avi, 7 Dec 2026: the stock count is Avi's own; other super admins see it in the report. */
+body:not(.isavi) #ops-cnt,body:not(.isavi) [data-jump="ops-cnt"]{display:none!important}
 body.v2[data-step="hr-last"] #p-ops > :not(#hrcarrycard):not(#hrempty){display:none!important}
 body.v2[data-step="hr-checks"] #p-audit > :is(#obsbox,#visitcard,#auditweek){display:none!important}
 body.v2[data-step="hr-checks"] .sec.own-sm:not(:has(.check.privrow)),body.v2[data-step="hr-checks"] .sec.own-sm .check:not(.privrow){display:none!important}
@@ -817,7 +819,7 @@ body:not([data-role]) .panel{visibility:hidden}
 
     <div class="card stack" id="obsbox" data-fold>
       <div class="cardhead"><h2>Additional observations</h2><span class="tiny muted" id="obscount"></span></div>
-      <p class="tiny muted" style="margin:0">Anything spotted that isn\'t on the checklist, added by the store manager or the area manager. Describe it, add photos and say what must be done. Each one becomes a task for next week. <b>Pick Normal or High priority for each one. High priority ones go to the top of the task list and must be fixed within 24 hours.</b></p>
+      <p class="tiny muted" style="margin:0" id="obsintro">Anything spotted that isn\'t on the checklist, added by the store manager or the area manager. Describe it, add photos and say what must be done. Each one becomes a task for next week. <b>Pick Normal or High priority for each one. High priority ones go to the top of the task list and must be fixed within 24 hours.</b></p>
       <div class="stack" id="obslist"></div>
       <div class="actions"><button class="btn sm" type="button" id="addobs">+ Add an observation</button></div>
     </div>
@@ -1381,7 +1383,7 @@ const OWNER_ANY = '#taskowner,#passmark,#warnweeks,#sm_email,[data-mg],#reset,#d
 const OWNER_EDIT = '#saveweek,#restore,#dorestore,#budget,[data-cb],#catnames,#dsrfields,#date';
 let lockQueued=false;
 function applyLock(){
-  lockQueued=false; try{ renderFlagBanner(); const fk=role+"|"+canEditNow(); if(applyLock.fk!==fk){ applyLock.fk=fk; document.querySelectorAll(".flagwrap[id^='fl']").forEach(el=>{ const k=el.closest(".check") && el.closest(".check").querySelector("[data-k],[data-nk],[data-note]"); const kk_=el.id.slice(2); const key=Object.keys(ITEM).concat(Object.keys(FLAG_ITEMS)).find(x=>kk(x)===kk_); if(key) el.innerHTML=key==='cnt'&&!OWNER()?'':flagHtml(key); }); } }catch(e){}
+  lockQueued=false; try{ renderFlagBanner(); const fk=role+"|"+canEditNow(); if(applyLock.fk!==fk){ applyLock.fk=fk; document.querySelectorAll(".flagwrap[id^='fl']").forEach(el=>{ const k=el.closest(".check") && el.closest(".check").querySelector("[data-k],[data-nk],[data-note]"); const kk_=el.id.slice(2); const key=Object.keys(ITEM).concat(Object.keys(FLAG_ITEMS)).find(x=>kk(x)===kk_); if(key) el.innerHTML=key==='cnt'&&!isAvi()?'':flagHtml(key); }); } }catch(e){}
   const ed=canEditNow(), own=SUPER(), L=lockInfo();
   document.querySelectorAll('.panel input,.panel textarea,.panel select,.panel button,.dialog button').forEach(el=>{
     const ok = el.id==="sendbtn" ? (ed && el.dataset.ok==="1") : el.matches(".ownsel") ? (ed && canSetOwner(el.dataset.cur)) : el.matches(FREE) ? true : el.matches(REAL_OWNER) ? role==="owner" : el.matches(OWNER_ONLY) ? SUPER() : el.matches(OWNER_ANY) ? OWNER() : el.matches(OWNER_EDIT) ? (OWNER() && ed) : ed;
@@ -1389,7 +1391,7 @@ function applyLock(){
   document.querySelectorAll('label.notebtn[for^="pf"],label.notebtn[for^="df"]').forEach(l=>{ l.hidden=!ed; });
   document.querySelectorAll('.docrm').forEach(b=>{ b.hidden=!ed; });
   const rl=document.querySelector('label[for="restore"]'); if(rl) rl.hidden=!(OWNER()&&ed);
-  ["addobs","addpur","addcnt"].forEach(i=>{ const b=$(i); if(b) b.hidden=!ed; });
+  ["addobs","addpur","addcnt"].forEach(i=>{ const b=$(i); if(b) b.hidden=!ed || (i==="addobs" && !isAvi()) || (i==="addcnt" && !isAvi()); });
   const [txt,cls,label] = L.phase==="open" ? [`Edit window ${fmtWhen(L.t1)}`,"r-good","Open"]
     : [`Edit window closed ${fmtWhen(L.t1)}. Super admins only`,"r-ni","Super admin only"];
   const setT=(e,v)=>{ if(e && e.textContent!==v) e.textContent=v; };
@@ -1409,7 +1411,7 @@ new MutationObserver(queueLock).observe(document.body,{childList:true,subtree:tr
 setInterval(()=>{ const before=$("lockpill").textContent; applyLock(); if($("lockpill").textContent!==before) autoSubmit(); }, 60000);
 return (async()=>{
   const m = await AUTH.ready; role = {super:"owner", hr:"super", sm:"team"}[m.role] || "viewer";
-  document.body.dataset.role = m.role || "viewer"; renderAccount(); if(AUTH.linkNote) setTimeout(()=>toast(AUTH.linkNote),900);
+  document.body.dataset.role = m.role || "viewer"; document.body.classList.toggle("isavi", isAvi()); renderAccount(); if(AUTH.linkNote) setTimeout(()=>toast(AUTH.linkNote),900);
   try{ myId = await (await cu("user")).id(); }catch(e){}
   applyLock(); if(role!=="viewer") setTimeout(()=>firstCheck(),600);
 })();
@@ -2109,7 +2111,9 @@ function allItems(){
 const ITEMS = allItems(); const ITEM = {}; ITEMS.forEach(x=>ITEM[x.k]=x);
 // Flags can also sit on the stock count spot check (key "cnt", super admin only, Avi 7 Dec 2026).
 const FLAG_ITEMS = {cnt:{k:"cnt", code:"SC", text:"Stock count spot check", sec:"Stock count (super admin)"}};
-const flagItem = k => ITEM[k] || FLAG_ITEMS[k] || {k, code:k, text:"", sec:""};
+const flagItem = (k, S=st) => { if(ITEM[k] || FLAG_ITEMS[k]) return ITEM[k] || FLAG_ITEMS[k];
+  if(/^x\./.test(k)){ const L=((S||{}).extra||[]).filter(o=>(o.text||"").trim()), i=L.findIndex(o=>"x."+o.id===k); return {k, code:i>=0?"OBS"+(i+1):"OBS", text:i>=0?L[i].text.trim():"Observation", sec:"Area manager observations"}; }
+  return {k, code:k, text:"", sec:""}; };
 function secCalc(i, S=st){ if((i===0||i===1) && S._hidden && S._hidden[i] && !AUTH.MEMBER()) return S._hidden[i]; return secCalc0(i,S); }
 window.__hiddenSections = S => ({0:secCalc0(0,S), 1:secCalc0(1,S)});
 function secCalc0(i, S=st){
@@ -2156,12 +2160,28 @@ function rating(x){
 function taskList(S=st){ return ITEMS.filter(x=>!UNSCORED(x.k,S) && !gone(x.k,S) && typeof S.s[x.k]==="number" && S.s[x.k]<4).map(x=>Object.assign({v:S.s[x.k]},x))
   .concat((S.extra||[]).filter(o=>(o.text||"").trim()).map((o,i)=>({k:"x."+o.id, code:"OBS"+(i+1), by:o.by||"am", pri:o.pri||((o.by||"am")==="sm"?"normal":"high"), text:o.text.trim(), sec:"Additional observations (not on the checklist)", v:3, obs:true}))); }
 const oPri = o => o.pri || ((o.by||"am")==="sm" ? "normal" : "high");
+// Avi, 7 Dec 2026: only Avi's own sign-in records observations (no Store manager / Area manager toggle).
+// Everyone else sees them read only; the store manager records the action taken during the week.
+const obsEdit = () => isAvi() && canEditNow();
+function obsReadHtml(o,i){ const k="x."+o.id, key=kk(k), a=st.act[k]||{}, f=(st.flags||{})[k];
+  return `<div class="card finding sev2 stack obsro" id="obc${o.id}">
+    <div class="cardhead"><h3>Observation ${i+1} ${oPri(o)==="high"?'<span class="pill r-poor">High priority</span>':'<span class="pill r-mut">Normal priority</span>'} ${flagOpen(f)?'<span class="pill crit">⚑ Critical</span>':""}</h3><span class="tiny muted">${(o.by||"am")==="sm"?"Store Manager":"Area Manager"}</span></div>
+    ${flagOpen(f)&&(f.why||"").trim()?`<div class="tiny" style="color:var(--bad)"><b>Critical:</b> ${esc(f.why)}</div>`:""}
+    <div>${esc(o.text||"")||'<span class="muted">No details yet.</span>'}</div>
+    ${(st.photos[k]||[]).length||((st.docs||{})[k]||[]).length?`<div class="media">${thumbs(k,st,false)}${docChips(k,st,false)}</div>`:""}
+    ${(a.action||"").trim()?`<div><b>What the store manager must do:</b> ${esc(a.action)}</div>`:""}
+    <div class="tiny muted">Owner ${esc(normOwner(a.owner,k)||"Store manager")} · due ${esc(dueTxt(st.date))}</div>
+    ${(role==="team"||OWNER()) && role!=="viewer" ? takenBox(k) : ""}
+    <div class="saverow" data-sv="obs:${o.id}" hidden></div></div>`; }
 function renderObs(){
-  const L=st.extra||[]; $("obscount").textContent = L.length ? `${L.length} added` : "";
+  const L=(st.extra||[]).filter(o=>obsEdit() || (o.text||"").trim()), ed=obsEdit(); $("obscount").textContent = L.length ? `${L.length} added` : "";
+  const ab=$("addobs"); if(ab) ab.style.display = ed ? "" : "none";
+  const intro=$("obsintro"); if(intro) intro.innerHTML = ed ? "Anything you spot at the visit that isn't on the checklist. Describe it, add photos and say what must be done. Each one becomes a task for the store manager, who marks it done. <b>Pick Normal or High priority. High priority ones go to the top of the task list and must be fixed within 24 hours.</b> Flag it critical if it needs immediate attention." : "Things the area manager spotted that aren't on the checklist. Each one is a task for you: do what it says and record the action taken.";
+  if(!ed){ $("obslist").innerHTML = L.length ? L.map(obsReadHtml).join("") : `<div class="empty muted">No observations from the area manager this week.</div>`; hydrate(); return; }
   $("obslist").innerHTML = L.map((o,i)=>{ const k="x."+o.id, key=kk(k), a=st.act[k]||{};
-    return `<div class="card finding sev2 stack">
+    return `<div class="card finding sev2 stack" id="obc${o.id}">
       <div class="cardhead"><h3>Observation ${i+1} ${oPri(o)==="high"?'<span class="pill r-poor">High priority</span>':'<span class="pill r-mut">Normal priority</span>'}</h3><button type="button" class="iconbtn" data-delobs="${o.id}">Remove</button></div>
-      <div class="byrow"><span class="tiny muted">Added by</span><div class="seg segsm" role="group" aria-label="Who is adding this observation"><button type="button" data-xby="${o.id}" data-v="sm" aria-pressed="${(o.by||"am")==="sm"}">Store Manager</button><button type="button" data-xby="${o.id}" data-v="am" aria-pressed="${(o.by||"am")==="am"}">Area Manager</button></div>
+      <div class="byrow">${(o.by||"am")==="sm"?'<span class="tiny muted">Added by the store manager</span>':""}
       <label class="pswitch"><input type="checkbox" role="switch" data-xpri="${o.id}" ${oPri(o)==="high"?"checked":""}><span class="ptrack" aria-hidden="true"></span><span>High priority</span></label></div>
       <label class="f" for="xt${key}">What did you find?<textarea id="xt${key}" data-xo="${o.id}" rows="2" placeholder="e.g. Broken shelf strip by the chillers, customer tripped last week">${esc(o.text||"")}</textarea></label>
       <div class="media" id="ph${key}">${mediaHtml(k)}</div>
@@ -2170,6 +2190,7 @@ function renderObs(){
         <label class="f" for="xw${key}">Owner${ownerSel(k,"xw"+key,a.owner)}</label>
         <label class="f">Deadline${dueBox("xd"+key, st.date)}</label>
       </div>
+      <div class="flagwrap" id="fl${key}">${flagHtml(k)}</div>
       <div class="saverow" data-sv="obs:${o.id}" hidden></div>
     </div>`; }).join("");
   hydrate();
@@ -2615,7 +2636,7 @@ function renderPur(full){
   $("purrows").innerHTML = rows.length ? `<table><thead><tr><th>Date</th><th>Supplier</th><th>Category</th><th>Ref</th><th class="r">£</th><th></th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td class="num">${fmtDate(r.date)}</td><td>${esc(r.sup)}</td><td>${esc(r.cat)}</td><td>${esc(r.ref)}</td><td class="r num">${gbp(n0(r.amt)||0)}</td><td><button type="button" class="iconbtn" data-delpur="${i}" aria-label="Remove invoice">×</button></td></tr>`).join("")}</tbody><tfoot><tr><th colspan="4">Total (${rows.length} invoice${rows.length>1?"s":""})</th><th class="r num">${gbp(t.spent)}</th><th></th></tr></tfoot></table>` : "";
   const cnt=st.pur.counts||[];
   $("stockrows").innerHTML = cnt.length ? `<table><thead><tr><th>Product</th><th class="r">System</th><th class="r">Counted</th><th class="r">Diff</th><th class="r">£ diff</th><th></th></tr></thead><tbody>${cnt.map((c,i)=>{ const d=(n0(c.cnt)||0)-(n0(c.sys)||0); const v=d*(n0(c.cost)||0); return `<tr><td>${esc(c.line)}</td><td class="r num">${esc(c.sys)}</td><td class="r num">${esc(c.cnt)}</td><td class="r num ${d<0?"down":d>0?"up":""}">${d>0?"+":""}${d}</td><td class="r num ${v<0?"down":""}">${gbp(v)}</td><td><button type="button" class="iconbtn" data-delcnt="${i}" aria-label="Remove count">×</button></td></tr>`; }).join("")}</tbody></table>` : "";
-  const fc=$("flcnt"); if(fc){ const h=OWNER()?flagHtml("cnt"):""; if(fc.innerHTML!==h) fc.innerHTML=h; }
+  const fc=$("flcnt"); if(fc){ const h=isAvi()?flagHtml("cnt"):""; if(fc.innerHTML!==h) fc.innerHTML=h; }
   $("purtrend").innerHTML = purTrendSvg();
   if(full){ $("budget").value = cfg.budget||""; return; }
   if(false){
@@ -3170,7 +3191,7 @@ async function weeklyPdf(){
     if(FL.length){ head("Critical issues flagged");
       const nOpen=FL.filter(([k,f])=>flagOpen(f)).length;
       text(nOpen ? `${nOpen} still open: needs immediate attention.` : "All flagged issues are resolved.",{size:10,bold:true,color:nOpen?BAD:GOOD,after:2});
-      table(["Code","Check","Flagged by","Issue","Status"], FL.map(([k,f])=>[flagItem(k).code, flagItem(k).text, `${f.by||""}\n${fmtWhen(f.at)}`, (f.why||"").trim()||"-", f.res?`Resolved ${fmtWhen(f.res.at)}${f.res.note?`: ${f.res.note}`:""}`:"Open"]),
+      table(["Code","Check","Flagged by","Issue","Status"], FL.map(([k,f])=>[flagItem(k,S).code, flagItem(k,S).text, `${f.by||""}\n${fmtWhen(f.at)}`, (f.why||"").trim()||"-", f.res?`Resolved ${fmtWhen(f.res.at)}${f.res.note?`: ${f.res.note}`:""}`:"Open"]),
         {columnStyles:{0:{cellWidth:14},2:{cellWidth:30},4:{cellWidth:34}}, didParseCell:h=>{ if(h.section==="body" && h.column.index===4){ h.cell.styles.textColor = h.cell.raw==="Open"?BAD:GOOD; h.cell.styles.fontStyle="bold"; } }}); }
     // suggestions
     head("Suggestions for next week");
@@ -3452,15 +3473,22 @@ function issueReport(){ const M=renderIssues.M || issueModel(); const Wx=M.W.fin
   if(C.old) pts.push(`${C.old} issue${C.old===1?"":"s"} open 4 weeks or more and need escalating.`);
   if(worse.length) pts.push(`${worse.length} open issue${worse.length===1?"":"s"} scored lower than the week before.`);
   pts.push(`Sales: ${C.sales}. Profit: ${C.profit}.`);
+  // Avi, 7 Dec 2026: the area manager's observations (tasks for the store manager) come straight after the summary,
+  // then the stock count spot check, so every super admin can see it here.
+  const amThis=thisWk.filter(I=>I.who===WHO_AM), amOpen=allOpen.filter(I=>I.who===WHO_AM && !amThis.includes(I)), amClosed=closed.filter(I=>I.who===WHO_AM);
+  const cnts=((Wx.S.pur||{}).counts)||[], cf0=(Wx.S.flags||{}).cnt;
+  const cntTbl = cnts.length ? `<table><tr><th>Product</th><th>System</th><th>Counted</th><th>Difference</th><th>£ difference</th></tr>${cnts.map(c=>{ const d=(n0(c.cnt)||0)-(n0(c.sys)||0), v=d*(n0(c.cost)||0); return `<tr><td>${esc(c.line||"")}</td><td>${esc(c.sys??"")}</td><td>${esc(c.cnt??"")}</td><td class="${d<0?"r":d>0?"g":""}">${d>0?"+":""}${d}</td><td class="${v<0?"r":""}">${esc(gbp(v))}</td></tr>`; }).join("")}</table>${cf0?`<p class="${flagOpen(cf0)?"r":"g"}">${flagOpen(cf0)?"⚑ Flagged critical":"Critical flag resolved"}${(cf0.why||"").trim()?": "+esc(cf0.why):""}</p>`:""}` : "<p><small>No stock count this week.</small></p>";
+  const amSec = sec("Area manager's observations: raised this week", amThis, "Things the area manager spotted at the visit that aren't on the checklist. Each one is a task for the store manager, who marks it done.") + (amOpen.length ? sec("Area manager's observations: still open from earlier weeks", amOpen) : "") + (amClosed.length ? sec("Area manager's observations: closed this week", amClosed) : "") + `<h2>Stock count spot check</h2>${cntTbl}`;
   const html=`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Angel weekly audit report ${esc(wkOf(Wx.id))}</title><style>body{font:13px/1.4 Arial,sans-serif;margin:24px;color:#141a33}h1{font-size:20px;margin:0}h2{font-size:16px;margin:20px 0 6px;border-bottom:2px solid #14228a;page-break-after:avoid}.i{border:1px solid #ccd;border-radius:6px;padding:8px;margin:6px 0;page-break-inside:avoid}.i ol{margin:6px 0 0;padding-left:20px}.i li{margin:4px 0}.ph img{width:120px;height:90px;object-fit:cover;border-radius:4px;margin:2px}small{color:#555}table{border-collapse:collapse;margin:6px 0}td,th{border:1px solid #ccd;padding:4px 8px;text-align:left}.g{color:#1f7a3a;font-weight:bold}.r{color:#b42318;font-weight:bold}ul.sum li{margin:3px 0}.i.c{border:2px solid #b42318;background:#fdf0ef;-webkit-print-color-adjust:exact;print-color-adjust:exact}h1.part{font-size:19px;margin:28px 0 4px;padding:6px 10px;background:#14228a;color:#fff;border-radius:6px;page-break-before:always;-webkit-print-color-adjust:exact;print-color-adjust:exact}a{color:#14228a}.cp{-webkit-print-color-adjust:exact;print-color-adjust:exact;background:#b42318;color:#fff;font-weight:bold;font-size:11px;padding:1px 6px;border-radius:4px}</style></head><body>
     <h1>Angel Supermarket weekly audit report</h1><p>Week ${wi+1}: ${esc(wkOf(Wx.id))} (visit ${esc(fmtDate(Wx.id))}) · ${Wx.approved?"Approved":"Awaiting approval"} · base week ${esc(wkOf(base.id))}</p>
     ${critL.length?sec("⚑ Flagged critical: needs immediate attention", critL, "Flagged critical and still open. They are also listed first in the sections below."):""}
     <h2>Summary</h2><ul class="sum">${pts.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
     <table><tr><th>Measure</th><th>Base week</th><th>Last week</th><th>This week</th><th>Change from last week</th></tr>${rows.map(([l,k,g])=>`<tr><td>${l}</td><td>${f(B,k)}</td><td>${f(P,k)}</td><td><b>${f(C,k)}</b></td><td>${ch(k,g)||"–"}</td></tr>`).join("")}<tr><td>Sales against target</td><td>${esc(B.sales)}</td><td>${P?esc(P.sales):"–"}</td><td><b>${esc(C.sales)}</b></td><td></td></tr><tr><td>Profit</td><td>${esc(B.profit)}</td><td>${P?esc(P.profit):"–"}</td><td><b>${esc(C.profit)}</b></td><td></td></tr></table>
+    ${amSec}
     <h2>What changed since last week</h2>${secRows.length?`<table><tr><th>Section (store manager)</th><th>Base week</th><th>Last week</th><th>This week</th><th>Change</th></tr>${secRows.join("")}</table>`:`<p><small>${P?"No section scores changed.":"This is the first week, so there is nothing to compare yet."}</small></p>`}
     ${worse.length?`<p><b>Scored lower than last week:</b> ${worse.map(I=>esc(I.code+" "+I.text)).join("; ")}</p>`:""}
     <h2 id="parts">Issues by who does them</h2><p>Click to jump: <a href="#p-sm"><b>Store manager</b></a> (${thisWk.filter(onSide("sm")).length} this week, ${allOpen.filter(onSide("sm")).length} unclosed) · <a href="#p-hr"><b>HR/Ops</b></a> (${thisWk.filter(onSide("hr")).length} this week, ${allOpen.filter(onSide("hr")).length} unclosed)</p>
-    ${[["sm","Store manager"],["hr","HR/Ops"]].map(([k,l])=>{ const os=onSide(k); return `<h1 id="p-${k}" class="part">${l} tasks</h1><p><small><a href="#parts">Back to the list</a>${k==="sm"?` · <a href="#p-hr">Go to HR/Ops</a>`:` · <a href="#p-sm">Go to Store manager</a>`}</small></p>`
+    ${[["sm","Store manager"],["hr","HR/Ops"]].map(([k,l])=>{ const os=I=>onSide(k)(I) && I.who!==WHO_AM; return `<h1 id="p-${k}" class="part">${l} tasks</h1><p><small><a href="#parts">Back to the list</a>${k==="sm"?` · <a href="#p-hr">Go to HR/Ops</a>`:` · <a href="#p-sm">Go to Store manager</a>`}</small></p>`
       + sec(`${l}: this week's issues`, thisWk.filter(os), k==="sm" ? "Every check scored 0 to 3 this week, and every observation raised this week, whether new or carried from earlier weeks. Each shows the week it was first raised and its full history." : "Every check answered No this week and every action agreed, whether new or carried from earlier weeks. Each shows the week it was first raised and its full history.")
       + sec(`${l}: all unclosed issues, with history`, allOpen.filter(os), "Every issue still open, one line per check, open from the week it was first raised. Each shows the latest answer and every week's comments and photos.")
       + sec(`${l}: closed this week`, closed.filter(os)) + (k==="hr" ? hrSec : ""); }).join("")}
@@ -3493,16 +3521,17 @@ const v2Off = () => { try{ return localStorage.getItem(V2KEY)==="1"; }catch(e){ 
 const v2On = () => !!role && role!=="loading" && !v2Off();
 const V2 = {screen:null, step:null};
 const V2_STEPS = {
-  sm:[["sm-last","1","Last week's actions"],["sm-audit","2","This week's audit"],["sm-obs","3","Anything else to fix"],["sm-send","4","Send"]],
+  sm:[["sm-last","1","Last week's actions"],["sm-audit","2","This week's audit"],["sm-obs","3","Area manager's observations"],["sm-send","4","Send"]],
   hr:[["hr-last","1","Last week's actions"],["hr-checks","2","Weekly checks"],["hr-dsr","3","Daily sales record"],["hr-pur","4","Purchases"],["hr-send","5","Send"]],
-  sa:[["sa-week","","This week's issues"],["sa-changed","","What changed since week 1"],["sa-register","","Issue register"],["sa-trail","","Audit trail"],["sa-count","","Stock count"],["sa-approve","","Approve"],["sa-who","","Who does what"],["sa-report","","Management report"],["sa-more","","Settings & history"]] };
+  sa:[["sa-week","","This week's issues"],["sa-changed","","What changed since week 1"],["sa-register","","Issue register"],["sa-trail","","Audit trail"],["sa-obs","","My observations"],["sa-count","","Stock count"],["sa-approve","","Approve"],["sa-who","","Who does what"],["sa-report","","Management report"],["sa-more","","Settings & history"]] };
 // Avi, 6 Dec 2026: the base week (16 to 22 Nov) has no earlier week, so it starts with this week's audit (no "Last week's actions" step).
-const v2Steps = scr => { const L=(V2_STEPS[scr]||[]).filter(x=>(carryOn() || !/-last$/.test(x[0])) && !(role==="viewer" && /-send$/.test(x[0]))); let n=0; return L.map(x=>x[1] ? [x[0], String(++n), x[2]] : x); };
+const AVI_STEPS = new Set(["sa-obs","sa-count"]);
+const v2Steps = scr => { const L=(V2_STEPS[scr]||[]).filter(x=>(carryOn() || !/-last$/.test(x[0])) && !(role==="viewer" && /-send$/.test(x[0])) && !(AVI_STEPS.has(x[0]) && !isAvi())); let n=0; return L.map(x=>x[1] ? [x[0], String(++n), x[2]] : x); };
 const v2StepNo = step => { const x=v2Steps(V2.screen).find(y=>y[0]===step); return x && x[1] ? x[1] : ""; };
 const V2_TITLE = {sm:"Store manager · weekly audit", hr:"HR/Ops · weekly checks", sa:"Super admin"};
-const V2_PANELS = {"sm-last":["p-tasks"],"sm-audit":["p-audit"],"sm-obs":["p-audit"],"sm-send":["p-send"],"hr-last":["p-ops"],"hr-checks":["p-audit","p-ops"],"hr-dsr":["p-ops"],"hr-pur":["p-ops"],"hr-send":["p-send"],"sa-count":["p-ops"],"sa-report":["p-report"],"sa-more":["p-summary"],"guide":["p-guide"]};
+const V2_PANELS = {"sm-last":["p-tasks"],"sm-audit":["p-audit"],"sm-obs":["p-audit"],"sa-obs":["p-audit"],"sm-send":["p-send"],"hr-last":["p-ops"],"hr-checks":["p-audit","p-ops"],"hr-dsr":["p-ops"],"hr-pur":["p-ops"],"hr-send":["p-send"],"sa-count":["p-ops"],"sa-report":["p-report"],"sa-more":["p-summary"],"guide":["p-guide"]};
 const V2_ISS = {"sa-week":"week","sa-changed":"changed","sa-register":"register","sa-trail":"trail","sa-approve":"approve","sa-who":"who"};
-const V2_FOLDS = {"sm-last":["[data-carrycard]"],"sm-obs":["#obsbox"],"hr-checks":["#opsbox"],"hr-dsr":["#ops-dsr","#ops-online"],"hr-pur":["#ops-inv","#ops-pur"],"sa-count":["#ops-cnt"]};
+const V2_FOLDS = {"sm-last":["[data-carrycard]"],"sm-obs":["#obsbox"],"sa-obs":["#obsbox"],"hr-checks":["#opsbox"],"hr-dsr":["#ops-dsr","#ops-online"],"hr-pur":["#ops-inv","#ops-pur"],"sa-count":["#ops-cnt"]};
 const v2Home = () => role==="owner" ? "sa" : role==="super" ? "hr" : "sm";
 function v2Apply(){
   const on = v2On(); document.body.classList.toggle("v2", on); document.body.classList.toggle("roview", role==="viewer");
@@ -3522,6 +3551,7 @@ function v2Go(step, quiet){
   document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on", P.includes(p.id)));
   if(V2_ISS[step]){ ISSV.tab=V2_ISS[step]; ISSV.page=0; renderIssues(); }
   if(step==="sa-report") renderMgmt();
+  if(step==="sm-obs"||step==="sa-obs") renderObs();
   if(step==="sm-last"){ renderTasks.done=false; renderTasks(); }
   if(step==="sm-send"||step==="hr-send") renderSend();
   if(step==="hr-last"||step==="hr-checks") renderHrCarry();
@@ -3619,10 +3649,10 @@ function pvTabs(){ const scr=V2.screen, home=v2Home(), S=V2.step;
   const tab=(step,label)=>`<button type="button" class="pvtab" data-v2step="${step}" aria-selected="${S===step}">${esc(label)}</button>`;
   let h="", more=[];
   if(scr==="sm" || scr==="hr"){ const cnt = {"sm-last":()=>{ const c=liveCarry(); return ` (${c.filter(pvCarryOk).length}/${c.length})`; }, "sm-audit":()=>{ const ks=pvSmKeys(); return ` (${pvDone(ks)}/${ks.length})`; },
-      "hr-last":()=>{ const c=st.hrcarry||[]; return ` (${c.filter(pvHrOk).length}/${c.length})`; }, "hr-checks":()=>{ const ks=pvHrKeys(); return ` (${pvDone(ks)}/${ks.length})`; }}, short={"sm-obs":"Anything else"};
+      "hr-last":()=>{ const c=st.hrcarry||[]; return ` (${c.filter(pvHrOk).length}/${c.length})`; }, "hr-checks":()=>{ const ks=pvHrKeys(); return ` (${pvDone(ks)}/${ks.length})`; }}, short={"sm-obs":"Area manager's observations"};
     h = v2Steps(scr).map(([k,n,l])=>tab(k, `Step ${n} · ${short[k]||l}${cnt[k]?cnt[k]():""}`)).join(""); }
   else { const M=renderIssues.M, wi=M ? M.W.findIndex(x=>x.id===ISSV.wk) : -1;
-    h = tab("sa-week",`This week's issues${wi>=0?` (Week ${wi+1})`:""}`) + tab("sa-changed","What changed since week 1") + tab("sa-register","Issue register") + tab("sa-trail","Audit trail") + tab("sa-count","Stock count") + tab("sa-approve","Approve week") + tab("sa-who","Who does what");
+    h = tab("sa-week",`This week's issues${wi>=0?` (Week ${wi+1})`:""}`) + tab("sa-changed","What changed since week 1") + tab("sa-register","Issue register") + tab("sa-trail","Audit trail") + (isAvi() ? tab("sa-obs","My observations") + tab("sa-count","Stock count") : "") + tab("sa-approve","Approve week") + tab("sa-who","Who does what");
     more.push(["sa-report","Management report"],["sa-more","Settings & history"],["-"],["@sm","Store manager screen"],["@hr","HR/Ops screen"]); }
   if(scr!==home) more.unshift(["@"+home, `Back to ${home==="sa"?"super admin":home==="hr"?"HR/Ops":"store manager"}`],["-"]);
   else if(scr==="hr") more.push(["@sm","Store manager screen"],["sa-report","Management report"]);
@@ -3650,7 +3680,8 @@ function pvHead(){ const scr=V2.screen, L=lockInfo(), yr=(st.date||"").slice(0,4
 var PV_INTRO = {
   "sm-last":["Step 1 · Last week's actions","Every action you promised stays on this list, week after week, until you mark it Done with a comment and an after photo. Partly done and Not done still count as not done. Click an action to answer it."],
   "hr-last":["Step 1 · Last week's actions","Every action you promised (from a No answer or an action box) stays on this list, week after week, until you mark it Done with a comment and an after photo. Partly done and Not done still count as not done. Click an action to answer it."],
-  "sm-obs":["Step 3 · Anything else to fix","Things not covered by a check. Each one becomes an open issue."],
+  "sm-obs":["Step 3 · Area manager's observations","Things the area manager spotted that aren't on the checklist. Each one is a task for you: record the action taken."],
+  "sa-obs":["My observations","Record what you spot at the visit that isn't on the checklist. Each one becomes a task for the store manager. Flag it critical if it needs immediate attention."],
   "hr-dsr":["Step 3 · Daily sales record","Check the daily sales record for every day of the audit week, note any issues and add proof. Online orders for the week are below."],
   "sa-count":["Stock count spot check","Count a few high-value lines and compare with the system. Only super admins see this. Flag it critical if something needs immediate attention: it goes to the top of the issues and the report."],
   "hr-pur":["Step 4 · Purchases","Daily purchases from the store and Cash & Carry, the weekly total against the £25,000 budget."],
@@ -3685,7 +3716,7 @@ var pvKeyOf = key => { pvKeyOf.m = pvKeyOf.m || (()=>{ const m={}; ALLK().concat
 function pvFoot(){ const el=$("pvfoot"), S=V2.step; let h="";
   if(S==="sm-audit" || (S==="hr-checks" && !PV.hrops)){ const L=pvSecs(S==="hr-checks"), i=L.findIndex(x=>x.i===st.open);
     if(i>=0 && i<L.length-1) h=`<button type="button" class="pvnext" data-secjump="${L[i+1].i}" data-pvsec="1">Next section</button>`;
-    else h = S==="sm-audit" ? `<button type="button" class="pvnext" data-v2step="sm-obs">Next: anything else to fix</button>` : `<button type="button" class="pvnext" data-pvops="1">Next: operations checks</button>`; }
+    else h = S==="sm-audit" ? `<button type="button" class="pvnext" data-v2step="sm-obs">Next: area manager's observations</button>` : `<button type="button" class="pvnext" data-pvops="1">Next: operations checks</button>`; }
   else if(S==="hr-checks") h=`<button type="button" class="pvnext" data-v2step="hr-dsr">Next: daily sales record</button>`;
   else { const st2 = v2Steps(V2.screen).map(x=>x[0]), i=st2.indexOf(S); if(V2.screen!=="sa" && i>=0 && i<st2.length-1){ const nx=v2Steps(V2.screen)[i+1]; h=`<button type="button" class="pvnext" data-v2step="${nx[0]}">Next: ${esc(nx[2].toLowerCase())}</button>`; } }
   el.hidden=!h; if(el.innerHTML!==h) el.innerHTML=h; }
@@ -3729,7 +3760,7 @@ function pvCarryRow(x,i){ const sec = x.obs ? "Additional observations" : ((ITEM
       ${proofHtml(x)}
       <span class="needc" data-cneed="${i}"${m.length?"":" hidden"}>Still needed: ${m.join(" and ")}</span>
       <div class="saverow" data-sv="carry:${i}" hidden></div></div>`;
-  return pvRow("c:"+x.k, x.code, x.text, `${sec}${sec?" · ":""}${x.obs?"observation":"latest: "+latest.toLowerCase()} · open since ${wkOf(since)}${wks>=2?` · ${wks} weeks`:""}`, pvCarryChip(Object.assign({}, x, {weeks:wks}),ok), body); }
+  return pvRow("c:"+x.k, x.code, x.text, `${sec}${sec?" · ":""}${x.obs?"observation":"latest: "+latest.toLowerCase()} · open since ${wkOf(since)}${wks>=2?` · ${wks} weeks`:""}`, (H && H.I && critAt(H.I) ? pvChip("⚑ Critical","crit") : "") + pvCarryChip(Object.assign({}, x, {weeks:wks}),ok), body); }
 function pvHrRow(x,i){ const pk=x.k+"!h", m=markNeeds(x, pk, st), ok=pvHrOk(x);
   const H=issueAt(x.k), since=H ? H.first : (x.first||x.from), wks=H ? H.weeks : x.weeks, bp=H && H.trail.length ? H.trail[0] : x;
   const trail = H && H.trail.length ? histHtml(H.trail, wnOf) : `<ol>${x.action?`<li><b>${esc(fmtDate(x.from))} · Action agreed:</b> ${esc(x.action)}</li>`:`<li><b>${esc(fmtDate(x.from))} · Answered No</b>${x.note?`: ${esc(x.note)}`:""}</li>`}${x.first && x.first!==x.from?`<li><b>First raised:</b> ${esc(fmtDate(x.first))}</li>`:""}</ol>`;
@@ -3804,7 +3835,7 @@ document.addEventListener("click", e=>{
   const sj=e.target.closest("[data-secjump]"); if(sj){ const i=+sj.dataset.secjump, sec=$("sec"+i); if(st.open!==i){ const h=sec.querySelector(".sechead"); h && h.click(); } setTimeout(()=>{ sec.scrollIntoView({block:"start"}); window.scrollBy(0,-topH()-8); },60); return; }
   const fbb=e.target.closest("[data-fb]"); if(fbb){ if(!canEditNow()) return; st.fillBy = st.fillBy || {}; st.fillBy[fbb.dataset.fb] = fbb.dataset.v; save(); renderFillBy(); return; }
   const xp=e.target.closest("[data-xpri]"); if(xp){ const o=(st.extra||[]).find(x=>x.id===xp.dataset.xpri); if(o){ o.pri=xp.checked?"high":"normal"; save(); renderObs(); renderTasks.done=false; renderTasks(); renderFindings(); } return; }
-  const xb=e.target.closest("[data-xby]"); if(xb){ const o=(st.extra||[]).find(x=>x.id===xb.dataset.xby); if(o){ o.by=xb.dataset.v; save(); renderObs(); renderTasks.done=false; renderTasks(); renderFindings(); } return; }
+  const xb=e.target.closest("[data-xby]"); if(xb && obsEdit()){ const o=(st.extra||[]).find(x=>x.id===xb.dataset.xby); if(o){ o.by=xb.dataset.v; save(); renderObs(); renderTasks.done=false; renderTasks(); renderFindings(); } return; }
   const dl=e.target.closest("[data-doc]"); if(dl){ openDoc(dl.dataset.doc); return; }
   const rd=e.target.closest("[data-rdk]"); if(rd){ if(!canEditNow()) return; const k=rd.dataset.rdk; ((st.docs||{})[k]||[]).splice(+rd.dataset.rdi,1); save(); renderMedia(k); if(k.endsWith("!p")||k.endsWith("!t")){ renderTasks.done=false; renderTasks(); refreshFirst(); } toast("Document removed."); return; }
   const rm=e.target.closest("[data-rmk]");
@@ -3835,12 +3866,12 @@ document.addEventListener("click", e=>{
     return; }
   const jp=e.target.closest("[data-jump]");
   if(jp){ const tg=$(jp.dataset.jump); const f=tg && tg.closest(".fold"); if(f && !f.classList.contains("open")) openFold(f,true,false); tg.scrollIntoView({block:"start"}); window.scrollBy(0,-topH()); return; }
-  const xo=e.target.closest("[data-delobs]");
+  const xo=obsEdit() && e.target.closest("[data-delobs]");
   if(xo){ const oid=xo.dataset.delobs; st.extra=st.extra.filter(o=>o.id!==oid); delete st.photos["x."+oid]; delete st.act["x."+oid]; save(); renderObs(); renderTasks(); toast("Removed."); return; }
   const dp=e.target.closest("[data-delpur]");
   if(dp){ st.pur.rows.splice(+dp.dataset.delpur,1); save(); renderPur(false); renderKpiOut(); return; }
   const dc=e.target.closest("[data-delcnt]");
-  if(dc){ if(!OWNER()) return; st.pur.counts.splice(+dc.dataset.delcnt,1); save(); renderPur(false); return; }
+  if(dc){ if(!isAvi()) return; st.pur.counts.splice(+dc.dataset.delcnt,1); save(); renderPur(false); return; }
 });
 document.addEventListener("keydown", e=>{ if((e.key==="Enter"||e.key===" ") && e.target.classList && (e.target.classList.contains("foldhead")||e.target.classList.contains("sechead"))){ e.preventDefault(); e.target.click(); } });
 document.addEventListener("input", e=>{
@@ -3893,12 +3924,12 @@ if($("addpur")) $("addpur").addEventListener("click", ()=>{
   st.pur.rows.push({id:"r"+Date.now().toString(36)+Math.random().toString(36).slice(2,6), date:$("pd").value||st.date, sup:$("ps").value.trim(), cat:$("pc").value, ref:$("pr").value.trim(), amt:a});
   ["ps","pr","pa"].forEach(k=>$(k).value=""); save(); renderPur(false); renderKpiOut(); $("ps").focus(); toast("Purchase added.");
 });
-$("addcnt").addEventListener("click", ()=>{ if(!OWNER()) return;
+$("addcnt").addEventListener("click", ()=>{ if(!isAvi()) return;
   const line=$("sl").value.trim(); if(!line){ toast("Enter the product name."); $("sl").focus(); return; }
   st.pur.counts.push({id:"c"+Date.now().toString(36)+Math.random().toString(36).slice(2,6), line, sys:$("ss").value, cnt:$("sc").value, cost:$("su").value});
   ["sl","ss","sc","su"].forEach(k=>$(k).value=""); save(); renderPur(false); $("sl").focus();
 });
-$("addobs").addEventListener("click", ()=>{ const o={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5), text:"", by: role==="team" ? "sm" : "am", pri:"normal"}; st.extra.push(o); save(); renderObs(); const ta=$("xt"+kk("x."+o.id)); if(ta) ta.focus(); });
+$("addobs").addEventListener("click", ()=>{ if(!obsEdit()) return; const o={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5), text:"", by:"am", pri:"normal"}; st.extra.push(o); save(); renderObs(); const ta=$("xt"+kk("x."+o.id)); if(ta) ta.focus(); });
 $("copytasks").addEventListener("click", ()=>copyText(taskText(),"tasktext","Task list copied. Paste it into the team chat."));
 $("copy").addEventListener("click", ()=>copyText(report(),"reporttext","Report copied. Paste it into an email or chat."));
 
@@ -3963,9 +3994,9 @@ function flagHtml(k){ const f=(st.flags||{})[k], ed=canEditNow() && role!=="view
   const last = f && f.res ? `<span class="tiny flagdone">✓ Critical issue resolved by ${esc(f.res.by||"a super admin")}, ${esc(fmtWhen(f.res.at))}${f.res.note?`: ${esc(f.res.note)}`:""}</span>` : "";
   return `${ed ? `<button type="button" class="flagbtn" data-flag="${k}" title="Flag this as a critical issue that needs a super admin's immediate attention">⚑ Flag critical issue</button>` : ""}${last}`;
 }
-function renderFlag(k){ const el=$("fl"+kk(k)); if(el) el.innerHTML=k==="cnt"&&!OWNER()?"":flagHtml(k); const ck=$("ck"+kk(k)); if(ck) ck.classList.toggle("flagged", flagOpen((st.flags||{})[k])); renderFlagBanner(); queueLock(); queueMarks(); }
+function renderFlag(k){ const el=$("fl"+kk(k)); if(el) el.innerHTML=k==="cnt"&&!isAvi()?"":flagHtml(k); if(/^x\./.test(k)) try{ renderObs(); }catch(e){} const ck=$("ck"+kk(k)); if(ck) ck.classList.toggle("flagged", flagOpen((st.flags||{})[k])); renderFlagBanner(); queueLock(); queueMarks(); }
 function bannerFlags(){ const out=[];
-  const add=(sl,S)=>{ if(!S) return; Object.entries(S.flags||{}).forEach(([k,f])=>{ if(flagOpen(f) && !(gone(k,S) && !isAvi())) out.push({sl, k, f, date:S.date}); }); };
+  const add=(sl,S)=>{ if(!S) return; Object.entries(S.flags||{}).forEach(([k,f])=>{ if(flagOpen(f) && !(gone(k,S) && !isAvi())) out.push({sl, k, f, date:S.date, S}); }); };
   openSlots().forEach(sl=>add(sl, sl===slot ? st : (flagCache[sl] || lsGet(slotKey(sl)))));
   return out.sort((a,b)=>(a.f.at||0)-(b.f.at||0)); }
 function renderFlagBanner(){ const el=$("flagbanner"); if(!el) return;
@@ -3973,7 +4004,7 @@ function renderFlagBanner(){ const el=$("flagbanner"); if(!el) return;
   if(!L.length){ if(!el.hidden){ el.hidden=true; el.innerHTML=""; } return; }
   const n=L.length;
   const h=`<div class="fbhead"><span class="flagico" aria-hidden="true">⚑</span><div><b>${n} critical issue${n>1?"s":""} flagged: needs your immediate attention</b><span class="tiny">Raised by HR/Ops, the store manager or a super admin. Mark each one resolved once it's dealt with. A week can't be approved while one is open.</span></div></div>
-    <ul>${L.map(x=>{ const it=flagItem(x.k); return `<li><div><b>${esc(it.code)} ${esc(it.text)}</b> <span class="tiny muted">· ${esc(it.sec||"")} · week ${esc(wkRange(weekStart(x.date)))} · flagged by ${esc(x.f.by||"")}, ${esc(fmtWhen(x.f.at))}</span>${(x.f.why||"").trim()?`<div>${esc(x.f.why)}</div>`:`<div class="tiny muted">No details added yet.</div>`}</div>
+    <ul>${L.map(x=>{ const it=flagItem(x.k, x.S); return `<li><div><b>${esc(it.code)} ${esc(it.text)}</b> <span class="tiny muted">· ${esc(it.sec||"")} · week ${esc(wkRange(weekStart(x.date)))} · flagged by ${esc(x.f.by||"")}, ${esc(fmtWhen(x.f.at))}</span>${(x.f.why||"").trim()?`<div>${esc(x.f.why)}</div>`:`<div class="tiny muted">No details added yet.</div>`}</div>
       <div class="fbbtns"><button type="button" class="btn sm ghost" data-flaggo="${x.k}" data-fslot="${x.sl}">Open it</button>${x.sl===slot?`<button type="button" class="btn sm" data-flagres="${x.k}">Mark resolved</button>`:""}</div></li>`; }).join("")}</ul>`;
   if(el.innerHTML!==h) el.innerHTML=h; el.hidden=false; }
 // Other open weeks: read their flags from the database now and then, so a flag raised on any week shows up.
@@ -3986,6 +4017,8 @@ function blockIfFlags(){ const n=Object.values(st.flags||{}).filter(flagOpen).le
   const b=$("flagbanner"); if(b && !b.hidden){ b.scrollIntoView({block:"start"}); window.scrollBy(0,-topH()); } return true; }
 async function goFlag(k, sl){
   if(sl && sl!==slot) await switchSlot(sl);
+  if(/^x\./.test(k)){ const id=k.slice(2); if(document.body.classList.contains("v2")){ if(isAvi()){ V2.screen="sa"; v2Go("sa-obs"); } else { V2.screen="sm"; v2Go("sm-obs"); } } else { const b=document.querySelector('.tab[data-tab="audit"]'); if(b) b.click(); const f=$("obsbox"); if(f && !f.classList.contains("open")) openFold(f,true,false); }
+    setTimeout(()=>{ const x=$("obc"+id); if(x) x.scrollIntoView({block:"center"}); },120); return; }
   if(k==="cnt"){ if(document.body.classList.contains("v2")){ V2.screen="sa"; v2Go("sa-count"); } else { const b=document.querySelector('.tab[data-tab="ops"]'); if(b) b.click(); const f=$("ops-cnt"); if(f && !f.classList.contains("open")) openFold(f,true,false); }
     setTimeout(()=>{ const x=$("ops-cnt"); if(x){ x.scrollIntoView({block:"center"}); const t=x.querySelector("[data-flagwhy]"); if(t) t.focus({preventScroll:true}); } },80); return; }
   const tab=k.startsWith("o.")?"ops":"audit"; if(document.body.classList.contains("v2")) goTab(CHECKK(k)?"hrchecks":"smaudit"); else document.querySelector(`.tab[data-tab="${tab}"]`).click();
