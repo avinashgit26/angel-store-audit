@@ -3292,9 +3292,9 @@ const weeksBetween = (a,b) => Math.max(0, Math.round((new Date(weekStart(b)+"T12
 const photoSrcOf = p => p && (p.data || (/^sb:/.test(p.id||"") ? photoUrl(p.id) : p.id ? "/_blob/"+p.id : ""));
 function issueWeeks(){
   const m={};
-  weeks.filter(w=>w.approved||w.submitted).forEach(w=>{ try{ m[w.id]={id:w.id, S:normalize(Object.assign(blank(), JSON.parse(w.json))), approved:true, w}; }catch(e){} });
+  weeks.filter(w=>w.approved||w.submitted).forEach(w=>{ try{ m[w.id]={id:w.id, S:normalize(Object.assign(blank(), smJoin(JSON.parse(w.json), SMP && SMP.weeks[w.id]))), approved:true, w}; }catch(e){} });
   openSlots().forEach(sl=>{ const L0=lsGet(slotKey(sl)), H0=HIST[sl] && HIST[sl].date===slotDate(sl) ? HIST[sl] : null; const S0 = sl===slot ? st : (H0 && (!L0 || (H0.updatedAt||0) > (L0.updatedAt||0)) ? H0 : L0); if(!S0 || !S0.date) return; const ap=m[S0.date];
-    m[S0.date]={id:S0.date, S:normalize(Object.assign(blank(), JSON.parse(JSON.stringify(S0)))), approved:!!ap, w:ap&&ap.w, slot:sl}; });
+    m[S0.date]={id:S0.date, S:normalize(Object.assign(blank(), smJoin(JSON.parse(JSON.stringify(S0)), SMP && SMP.drafts[sl]))), approved:!!ap, w:ap&&ap.w, slot:sl}; });
   return Object.values(m).filter(x=>weekStart(x.id)>=BASE_FROM).sort((a,b)=>a.id<b.id?-1:1);
 }
 function raisedIn(S){
@@ -3321,7 +3321,7 @@ const critFirst = wk => (a,b) => critAt(b,wk)-critAt(a,wk);
 // (a later good score or a Yes no longer closes it). The line shows the latest score and every week's comments and photos.
 const scoreLab = v => typeof v==="number" ? "Scored "+v : v==="na" ? "Scored N/A" : v==="no" ? "Answered No" : v==="yes" ? "Answered Yes" : "";
 function issueModel(){
-  const key = weeks.map(w=>w.id+":"+(w.savedAt||0)+(w.approved||w.submitted?"a":"")).join()+"|"+openSlots().map(sl=>{ const S0 = sl===slot ? st : (HIST[sl]||lsGet(slotKey(sl))||{}); return sl+":"+(S0.date||"")+":"+(S0.updatedAt||0); }).join()+"|"+slot+"|"+role;
+  const key = weeks.map(w=>w.id+":"+(w.savedAt||0)+(w.approved||w.submitted?"a":"")).join()+"|"+openSlots().map(sl=>{ const S0 = sl===slot ? st : (HIST[sl]||lsGet(slotKey(sl))||{}); return sl+":"+(S0.date||"")+":"+(S0.updatedAt||0); }).join()+"|"+slot+"|"+role+"|"+(SMP?SMP.at:0);
   if(issueModel.c && issueModel.c.key===key) return issueModel.c.M;
   const W=issueWeeks(), open={}, all=[];
   W.forEach(x=>{ const S=x.S, P=S.photos||{}, D=S.docs||{}, raised=raisedIn(S), marks={};
@@ -3383,13 +3383,14 @@ function issActions(I){ const ci=(st.carry||[]).findIndex(c=>c.k===I.k), hi=(st.
   if(I.flagOnly) return `<span class="tiny muted">Raised by a critical flag: it closes when a super admin marks the flag resolved.</span>`;
   return `<span class="tiny muted">Marked on next week's list.</span>`; }
 const ISS_TABS = [["week","This week's issues"],["changed","What changed since week 1"],["register","Issue register"],["trail","Audit trail"],["approve","Approve week"],["who","Who does what"]];
-function renderIssues(){ const el=$("issbody"); if(!el || !(OWNER() || SAVIEW())) return; const M=issueModel(); renderIssues.M=M;
+function renderIssues(){ const el=$("issbody"); if(!el || !(OWNER() || SAVIEW())) return;
+  if(role==="team" && !SMP && !renderIssues.ld){ renderIssues.ld=true; loadSMP().then(()=>{ renderIssues.ld=false; if(SMP){ renderIssues(); try{ pvRender(); }catch(e){} } }); } const M=issueModel(); renderIssues.M=M;
   if(!M.W.length){ el.innerHTML=`<div class="empty muted">No weeks from ${fmtDate(BASE_FROM)} onwards yet.</div>`; return; }
   if(!M.W.some(x=>x.id===ISSV.wk)) ISSV.wk = (M.W.find(x=>x.slot===slot)||M.W[M.W.length-1]).id;
   const Wx=M.W.find(x=>x.id===ISSV.wk), wi=M.W.indexOf(Wx), base=M.W[0];
   $("isswk").innerHTML = M.W.map((x,i)=>`<option value="${x.id}"${x.id===ISSV.wk?" selected":""}>Week ${i+1}: ${esc(wkOf(x.id))}${i===0?" (base week)":""}${x.approved?"":" · awaiting approval"}</option>`).join("");
   $("isstabs").innerHTML = ISS_TABS.map(([k,l])=>`<button type="button" role="tab" data-isstab="${k}" aria-selected="${ISSV.tab===k}">${k==="week"?`Week ${wi+1} issues`:l}</button>`).join("");
-  const ctx={wk:Wx.id, editable: Wx.slot===slot && canEditNow()};
+  const ctx={wk:Wx.id, editable: Wx.slot===slot && canEditNow() && OWNER()};
   const atOpen = I => I.opened<=Wx.id && (!I.closed || I.closed>Wx.id);
   let h="";
   if(ISSV.tab==="week" && document.body.classList.contains("v2")){ h = pvIssWeek(M, Wx, ctx, atOpen); }
@@ -3426,7 +3427,7 @@ function renderIssues(){ const el=$("issbody"); if(!el || !(OWNER() || SAVIEW())
       <div class="issgrp"><h3>Closed issues: when raised, when closed, how long open</h3>${cl.length?`<div class="tablewrap"><table><thead><tr><th>Item</th><th>Who</th><th>Raised</th><th>Closed</th><th class="r">Weeks open</th></tr></thead><tbody>${cl.map(I=>`<tr><td><b class="num">${esc(I.code)}</b> ${esc(I.text)}</td><td>${esc(I.who)}</td><td>${esc(wkOf(I.opened))}</td><td>${esc(wkOf(I.closed))}<br><span class="tiny muted">${esc(I.how)}</span></td><td class="r num">${I.weeksOpen}</td></tr>`).join("")}</tbody></table></div>`:'<div class="tiny muted">None closed yet.</div>'}</div>
       <div class="issgrp"><h3>Who changed what, ${esc(wkOf(Wx.id))}</h3>${lr.length?lr.slice(0,120).map(r=>`<div class="logrow"><div class="loghead"><b>${esc(r.actor||"Unknown")}</b> <span class="tiny muted">${esc(fmtWhen(r.at))}</span></div><ul class="listplain">${(r.what||[]).map(w=>`<li>${esc(w)}</li>`).join("")}</ul></div>`).join(""):'<div class="tiny muted">No changes recorded for this week yet. The full change history is also on the Summary tab.</div>'}</div>`;
   } else if(ISSV.tab==="approve"){
-    const ok=Wx.approved, miss=Wx.slot===slot ? (revOn() ? missingAll() : missingComments().length) : 0;
+    const ok=Wx.approved, miss=Wx.slot===slot && role!=="team" ? (revOn() ? missingAll() : missingComments().length) : 0;
     h = `<div class="card stack"><div><b>${esc(wkOf(Wx.id))}</b> <span class="pill ${ok?"r-good":"r-ni"}">${ok?"Approved":"Awaiting approval"}</span></div>
       <div>Store manager score: <b>${auditCalc(Wx.S).total.toFixed(1)}</b> out of 100. Issues open: <b>${M.all.filter(atOpen).length}</b>. ${Wx.slot===slot && miss?`<span class="needc">${miss} item${miss===1?"":"s"} still needed before approval.</span>`:""}</div>
       ${!OWNER() ? `<div class="tiny muted">View only: ${ok?"approved by a super admin.":"a super admin approves this week."}</div>` : Wx.slot==="draft" && Wx.slot===slot ? `<div class="rowbtns"><button type="button" class="btn ghost" data-v2act="approve">Approve this week (keep working on it)</button><button type="button" class="btn" data-v2act="next">Approve, finish visit and start next week</button></div>` : Wx.slot ? `<div class="rowbtns"><button type="button" class="btn" data-issgo="${esc(Wx.slot)}">${Wx.slot==="draft"?"Open this week to approve it":"Open this week"}</button></div><div class="tiny muted">${Wx.slot==="draft"?"":"Weeks are approved in order: approve the earlier week first."}</div>` : `<div class="tiny muted">This week is already approved.</div>`}</div>`;
@@ -3504,7 +3505,7 @@ function issueReport(){ const M=renderIssues.M || issueModel(); const Wx=M.W.fin
       : k==="sm" ? sec("Store manager: this week's issues", thisWk.filter(smOnly), "Every check scored 0 to 3 this week, whether new or carried from earlier weeks. Each shows the week it was first raised and its full history.") + sec("Store manager: all unclosed issues, with history", allOpen.filter(smOnly), "Every issue still open, one line per check, open from the week it was first raised. Each shows the latest answer and every week's comments and photos.") + sec("Store manager: closed this week", closed.filter(smOnly))
       : sec("HR/Ops: this week's issues", thisWk.filter(hrOnly), "Every check answered No this week and every action agreed, whether new or carried from earlier weeks. Each shows the week it was first raised and its full history.") + sec("HR/Ops: all unclosed issues, with history", allOpen.filter(hrOnly), "Every issue still open, one line per check, open from the week it was first raised. Each shows the latest answer and every week's comments and photos.") + sec("HR/Ops: closed this week", closed.filter(hrOnly)) + hrSec)).join("")}
     <script>window.onload=()=>setTimeout(()=>window.print(),800)<\/script></body></html>`;
-  const w=window.open("", "_blank"); if(w){ w.document.open(); w.document.write(html); w.document.close(); toast("Report opened. Choose Save as PDF to download it."); return; }
+  const w=issueReport.win || window.open("", "_blank"); issueReport.win=null; if(w){ w.document.open(); w.document.write(html); w.document.close(); toast("Report opened. Choose Save as PDF to download it."); return; }
   const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([html],{type:"text/html"})); a.download=`angel-weekly-report-${Wx.id}.html`; document.body.appendChild(a); a.click(); a.remove(); toast("Report downloaded. Open it and print to PDF.");
 }
 document.addEventListener("click", e=>{ const t=e.target;
@@ -3545,7 +3546,13 @@ const V2_ISS = {"sa-week":"week","sa-changed":"changed","sa-register":"register"
 const V2_FOLDS = {"sm-last":["[data-carrycard]"],"sm-obs":["#obsbox"],"sa-obs":["#obsbox"],"hr-checks":["#opsbox"],"hr-dsr":["#ops-dsr","#ops-online"],"hr-pur":["#ops-inv","#ops-pur"],"sa-count":["#ops-cnt"]};
 const v2Home = () => role==="owner" ? "sa" : role==="super" ? "hr" : "sm";
 // Avi, 7 Dec 2026: the HR/Ops login can also open the super admin screens, view only (same tabs as Yathu; no approving, edit window or settings).
-const SAVIEW = () => role==="super";
+// Avi, 7 Dec 2026 (18:50): the store manager login too, with everything in them (sales, HR/Ops, stock count). The public link never.
+const SAVIEW = () => role==="super" || role==="team";
+// The store manager's own copy has no private parts; for the view-only screens and the report they are read separately
+// (SMP, memory only) and joined into read-only copies of each week in issueWeeks().
+var SMP = null;
+async function loadSMP(){ if(role!=="team" || !window.AUTH || !AUTH.smPrivate) return; try{ const p=await AUTH.smPrivate(); if(p){ SMP=p; SMP.at=Date.now(); } }catch(e){} }
+const smJoin = (S, priv) => (role==="team" && priv && window.AUTH && AUTH.joinState) ? AUTH.joinState(S, priv) : S;
 function v2Apply(){
   const on = v2On(); document.body.classList.toggle("v2", on); document.body.classList.toggle("roview", role==="viewer");
   const back=$("t-v2"); if(back) back.hidden = on || !role || role==="viewer" || role==="loading";
@@ -3584,7 +3591,7 @@ function v2Render(){ const el=$("v2tabs"); if(!el) return; if(!document.body.cla
   let h = "";
   if(scr!==home) h += `<button type="button" class="v2tab v2back" data-v2screen="${home}">‹ Back to ${home==="sa"?"super admin":home==="hr"?"HR/Ops":"store manager"}</button>`;
   h += v2Steps(scr).map(([k,n,l])=>`<button type="button" class="v2tab" data-v2step="${k}" aria-selected="${V2.step===k}">${n?`<b class="v2n">${n}</b>`:""}<span>${esc(l)}</span>${k==="sm-last"?`<span class="badge soft">${liveCarry().length||""}</span>`:k==="hr-last"&&(st.hrcarry||[]).length?`<span class="badge soft">${st.hrcarry.length}</span>`:""}</button>${V2.step===k && (k==="sm-audit"||k==="hr-checks") ? v2SecList() : ""}`).join("");
-  if(scr==="sa"){ h += `<div class="v2sep">Open a screen</div><button type="button" class="v2tab" data-v2screen="sm">Store manager screen</button><button type="button" class="v2tab" data-v2screen="hr">HR/Ops screen</button>`; }
+  if(scr==="sa" && OWNER()){ h += `<div class="v2sep">Open a screen</div><button type="button" class="v2tab" data-v2screen="sm">Store manager screen</button><button type="button" class="v2tab" data-v2screen="hr">HR/Ops screen</button>`; }
   else if(scr==="hr" && home==="hr"){ h += `<div class="v2sep">Also</div><button type="button" class="v2tab" data-v2screen="sm">Store manager screen</button><button type="button" class="v2tab" data-v2step="sa-report">Management report</button>`; }
   h += `<div class="v2sep"></div><button type="button" class="v2tab" data-v2step="guide" aria-selected="${V2.step==="guide"}">How it works</button><button type="button" class="v2tab v2classic" id="v2classic">Classic view</button>`;
   if(el.innerHTML!==h) el.innerHTML=h;
@@ -3669,7 +3676,7 @@ function pvTabs(){ const scr=V2.screen, home=v2Home(), S=V2.step;
     more.push(["sa-report","Management report"]); if(OWNER()) more.push(["sa-more","Settings & history"]); more.push(["-"],["@sm","Store manager screen"]); if(OWNER()) more.push(["@hr","HR/Ops screen"]); }
   if(scr!==home) more.unshift(["@"+home, `Back to ${home==="sa"?"super admin":home==="hr"?"HR/Ops":"store manager"}`],["-"]);
   else if(scr==="hr") more.push(["@sm","Store manager screen"],["sa-report","Management report"]);
-  if(home==="hr" && scr!=="sa") more.push(["@sa","Super admin screen (view only)"]);
+  if((home==="hr" || (home==="sm" && role==="team")) && scr!=="sa") more.push(["@sa","Super admin screen (view only)"]);
   if(more.length) more.push(["-"]); more.push(["guide","How it works"],["#classic","Classic view"]);
   const sel = more.some(([k])=>k===S);
   const items = more.map(([k,l])=>k==="-" ? "<hr>" : k==="#classic" ? `<button type="button" id="v2classic">${esc(l)}</button>` : k[0]==="@" ? `<button type="button" data-v2screen="${k.slice(1)}">${esc(l)}</button>` : `<button type="button" data-v2step="${k}">${esc(l)}</button>`).join("");
@@ -3687,7 +3694,7 @@ function pvHead(){ const scr=V2.screen, L=lockInfo(), yr=(st.date||"").slice(0,4
   else { sub = `Week ${wkRange(weekStart(st.date))}${/\d{4}/.test(wkRange(weekStart(st.date)))?"":" "+yr} · ${role==="viewer" ? "view only" : L.phase==="open" ? "you can edit until "+fmtWhen(L.t1) : "editing closed "+fmtWhen(L.t1)+(OWNER()?" (super admins can still edit)":"")}`;
     const [a,b]=pvStatus(); right = pvSlotSelect() + pvChip(a,b);
     // Avi, 7 Dec 2026: the HR/Ops login gets the same report download as the super admin, for the week on screen.
-    if(scr==="hr" && role==="super") right += `<button type="button" class="pvbtn" id="pvreport">Download report</button>`; }
+    if((scr==="hr" && role==="super") || (scr==="sm" && role==="team")) right += `<button type="button" class="pvbtn" id="pvreport">Download report</button>`; }
   right += role==="viewer" ? `<button type="button" class="pvbtn" id="pvsignin">Sign in</button><button type="button" class="pvlink" id="pvsmbtn">Store manager</button>` : `<button type="button" class="pvlink" id="pvswitch">Switch login</button>`;
   const set=(id,v,html)=>{ const e=$(id); if(!e) return; if(html){ if(e.innerHTML!==v) e.innerHTML=v; } else if(e.textContent!==v) e.textContent=v; };
   set("pvtitle",T); set("pvsub",sub);
@@ -3796,7 +3803,8 @@ document.addEventListener("click", e=>{ const t=e.target;
   if(t.closest("#pvswitch")){ const b=$("signout"); if(b) b.click(); return; }
   if(t.closest("#pvsignin")){ const b=$("signin"); if(b) b.click(); return; }
   if(t.closest("#pvsmbtn")){ const b=$("smbtn"); if(b) b.click(); return; }
-  if(t.closest("#pvreport")){ if(!OWNER() && V2.screen!=="sa") ISSV.wk=st.date; const b=$("issreport"); if(b) b.click(); return; }
+  if(t.closest("#pvreport")){ if(!OWNER() && V2.screen!=="sa") ISSV.wk=st.date; const go=()=>{ const b=$("issreport"); if(b) b.click(); };
+    if(role==="team"){ const w=window.open("", "_blank"); loadSMP().then(()=>{ issueReport.win=w; go(); }); return; } go(); return; }
   const ps=t.closest("[data-pvsec]"); if(ps){ PV.hrops=false; setTimeout(pvRender,90); }
   if(t.closest("[data-pvops]")){ PV.hrops=true; const f=$("opsbox"); if(f) setFold(f,true); pvRender(); window.scrollTo(0,0); return; }
   if(t.closest("[data-pvvisit]")){ const v=$("visitcard"); if(v){ v.scrollIntoView({block:"start"}); } return; }

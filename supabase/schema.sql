@@ -240,6 +240,11 @@ create policy config_private_read  on public.config_private for select using (pu
 create policy config_private_write on public.config_private for all using (public.is_super()) with check (public.is_super());
 
 create policy audit_log_read on public.audit_log for select using (public.is_member());
+-- 7 Dec 2026 (Avi): the store manager (PIN) can read the private parts and the change history, for the view-only
+-- super admin screens and the report. Read only; the public link still gets nothing.
+create policy weeks_private_sm_read  on public.weeks_private  for select using (public.my_role() = 'sm');
+create policy drafts_private_sm_read on public.drafts_private for select using (public.my_role() = 'sm');
+create policy audit_log_sm_read      on public.audit_log      for select using (public.my_role() = 'sm');
 -- sm_settings and sm_sessions have no policies: only the functions above can touch them.
 
 -- ---------------------------------------------------------------- API access
