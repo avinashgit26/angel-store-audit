@@ -2431,7 +2431,8 @@ function carryOrder(){ return st.carry.map((x,i)=>i).filter(i=>carryOn() && !UNS
 let firstShown=false;
 function firstCheck(force){
   const pend=carryOrder().filter(i=>isTop(st.carry[i]) && !st.carry[i].status);
-  if(!force && (firstShown || !SUPER() || !pend.length)) return;
+  // Avi, 7 Dec 2026: no automatic pop-up for super admins (it still opens if asked for).
+  if(!force && (firstShown || !SUPER() || OWNER() || !pend.length)) return;
   firstShown=true;
   const list = force ? carryOrder().filter(i=>isTop(st.carry[i])) : pend;
   if(!list.length){ toast("No priority tasks from last visit."); return; }
