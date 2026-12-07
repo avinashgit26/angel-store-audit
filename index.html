@@ -558,6 +558,7 @@ body:not([data-role="super"]) #ops-cnt,body:not([data-role="super"]) [data-jump=
 body.v2[data-step="sa-count"] #p-ops > :not(#ops-cnt){display:none!important}
 .chip.pv-crit,.pill.crit{background:var(--bad);color:#fff}
 .issrow.crit{border-left:4px solid var(--bad)}
+.issside{display:flex;gap:6px;margin:4px 0 12px;flex-wrap:wrap}.issside button{border:1px solid var(--line);background:#fff;color:inherit;border-radius:999px;padding:8px 16px;font:inherit;font-weight:600;cursor:pointer}.issside button[aria-selected="true"]{background:#14228a;border-color:#14228a;color:#fff}.issside .num{opacity:.8;font-weight:500;margin-left:4px}
 .sendrows{display:flex;flex-direction:column}
 .sendrow{display:flex;justify-content:space-between;gap:10px;padding:12px 4px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;font:inherit;color:inherit;cursor:pointer}
 .sendrow b.good{color:var(--good)}.sendrow b.bad{color:var(--bad)}
@@ -1250,13 +1251,13 @@ body:not([data-role]) .panel{visibility:hidden}
 <script src="js/backend.js?v=f64035dd14"></script>
 <script>
 const SECTIONS = [
- {n:"Sales & revenue performance",w:10,c:["Weekly sales target achieved, compared with actual sales","Sales compared with previous week and same week last year","Sales by all retail categories reviewed","Commission income reported separately from shop sales","Average transaction value and transaction count reviewed","Top-selling and underperforming products identified","Peak-hour and overnight sales performance reviewed","Actions agreed to improve next week's sales"],ord:[0,1,2,7,3,4,5,6]},
+ {n:"Sales & revenue performance",w:10,c:["Weekly sales target achieved, compared with actual sales","Sales compared with previous week and same week last year","Weekly sales by all retail categories reviewed and action taken","Commission income reported separately from shop sales","Average transaction value and transaction count reviewed","Top-selling and underperforming products identified","Peak-hour and overnight sales performance reviewed","Actions agreed to improve next week's sales"],ord:[0,1,2,7,3,4,5,6]},
  {n:"Profitability & margins",w:8,c:["Gross profit and gross margin reviewed by category","Supplier cost prices and pack quantities verified","VAT-exclusive sales and costs used where applicable","Low-margin and loss-making products identified","Supplier price increases reviewed and retail prices adjusted","Discounts, markdowns and promotions checked for profitability","Shrinkage and operating costs reviewed"],ord:[0,1,4,2,3,5,6]},
  {n:"Stock availability & replenishment",w:10,c:["Priority and core-range lines on shelf (gap walk against core list)","Out-of-stock rate for priority products recorded","Shelf gaps reported and actioned the same shift","Stockroom organised, labelled and rotated first-in, first-out","Supplier orders placed on schedule","Deliveries checked against invoices for quantity, price and damage","Fresh, chilled and frozen availability maintained through the day","Overnight replenishment completed before morning trade","Overstocks and slow-moving lines identified and actioned"]},
  {n:"Stock loss, wastage & expiry",w:8,c:["No out-of-date stock on shelves, fridges or freezers","Short-dated stock reduced in line with markdown policy","All wastage recorded with a reason","Weekly wastage £ and % reviewed against target","Known shrinkage (theft, damage) recorded","Stock adjustments authorised and explained","Spot count of high-value lines matches system stock","Supplier credits and returns claimed"]},
  {n:"Store cleanliness & hygiene",w:9,c:["Entrance and shop floor clean, dry and free of litter","Shelves and fixtures clean and dust-free","Fridges and freezers clean, no ice build-up","Produce area clean, damaged produce removed","Stockroom clean with no sign of pests","Staff toilets and welfare areas clean","Cleaning schedule completed and signed","Bins emptied, waste area tidy and secure","Pest control visits and reports up to date"]},
  {n:"Merchandising & presentation",w:7,c:["Shelves faced up and fronted","Products in their agreed location / planogram","Promotions on gondola ends and agreed display points","Seasonal and festival ranges displayed on time","Shelf-edge label present for every line","Aisles clear of cages, boxes and trip hazards","Signage clear, current and undamaged","Shopfront and windows clean and presentable"]},
- {n:"Customer service & experience",w:8,c:["Customers greeted and acknowledged","Queue times acceptable, extra till opened when needed","Staff can locate products and advise on specialist items","Complaints logged and resolved","Customer product requests recorded and reviewed","Online reviews checked and responded to","Staff in uniform with name badges","Assistance offered to customers who need it"]},
+ {n:"Customer service & experience",w:8,c:["Customers greeted and acknowledged","Queue times acceptable, extra till opened when needed","Staff can locate products and advise on specialist items","Complaints logged and resolved","Customer product requests recorded and reviewed","Online reviews checked and responded to","Staff in uniform with name badges","Assistance offered to customers who need it","Shift task lists allocated and completed","Conduct standards followed (breaks, phone use)"]},
  {n:"Staff performance & productivity",w:7,c:["Rota matches trading pattern, peaks covered","Labour cost % reviewed against target","Attendance, lateness and absence recorded","Staff trained for their role (age-restricted sales, food hygiene, tills)","Shift task lists allocated and completed","Shift handovers documented across the 24-hour cycle","Personnel files and right-to-work checks complete","Conduct standards followed (breaks, phone use)"]},
  {n:"Cash, tills & commission services",w:7,c:["Tills reconciled daily and shift close reports signed (Z-reads, cash count), cash variances within tolerance and explained","Cash variances within tolerance","Safe count matches records","Cash banked on time with records kept","Till lifts done and till cash limits observed","Refunds, voids and no-sales reviewed and authorised","Payzone, lottery, bus pass and phone services reconciled to provider statements","Commission earned recorded separately from transaction value","Card terminal settlements match till reports"]},
  {n:"Food safety & legal compliance",w:8,c:["Fridge and freezer temperatures recorded twice daily and in range","Allergen information available and labelling compliant","Food hygiene rating displayed, previous inspection actions closed","Challenge 25 signage displayed and refusals log kept","Premises licence displayed, licence conditions met","Tobacco and vape display and sales rules followed","Fire exits clear, extinguishers in date, alarm tests logged","First aid kit, accident book and risk assessments current"]},
@@ -1471,7 +1472,7 @@ function diffSummary(a,b){
     else if(y && y.res && !(x && x.res)) out.push(`Resolved the critical issue on ${lab(k)}`);
     else if(y && (x.why||"")!==(y.why||"")) out.push(`Critical issue details on ${lab(k)}`); });
   if(!same((a.extra||[]).map(o=>o.text),(b.extra||[]).map(o=>o.text))) out.push("Additional observations updated");
-  const kpiNames={}; Object.values(FIG).forEach(f=>(f.fields||[]).forEach(([fk,l])=>kpiNames[fk]=(typeof l==="function"?l():l).replace(/ \(.*\)$/,"")));
+  const kpiNames={}; Object.values(FIG).forEach(f=>(f.fields||[]).concat(f.oldFields||[]).forEach(([fk,l])=>kpiNames[fk]=(typeof l==="function"?l():l).replace(/ \(.*\)$/,"")));
   keys(a.kpi,b.kpi).forEach(k=>{ if((a.kpi||{})[k]!==(b.kpi||{})[k]) out.push(`${kpiNames[k]||k}: ${(b.kpi||{})[k]||"cleared"}`.slice(0,90)); });
   (b.carry||[]).forEach((c,i)=>{ const o=(a.carry||[])[i]; if(o && o.k===c.k){ if(o.status!==c.status) out.push(`Last visit's task ${c.code}: ${({done:"done",part:"partly done",not:"not done"})[c.status]||"unmarked"}`); else if(o.comment!==c.comment) out.push(`Comment on last visit's task ${c.code}`); } });
   (b.hrcarry||[]).forEach(c=>{ const o=(a.hrcarry||[]).find(x=>x.k===c.k); if(!o) return; if(o.status!==c.status) out.push(`Last week's HR/Ops action ${c.code}: ${({done:"done",part:"partly done",not:"not done"})[c.status]||"unmarked"}`); else if(o.comment!==c.comment) out.push(`Comment on last week's HR/Ops action ${c.code}`); });
@@ -1850,7 +1851,8 @@ const hasInput = (k,S=st) => { const a=(S.act||{})[k]||{}, L=(o,x)=>((o||{})[x]|
     || L(S.photos,k) || L(S.photos,k+"!t") || L(S.docs,k) || L(S.docs,k+"!t") || !!(S.flags||{})[k]; };
 const cleanOn = (S=st) => !S || !S.date || weekStart(S.date) >= CLEAN_FROM;
 // Operations checks added later only apply from the week they were added.
-const OPS_FROM = {"o.18":"2026-11-30","o.19":"2026-11-30"};
+// 6.8 and 6.9 (Avi, 7 Dec 2026): the store manager also scores HR/Ops checks 8.2 and 8.4 (keys 7.4 and 7.7), from the week of 7 Dec.
+const OPS_FROM = {"o.18":"2026-11-30","o.19":"2026-11-30","6.8":"2026-12-07","6.9":"2026-12-07"};
 const gone = (k,S=st) => (RETIRED[k]!==undefined && cleanOn(S)) || (OPS_FROM[k]!==undefined && !!(S||{}).date && weekStart(S.date) < OPS_FROM[k]);
 // Avi's own sign-in only (compared as a short hash so the address isn't written in this public page). Display only.
 const isAvi = () => { try{ const t=String((window.AUTH && AUTH.me && AUTH.me.email)||"").trim().toLowerCase(); let h=5381; for(let i=0;i<t.length;i++) h=((h<<5)+h+t.charCodeAt(i))|0; return (h>>>0).toString(36)+t.length.toString(36)==="1ov9of1q"; }catch(e){ return false; } };
@@ -1904,11 +1906,14 @@ const FIG = {
      return {text:`ATV £${atv.toFixed(2)} from ${tx} transactions`+extra, score:sc}; }},
  "0.5": {fields:[["top","Top-selling products (list)","t"],["under","Underperforming products (list)","t"]],
    guide:[[4,"Top and bottom 10 listed with an action for each"],[3,"Lists made, actions for most"],[2,"Lists made, no actions"],[1,"Only a few products named"],[0,"Not done"]]},
- "0.6": {help:"Enter the average sales a day for each shift this week. Attach the full day-by-day breakdown for the 7 days as proof.", proof:"Upload the day-by-day breakdown for the 7 days",
-   fields:[["peak","Peak-hour sales in the audit week (£)"],["overnight","Overnight sales in the audit week, 10pm to 6am (£)"],["shday","Average sales a day: day shift, 6am to 6pm (£)"],["sheve","Average sales a day: evening shift, 6pm to 10pm (£)"],["shnight","Average sales a day: overnight shift, 10pm to 6am (£)"]],
-   formula:"Overnight share = overnight sales ÷ audit week sales × 100",
+ "0.6": {help:"Enter this week's sales for each of the three shifts. Attach the full day-by-day breakdown for the 7 days as proof.", proof:"Upload the day-by-day breakdown for the 7 days",
+   // Avi, 7 Dec 2026: three boxes only. The earlier boxes still show in a week that has figures in them, so nothing entered is hidden or lost.
+   fields:[["shmorn","Morning, 7am to 3pm: sales in the audit week (£)"],["shaft","Afternoon, 3pm to 10pm: sales in the audit week (£)"],["shovn","Overnight, 10pm to 7am: sales in the audit week (£)"]],
+   oldFields:[["peak","Peak-hour sales in the audit week (£) (earlier box, kept)"],["overnight","Overnight sales, 10pm to 6am (£) (earlier box, kept)"],["shday","Average sales a day: day shift, 6am to 6pm (£) (earlier box, kept)"],["sheve","Average sales a day: evening shift, 6pm to 10pm (£) (earlier box, kept)"],["shnight","Average sales a day: overnight shift, 10pm to 6am (£) (earlier box, kept)"]],
+   formula:"Share of the week = shift sales ÷ audit week sales × 100",
    guide:[[4,"Both reviewed, staffing matched to busy hours"],[3,"Both reviewed"],[2,"Only one reviewed"],[1,"Looked at but no figures"],[0,"Not reviewed"]],
-   calc(){ const s=kn("sales"), o=kn("overnight"), pk=kn("peak"); if(!s||(o===null&&pk===null)) return null; const t=[]; if(o!==null) t.push(`Overnight ${pc1(o/s)} of sales`); if(pk!==null) t.push(`peak hours ${pc1(pk/s)} of sales`); return {text:t.join(", ")}; }},
+   calc(){ const s=kn("sales"), L=[["Morning",kn("shmorn")],["afternoon",kn("shaft")],["overnight",kn("shovn")]].filter(x=>x[1]!==null); if(!L.length) return null; const tot=L.reduce((a,x)=>a+x[1],0);
+     return {text:L.map(([n,v])=>`${n} ${gbp(v)}${s?` (${pc1(v/s)} of sales)`:tot?` (${pc1(v/tot)})`:""}`).join(", ")+(s && L.length===3 ? `. Total ${gbp(tot)} against week sales ${gbp(s)}` : "")}; }},
  "0.7": {fields:[["actions","Actions agreed to improve sales in the coming week","t"]], text:true},
  "1.0": {fields:[["net",()=>`Net sales excl. VAT, ${wk()} (£)`],["gp","Gross profit for the audit week (£)"],["gmt","Target gross margin (%)"]],
    formula:"Gross margin % = gross profit ÷ net sales excl. VAT × 100. Compared with the target margin (25% if left blank).",
@@ -1918,8 +1923,9 @@ const FIG = {
    formula:"Count the errors found when checking invoices against agreed cost prices and pack sizes.",
    guide:[[4,"No errors found"],[3,"1 error"],[2,"2 errors"],[1,"3 or 4 errors"],[0,"5 or more, or nothing checked"]],
    calc(){ const c=kn("invchk"), d=kn("invdisc"); if(!c||d===null) return null; return {text:`${d} error${d===1?"":"s"} in ${c} invoice${c===1?"":"s"} checked`, score:d===0?4:d===1?3:d===2?2:d<=4?1:0}; }},
- "1.2": {help:"Enter this week's sales with VAT and without VAT. The VAT is worked out for you. Attach the report you used.", fields:[["vinc","Sales with VAT, audit week (£)"],["vex","Sales without VAT, audit week (£)"]],
-   calc(){ const i=kn("vinc"), x=kn("vex"); if(i===null||!x) return null; const v=i-x; return {text:`VAT ${gbp(v)}, ${pc1(v/x)} of sales without VAT (${gbp(i)} with VAT, ${gbp(x)} without)`}; }, guide:[[4,"All sales and costs reported excluding VAT"],[3,"Mostly, one small slip"],[2,"Mixed VAT and non-VAT figures"],[1,"Mostly including VAT"],[0,"Not checked"]]},
+ "1.2": {help:"Enter this week's sales and costs without VAT. Attach the report you used.", fields:[["vex","VAT-exclusive sales, audit week (£)"],["vcost","VAT-exclusive cost, audit week (£)"]],
+   oldFields:[["vinc","Sales with VAT, audit week (£) (earlier box, kept)"]],
+   calc(){ const x=kn("vex"), c=kn("vcost"), i=kn("vinc"); if(!x) return null; const t=[]; if(c!==null) t.push(`Margin without VAT ${gbp(x-c)}, ${pc1((x-c)/x)} of VAT-exclusive sales`); if(i!==null) t.push(`VAT ${gbp(i-x)}`); return t.length ? {text:t.join(". ")} : null; }, guide:[[4,"All sales and costs reported excluding VAT"],[3,"Mostly, one small slip"],[2,"Mixed VAT and non-VAT figures"],[1,"Mostly including VAT"],[0,"Not checked"]]},
  "1.3": {fields:[["lowmargin","Low-margin and loss-making products (list)","t"]],
    guide:[[4,"Listed, with a price or range action for each"],[3,"Listed, actions for most"],[2,"Listed, no actions"],[1,"A few named"],[0,"Not done"]]},
  "1.4": {fields:[["pinc","Supplier price increases in the audit week (number)"],["pupd","Retail prices updated to match (number)"]],
@@ -1985,6 +1991,8 @@ const GUIDES = {
 "6.5":["Check Google and app reviews from the audit week.","All reviews read, bad ones answered","Reviews ignored"],
 "6.6":["Check every staff member on shift.","All in uniform with name badges","No uniform or badges"],
 "6.7":["Watch whether staff help elderly, disabled or struggling customers.","Help offered every time","No help offered"],
+"6.8":["Check the shift task lists for the audit week (HR/Ops also answer this as 8.2).","Allocated and signed off every shift","No task lists"],
+"6.9":["Check breaks and phone use are done properly (HR/Ops also answer this as 8.4).","All standards followed","Standards ignored"],
 "7.0":["Compare the rota with the busy hours for the audit week.","Peaks covered, quiet times lean","Peaks short-staffed"],
 "7.1":["Ask for labour cost as a % of net sales for the audit week against the target.","Reviewed and within target","Not known"],
 "7.2":["Check attendance, lateness and absence records for the audit week.","All recorded and followed up","Nothing recorded"],
@@ -2066,8 +2074,9 @@ function guideHtml(k){ const f=FIG[k]||{}; const G=GUIDES[k];
   const g=f.guide || (G ? [[4,G[1]],[3,"Good, minor issue"],[2,"Partial, needs improvement"],[1,"Significant problem"],[0,G[2]]] : GEN_GUIDE);
   if(G && !f.formula) f.what=G[0];
   return `${G&&G[0]?`<div><b>What to check:</b> ${esc(G[0])}</div>`:""}${f.formula?`<div><b>How to work it out:</b> ${esc(f.formula)}</div>`:""}${f.text?`<div>Comment box only, not scored.</div>`:`<table class="gtab"><tbody>${g.map(([n,t])=>`<tr><td><b class="num">${n}</b></td><td>${esc(t)}</td></tr>`).join("")}<tr><td><b>N/A</b></td><td>Doesn't apply to this audit week (left out of the score)</td></tr></tbody></table>`}`; }
+const figFields = (f, S=st) => (f.fields||[]).concat((f.oldFields||[]).filter(([fk])=>{ const v=((S||{}).kpi||{})[fk]; return v!==undefined && v!==null && v!==""; }));
 function figHtml(k){ const f=FIG[k]; if(!f||!f.fields) return ""; const key=kk(k); const p=prevWeekState();
-  const ins = f.fields.map(([fk,label0,type])=>{ const label = typeof label0==="function" ? label0() : label0; let v=st.kpi[fk]; let auto=""; if((v===undefined||v==="") && f.auto && f.auto[fk]){ const a=f.auto[fk](p); if(a!==null&&a!==undefined&&a!==""){ v=a; auto=` <span class="tiny muted">(from ${fmtDate(p._date)})</span>`; } }
+  const ins = figFields(f).map(([fk,label0,type])=>{ const label = typeof label0==="function" ? label0() : label0; let v=st.kpi[fk]; let auto=""; if((v===undefined||v==="") && f.auto && f.auto[fk]){ const a=f.auto[fk](p); if(a!==null&&a!==undefined&&a!==""){ v=a; auto=` <span class="tiny muted">(from ${fmtDate(p._date)})</span>`; } }
     return type==="t" ? `<label class="f full" for="k_${fk}">${esc(label)}<textarea id="k_${fk}" data-kk="${fk}" rows="2">${esc(v||"")}</textarea></label>`
       : `<label class="f" for="k_${fk}">${esc(label)}${auto}<input type="number" step="any" inputmode="decimal" id="k_${fk}" data-kk="${fk}" value="${esc(v??"")}"></label>`; }).join("");
   return `<div class="figs">${f.help?`<p class="tiny muted" style="margin:0 0 6px">${esc(f.help)}</p>`:""}<div class="grid2">${ins}</div>${f.calc?`<div class="figout" id="fo${key}"></div>`:""}</div>`; }
@@ -3241,7 +3250,13 @@ async function loadHist(){ if(!db) return; const L=openSlots().filter(sl=>sl!==s
   for(const sl of L){ try{ const {remote:r}=await readSlot(sl); if(r && r.date){ const S=normalize(Object.assign(blank(), r)); if(!HIST[sl] || (HIST[sl].updatedAt||0)!==(S.updatedAt||0) || HIST[sl].date!==S.date){ HIST[sl]=S; ch=true; } } }catch(e){} }
   if(ch){ try{ renderCarry(); renderHrCarry(); if(OWNER() && document.body.classList.contains("v2") && V2_ISS[V2.step]) renderIssues(); pvRender(); }catch(e){} } }
 setTimeout(()=>loadHist().catch(()=>{}), 2500); setInterval(()=>{ if(!document.hidden) loadHist().catch(()=>{}); }, 60000);
-const ISSV = {tab:"week", wk:"", status:"open", who:"all", q:"", page:0, open:{}};
+const ISSV = {tab:"week", wk:"", status:"open", who:"all", q:"", page:0, open:{}, side:"sm"};
+// Avi, 7 Dec 2026: this week's issues and the report split into Store manager and HR/Ops (store manager first).
+// Area manager observations are the store manager's tasks; super admin items (stock count) show on both.
+const sideOf = I => I.who===WHO_HR ? "hr" : I.who===WHO_SA ? "sa" : "sm";
+const onSide = side => I => { const x=sideOf(I); return x==="sa" || x===side; };
+function sideSwitch(M, Wx, atOpen){ const n=sd=>M.all.filter(I=>onSide(sd)(I) && sideOf(I)!=="sa" && (atOpen(I) || I.closed===Wx.id)).length;
+  return `<div class="issside" role="tablist" aria-label="Whose issues">${[["sm","Store manager"],["hr","HR/Ops"]].map(([k,l])=>`<button type="button" role="tab" data-issside="${k}" aria-selected="${ISSV.side===k}">${l} <span class="num">${n(k)}</span></button>`).join("")}</div>`; }
 const WHO_SM="Store manager", WHO_HR="HR/Ops", WHO_AM="Area manager", WHO_SA="Super admin";
 const wkOf = d => wkRange(weekStart(d));
 const weeksBetween = (a,b) => Math.max(0, Math.round((new Date(weekStart(b)+"T12:00:00") - new Date(weekStart(a)+"T12:00:00"))/(7*864e5)));
@@ -3348,11 +3363,11 @@ function renderIssues(){ const el=$("issbody"); if(!el || !OWNER()) return; cons
   let h="";
   if(ISSV.tab==="week" && document.body.classList.contains("v2")){ h = pvIssWeek(M, Wx, ctx, atOpen); }
   else if(ISSV.tab==="week"){
-    const nw=M.all.filter(I=>I.opened===Wx.id), still=M.all.filter(I=>I.opened<Wx.id && atOpen(I)), closed=M.all.filter(I=>I.closed===Wx.id);
+    const os=onSide(ISSV.side), nw=M.all.filter(I=>I.opened===Wx.id && os(I)), still=M.all.filter(I=>I.opened<Wx.id && atOpen(I) && os(I)), closed=M.all.filter(I=>I.closed===Wx.id && os(I));
     const grp=(t,L,empty)=>`<div class="issgrp"><h3>${t} <span class="tiny muted">${L.length}</span></h3>${L.length?L.map(I=>issRow(I,ctx)).join(""):`<div class="tiny muted">${empty}</div>`}</div>`;
     const crit=M.all.filter(I=>atOpen(I) && critAt(I,Wx.id)).sort((a,b)=>a.opened<b.opened?-1:1), notC=I=>!critAt(I,Wx.id);
-    h = `<div class="tiles"><div class="tile"><span>New this week</span><strong class="num">${nw.length}</strong></div><div class="tile"><span>Still open from earlier weeks</span><strong class="num">${still.length}</strong></div><div class="tile"><span>Closed this week</span><strong class="num">${closed.length}</strong></div><div class="tile"><span>Open 4 weeks or more</span><strong class="num">${still.filter(I=>I.weeksOpen>=4).length}</strong></div></div>`
-      + (crit.length ? grp("⚑ Flagged critical", crit, "") : "") + grp("Still open from earlier weeks", still.filter(notC).sort((a,b)=>a.opened<b.opened?-1:1), "Nothing open from earlier weeks.") + grp("New this week", nw.filter(notC), "No new issues this week.") + grp("Closed this week", closed, "Nothing closed this week.");
+    h = (crit.length ? grp("⚑ Flagged critical", crit, "") : "") + sideSwitch(M, Wx, atOpen) + `<div class="tiles"><div class="tile"><span>New this week</span><strong class="num">${nw.length}</strong></div><div class="tile"><span>Still open from earlier weeks</span><strong class="num">${still.length}</strong></div><div class="tile"><span>Closed this week</span><strong class="num">${closed.length}</strong></div><div class="tile"><span>Open 4 weeks or more</span><strong class="num">${still.filter(I=>I.weeksOpen>=4).length}</strong></div></div>`
+      + grp("Still open from earlier weeks", still.filter(notC).sort((a,b)=>a.opened<b.opened?-1:1), "Nothing open from earlier weeks.") + grp("New this week", nw.filter(notC), "No new issues this week.") + grp("Closed this week", closed, "Nothing closed this week.");
   } else if(ISSV.tab==="changed"){
     const B=base.S, C=Wx.S, tb=auditCalc(B).total, tc=auditCalc(C).total;
     const rows=SECTIONS.map((s,i)=>{ if(!SCORED_SEC(i,C)) return ""; const a=secCalc0(i,B).pct, b=secCalc0(i,C).pct; const d=(a===null||b===null)?null:Math.round((b-a)*100);
@@ -3434,19 +3449,24 @@ function issueReport(){ const M=renderIssues.M || issueModel(); const Wx=M.W.fin
   if(C.old) pts.push(`${C.old} issue${C.old===1?"":"s"} open 4 weeks or more and need escalating.`);
   if(worse.length) pts.push(`${worse.length} open issue${worse.length===1?"":"s"} scored lower than the week before.`);
   pts.push(`Sales: ${C.sales}. Profit: ${C.profit}.`);
-  const html=`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Angel weekly audit report ${esc(wkOf(Wx.id))}</title><style>body{font:13px/1.4 Arial,sans-serif;margin:24px;color:#141a33}h1{font-size:20px;margin:0}h2{font-size:16px;margin:20px 0 6px;border-bottom:2px solid #14228a;page-break-after:avoid}.i{border:1px solid #ccd;border-radius:6px;padding:8px;margin:6px 0;page-break-inside:avoid}.i ol{margin:6px 0 0;padding-left:20px}.i li{margin:4px 0}.ph img{width:120px;height:90px;object-fit:cover;border-radius:4px;margin:2px}small{color:#555}table{border-collapse:collapse;margin:6px 0}td,th{border:1px solid #ccd;padding:4px 8px;text-align:left}.g{color:#1f7a3a;font-weight:bold}.r{color:#b42318;font-weight:bold}ul.sum li{margin:3px 0}.i.c{border:2px solid #b42318;background:#fdf0ef;-webkit-print-color-adjust:exact;print-color-adjust:exact}.cp{-webkit-print-color-adjust:exact;print-color-adjust:exact;background:#b42318;color:#fff;font-weight:bold;font-size:11px;padding:1px 6px;border-radius:4px}</style></head><body>
+  const html=`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Angel weekly audit report ${esc(wkOf(Wx.id))}</title><style>body{font:13px/1.4 Arial,sans-serif;margin:24px;color:#141a33}h1{font-size:20px;margin:0}h2{font-size:16px;margin:20px 0 6px;border-bottom:2px solid #14228a;page-break-after:avoid}.i{border:1px solid #ccd;border-radius:6px;padding:8px;margin:6px 0;page-break-inside:avoid}.i ol{margin:6px 0 0;padding-left:20px}.i li{margin:4px 0}.ph img{width:120px;height:90px;object-fit:cover;border-radius:4px;margin:2px}small{color:#555}table{border-collapse:collapse;margin:6px 0}td,th{border:1px solid #ccd;padding:4px 8px;text-align:left}.g{color:#1f7a3a;font-weight:bold}.r{color:#b42318;font-weight:bold}ul.sum li{margin:3px 0}.i.c{border:2px solid #b42318;background:#fdf0ef;-webkit-print-color-adjust:exact;print-color-adjust:exact}h1.part{font-size:19px;margin:28px 0 4px;padding:6px 10px;background:#14228a;color:#fff;border-radius:6px;page-break-before:always;-webkit-print-color-adjust:exact;print-color-adjust:exact}a{color:#14228a}.cp{-webkit-print-color-adjust:exact;print-color-adjust:exact;background:#b42318;color:#fff;font-weight:bold;font-size:11px;padding:1px 6px;border-radius:4px}</style></head><body>
     <h1>Angel Supermarket weekly audit report</h1><p>Week ${wi+1}: ${esc(wkOf(Wx.id))} (visit ${esc(fmtDate(Wx.id))}) · ${Wx.approved?"Approved":"Awaiting approval"} · base week ${esc(wkOf(base.id))}</p>
     ${critL.length?sec("⚑ Flagged critical: needs immediate attention", critL, "Flagged critical and still open. They are also listed first in the sections below."):""}
     <h2>Summary</h2><ul class="sum">${pts.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
     <table><tr><th>Measure</th><th>Base week</th><th>Last week</th><th>This week</th><th>Change from last week</th></tr>${rows.map(([l,k,g])=>`<tr><td>${l}</td><td>${f(B,k)}</td><td>${f(P,k)}</td><td><b>${f(C,k)}</b></td><td>${ch(k,g)||"–"}</td></tr>`).join("")}<tr><td>Sales against target</td><td>${esc(B.sales)}</td><td>${P?esc(P.sales):"–"}</td><td><b>${esc(C.sales)}</b></td><td></td></tr><tr><td>Profit</td><td>${esc(B.profit)}</td><td>${P?esc(P.profit):"–"}</td><td><b>${esc(C.profit)}</b></td><td></td></tr></table>
     <h2>What changed since last week</h2>${secRows.length?`<table><tr><th>Section (store manager)</th><th>Base week</th><th>Last week</th><th>This week</th><th>Change</th></tr>${secRows.join("")}</table>`:`<p><small>${P?"No section scores changed.":"This is the first week, so there is nothing to compare yet."}</small></p>`}
     ${worse.length?`<p><b>Scored lower than last week:</b> ${worse.map(I=>esc(I.code+" "+I.text)).join("; ")}</p>`:""}
-    ${sec("This week's issues", thisWk, "Every check scored 0 to 3 or answered No this week, and every observation raised this week, whether new or carried from earlier weeks. Each shows the week it was first raised and its full history.")}${sec("All open issues at the end of the week", allOpen, "Every issue still open, one line per check, open from the week it was first raised. Each shows the latest score and every week's comments and photos.")}${sec("Closed this week", closed)}${hrSec}
+    <h2 id="parts">Issues by who does them</h2><p>Click to jump: <a href="#p-sm"><b>Store manager</b></a> (${thisWk.filter(onSide("sm")).length} this week, ${allOpen.filter(onSide("sm")).length} unclosed) · <a href="#p-hr"><b>HR/Ops</b></a> (${thisWk.filter(onSide("hr")).length} this week, ${allOpen.filter(onSide("hr")).length} unclosed)</p>
+    ${[["sm","Store manager"],["hr","HR/Ops"]].map(([k,l])=>{ const os=onSide(k); return `<h1 id="p-${k}" class="part">${l} tasks</h1><p><small><a href="#parts">Back to the list</a>${k==="sm"?` · <a href="#p-hr">Go to HR/Ops</a>`:` · <a href="#p-sm">Go to Store manager</a>`}</small></p>`
+      + sec(`${l}: this week's issues`, thisWk.filter(os), k==="sm" ? "Every check scored 0 to 3 this week, and every observation raised this week, whether new or carried from earlier weeks. Each shows the week it was first raised and its full history." : "Every check answered No this week and every action agreed, whether new or carried from earlier weeks. Each shows the week it was first raised and its full history.")
+      + sec(`${l}: all unclosed issues, with history`, allOpen.filter(os), "Every issue still open, one line per check, open from the week it was first raised. Each shows the latest answer and every week's comments and photos.")
+      + sec(`${l}: closed this week`, closed.filter(os)) + (k==="hr" ? hrSec : ""); }).join("")}
     <script>window.onload=()=>setTimeout(()=>window.print(),800)<\/script></body></html>`;
   const w=window.open("", "_blank"); if(w){ w.document.open(); w.document.write(html); w.document.close(); toast("Report opened. Choose Save as PDF to download it."); return; }
   const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([html],{type:"text/html"})); a.download=`angel-weekly-report-${Wx.id}.html`; document.body.appendChild(a); a.click(); a.remove(); toast("Report downloaded. Open it and print to PDF.");
 }
 document.addEventListener("click", e=>{ const t=e.target;
+  const sd=t.closest("[data-issside]"); if(sd){ ISSV.side=sd.dataset.issside; renderIssues(); return; }
   const tb=t.closest("[data-isstab]"); if(tb){ ISSV.tab=tb.dataset.isstab; ISSV.page=0; renderIssues(); return; }
   const op=t.closest("[data-issopen]"); if(op){ ISSV.open[op.dataset.issopen]=!ISSV.open[op.dataset.issopen]; renderIssues(); return; }
   const pg=t.closest("[data-isspage]"); if(pg){ ISSV.page+=+pg.dataset.isspage; renderIssues(); $("p-issues").scrollIntoView({block:"start"}); return; }
@@ -3678,18 +3698,18 @@ function pvIssRow(I, ctx, M, Wx){ const open=!!ISSV.open[I.uid], full=issRow(I,c
   const chip = (cr ? pvChip("⚑ Critical","crit") : "") + (closed ? pvChip(I.how==="Marked Done"?"Done":"Closed","good") : I.opened===Wx.id ? pvChip("New","blue") : tr && tr.st==="part" ? pvChip("Partly done","amber") : tr && tr.st==="not" ? pvChip("Not done","bad") : pvChip("Not marked yet","mut"));
   const sub = `${cr&&I.crit.why?"⚑ "+I.crit.why+" · ":""}${I.sec} · ${I.who} · opened ${wn(I.opened)} · ${closed?`closed ${wn(I.closed)}`:`open ${I.weeksOpen} week${I.weeksOpen===1?"":"s"}`}`;
   return `<div class="issrow${open?" open":""}${cr?" crit":""}"><button type="button" class="isshead" data-issopen="${esc(I.uid)}" aria-expanded="${open}"><b class="num">${esc(I.code)}</b><span class="isst"><b>${esc(I.text)}</b><span>${esc(sub)}</span></span>${chip}<span class="pvar" aria-hidden="true">${open?"▲":"▼"}</span></button>${full.slice(cut)}`; }
-function pvIssWeek(M, Wx, ctx, atOpen){ const base=M.W[0], more=ISSV.more||{};
-  const nw=M.all.filter(I=>I.opened===Wx.id), still=M.all.filter(I=>I.opened<Wx.id && atOpen(I)).sort((a,b)=>a.opened<b.opened?-1:1), done=M.all.filter(I=>I.closed===Wx.id);
+function pvIssWeek(M, Wx, ctx, atOpen){ const base=M.W[0], more=ISSV.more||{}, os=onSide(ISSV.side);
+  const nw=M.all.filter(I=>I.opened===Wx.id && os(I)), still=M.all.filter(I=>I.opened<Wx.id && atOpen(I) && os(I)).sort((a,b)=>a.opened<b.opened?-1:1), done=M.all.filter(I=>I.closed===Wx.id && os(I));
   const tc=auditCalc(Wx.S).total, tb=auditCalc(base.S).total, d=tc-tb;
   const crit=M.all.filter(I=>atOpen(I) && critAt(I,Wx.id)).sort((a,b)=>a.opened<b.opened?-1:1), notC=I=>!critAt(I,Wx.id);
   const grp=(key,t,L,kind,empty)=>{ const all=more[key+Wx.id], shown=all?L:L.slice(0,6);
     return `<section class="pvgrp"><div class="pvgrph"><h2>${esc(t)}</h2>${pvChip(String(L.length),kind)}</div>${L.length?shown.map(I=>pvIssRow(I,ctx,M,Wx)).join(""):`<div class="pvempty">${esc(empty)}</div>`}${!all && L.length>6?`<button type="button" class="pvshow" data-issmore="${key+Wx.id}">Show all ${L.length}</button>`:""}</section>`; };
-  return `<div class="pvtiles"><div class="pvtile"><span>Store manager score</span><strong class="num">${tc.toFixed(1)}</strong>${Wx.id!==base.id?`<small class="${d>0?"up":d<0?"down":""}">${d>0?"▲ ":d<0?"▼ ":""}${Math.abs(d).toFixed(1)} since week 1</small>`:`<small>base week</small>`}</div>
+  return (crit.length ? grp("c","⚑ Flagged critical",crit,"crit","") : "") + sideSwitch(M, Wx, atOpen) + `<div class="pvtiles"><div class="pvtile"><span>Store manager score</span><strong class="num">${tc.toFixed(1)}</strong>${Wx.id!==base.id?`<small class="${d>0?"up":d<0?"down":""}">${d>0?"▲ ":d<0?"▼ ":""}${Math.abs(d).toFixed(1)} since week 1</small>`:`<small>base week</small>`}</div>
     <div class="pvtile"><span>New this week</span><strong class="num">${nw.length}</strong><small>raised this week</small></div>
     <div class="pvtile"><span>Still open</span><strong class="num">${still.length}</strong><small>carried, not done yet</small></div>
     <div class="pvtile"><span>Done this week</span><strong class="num">${done.length}</strong><small>marked Done and closed</small></div>
     <div class="pvtile"><span>Open 4 weeks or more</span><strong class="num">${still.filter(I=>I.weeksOpen>=4).length}</strong><small>needs escalating</small></div></div>`
-    + (crit.length ? grp("c","⚑ Flagged critical",crit,"crit","") : "") + grp("d","Done this week",done,"good","Nothing marked Done this week.") + grp("n","New this week",nw.filter(notC),"blue","No new issues this week.") + grp("s","Still open, carried from earlier weeks",still.filter(notC),"bad","Nothing open from earlier weeks."); }
+    + grp("d","Done this week",done,"good","Nothing marked Done this week.") + grp("n","New this week",nw.filter(notC),"blue","No new issues this week.") + grp("s","Still open, carried from earlier weeks",still.filter(notC),"bad","Nothing open from earlier weeks."); }
 // Last week's actions as rows that open, like the prototype.
 function pvRow(key, num, title, sub, chip, body){ const open=!!PV.open[key];
   return `<div class="pvrow${open?" open":""}"><button type="button" class="pvrowhead" data-pvtog="${esc(key)}" aria-expanded="${open}"><span class="pvn">${esc(num)}</span><span class="pvtx"><b>${esc(title)}</b><span>${esc(sub)}</span></span>${chip}<span class="pvar" aria-hidden="true">${open?"▲":"▼"}</span></button><div class="pvrowbody">${body}</div></div>`; }
@@ -3992,7 +4012,7 @@ document.addEventListener("input", e=>{ const t=e.target;
    Every input still saves by itself about a second after typing stops; failed saves retry on their own,
    entries are kept on this device until the database has them, and leaving the page with anything unsaved warns. */
 const mediaSig = a => (a||[]).map(p=>p && typeof p==="object" ? (p.id||p.p||"") : p);
-const kpiOf = k => FIG[k] && FIG[k].fields ? FIG[k].fields.map(f=>f[0]) : [];
+const kpiOf = k => FIG[k] && FIG[k].fields ? FIG[k].fields.concat(FIG[k].oldFields||[]).map(f=>f[0]) : [];
 function svSig(S, spec){ S=S||{};
   const i=spec.indexOf(":"), t=spec.slice(0,i), id=spec.slice(i+1);
   const s=S.s||{}, n=S.notes||{}, ph=S.photos||{}, dc=S.docs||{}, fl=S.flags||{}, act=S.act||{}, kp=S.kpi||{}, pur=S.pur||{};
