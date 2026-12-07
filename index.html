@@ -3682,7 +3682,9 @@ function pvHead(){ const scr=V2.screen, L=lockInfo(), yr=(st.date||"").slice(0,4
     const o=M.W.map((x,i)=>`<option value="${x.id}"${x.id===ISSV.wk?" selected":""}>Week ${i+1} · ${esc(wkOf(x.id))}</option>`).join("") + (canStartNext()?`<option value="__new">+ Start next week (${esc(wkRange(plusDays(weekStart(lastOpenDate()),7)))})</option>`:"");
     right = `<label class="pvwk"><span>Week</span><select id="pvweek" aria-label="Week">${o}</select></label><button type="button" class="pvbtn" id="pvreport">Download report</button>`; }
   else { sub = `Week ${wkRange(weekStart(st.date))}${/\d{4}/.test(wkRange(weekStart(st.date)))?"":" "+yr} · ${role==="viewer" ? "view only" : L.phase==="open" ? "you can edit until "+fmtWhen(L.t1) : "editing closed "+fmtWhen(L.t1)+(OWNER()?" (super admins can still edit)":"")}`;
-    const [a,b]=pvStatus(); right = pvSlotSelect() + pvChip(a,b); }
+    const [a,b]=pvStatus(); right = pvSlotSelect() + pvChip(a,b);
+    // Avi, 7 Dec 2026: the HR/Ops login gets the same report download as the super admin, for the week on screen.
+    if(scr==="hr" && role==="super") right += `<button type="button" class="pvbtn" id="pvreport">Download report</button>`; }
   right += role==="viewer" ? `<button type="button" class="pvbtn" id="pvsignin">Sign in</button><button type="button" class="pvlink" id="pvsmbtn">Store manager</button>` : `<button type="button" class="pvlink" id="pvswitch">Switch login</button>`;
   const set=(id,v,html)=>{ const e=$(id); if(!e) return; if(html){ if(e.innerHTML!==v) e.innerHTML=v; } else if(e.textContent!==v) e.textContent=v; };
   set("pvtitle",T); set("pvsub",sub);
@@ -3791,7 +3793,7 @@ document.addEventListener("click", e=>{ const t=e.target;
   if(t.closest("#pvswitch")){ const b=$("signout"); if(b) b.click(); return; }
   if(t.closest("#pvsignin")){ const b=$("signin"); if(b) b.click(); return; }
   if(t.closest("#pvsmbtn")){ const b=$("smbtn"); if(b) b.click(); return; }
-  if(t.closest("#pvreport")){ const b=$("issreport"); if(b) b.click(); return; }
+  if(t.closest("#pvreport")){ if(!OWNER()) ISSV.wk=st.date; const b=$("issreport"); if(b) b.click(); return; }
   const ps=t.closest("[data-pvsec]"); if(ps){ PV.hrops=false; setTimeout(pvRender,90); }
   if(t.closest("[data-pvops]")){ PV.hrops=true; const f=$("opsbox"); if(f) setFold(f,true); pvRender(); window.scrollTo(0,0); return; }
   if(t.closest("[data-pvvisit]")){ const v=$("visitcard"); if(v){ v.scrollIntoView({block:"start"}); } return; }
