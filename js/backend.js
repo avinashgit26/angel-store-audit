@@ -63,10 +63,11 @@
   // hrcarry (6 Dec 2026): last week's HR/Ops actions still to mark Done, private like the HR/Ops checks themselves.
   const PRIV_TOP = ["kpi", "pur", "dsr", "dsrHR", "ol", "hrcarry"];
   const PRIV_MAPS = ["s", "notes", "act", "photos", "docs", "flags"];
+  // "cnt" (7 Dec 2026): the critical flag on the super admin's stock count spot check.
   // sections 1 and 2 and the Operations checks; since 5 Dec 2026 also the HR/Ops checks: sections 8 and 9 and checks 13.5, 13.6 and 14.6 (keys 12.4, 12.5, 13.3)
   const PRIV_OLD = k => /^(0|1|o)\./.test(k);
   // Proof photos for an item's actions use the item's key plus a suffix ("12.4!h", "8.0!t"): they follow the item.
-  const PRIV_KEY = k0 => { const k = String(k0).split("!")[0]; return PRIV_OLD(k) || /^(7|8)\./.test(k) || k === "12.4" || k === "12.5" || k === "13.3"; };
+  const PRIV_KEY = k0 => { const k = String(k0).split("!")[0]; return PRIV_OLD(k) || /^(7|8)\./.test(k) || k === "12.4" || k === "12.5" || k === "13.3" || k === "cnt"; };
   const PRIV_SUM = ["sales", "target", "net", "gp", "pur", "ol"];
   const PRIV_CFG = ["budget", "catBudget", "cats", "mgmtEmails", "smEmail", "dsrFields"];
   const clone = o => JSON.parse(JSON.stringify(o == null ? null : o));
