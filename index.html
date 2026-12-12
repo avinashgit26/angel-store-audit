@@ -1323,7 +1323,7 @@ const normOwner = (o,k) => { o=(o||"").trim(); if(ROLE_OWNERS.includes(o)) retur
 const defOwner = () => "Store manager";
 const canSetOwner = o => role==="owner" || (role==="team" && o==="Store manager") || ((role==="super"||role==="open") && (o==="HR"||o==="Ops"));
 const ownerSel = (k, id, cur) => { const o=normOwner(cur,k); return `<select id="${id}" class="ownsel" data-ak="${k}" data-af="owner" data-cur="${o}">${ROLE_OWNERS.map(r=>`<option${r===o?" selected":""}>${r}</option>`).join("")}</select>`; };
-const dueTs = d => lockInfo({date:d}).t1;
+const dueTs = d => lockInfo({date:d}).base; // task deadlines keep the normal Thursday, not the 31 Dec opening
 const dueTxt = d => { const t=dueTs(d); return isNaN(t) ? "" : fmtWhen(t); };
 const dueBox = (id, d) => `<span class="duebox" id="${id}" title="Deadline is the end of the edit window for this visit">${esc(dueTxt(d))}</span>`;
 const wkRange = (start) => { const a=new Date(start+"T12:00:00"), b=new Date(plusDays(start,6)+"T12:00:00"); if(isNaN(a)) return "";
@@ -1375,10 +1375,12 @@ function ukTime(ymd, h, m){ // a London wall-clock time as a timestamp
   try{ const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/London",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date(t));
     const lh=+parts.find(x=>x.type==="hour").value, lm=+parts.find(x=>x.type==="minute").value; let diff=(lh*60+lm)-(h*60+m); if(diff>720) diff-=1440; if(diff<-720) diff+=1440; return t-diff*60000; }catch(e){ return t; } }
 const fmtWhen = t => new Date(t).toLocaleString("en-GB",{timeZone:"Europe/London",weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+const TEAM_OPEN_UNTIL = ukTime("2026-12-31",23,59)+59999;
 function lockInfo(S=st){
   const team=+(cfg.teamDays??4), adm=+(cfg.adminDays??5), hr=+(cfg.adminHour??12);
   // Avi, 6 Dec 2026: the team can edit until 23:59 on the Thursday after the visit; a super admin can extend one week (editUntil).
-  const tb=ukTime(plusDays(S.date,team),23,59)+59999, t1=Math.max(tb, +S.editUntil||0), t2=ukTime(plusDays(S.date,adm),hr,0), now=Date.now();
+  // Avi, 12 Dec 2026: for now every week stays open to the store manager and HR until 31 Dec 2026, 23:59 (TEAM_OPEN_UNTIL).
+  const tb=ukTime(plusDays(S.date,team),23,59)+59999, t1=Math.max(tb, +S.editUntil||0, S.date ? TEAM_OPEN_UNTIL : 0), t2=ukTime(plusDays(S.date,adm),hr,0), now=Date.now();
   if(isNaN(t1)) return {phase:"open",t1:NaN,t2:NaN};
   return {phase: now<t1 ? "open" : "locked", t1, t2, base:tb, ext:+S.editUntil>tb};
 }

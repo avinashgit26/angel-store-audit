@@ -422,3 +422,39 @@ alter table public.drafts_private add constraint drafts_private_slot_check check
 
 -- quick check: should show 2
 select count(*) as slot_rules from pg_constraint where conname in ('drafts_slot_check','drafts_private_slot_check');
+
+-- ================================================================ update 12 Dec 2026
+-- Angel store audit, 12 Dec 2026 (Avi): keep every week open to the store manager and HR until 31 Dec 2026, 23:59 UK time.
+-- Also makes the database honour the super admin's "Extend edit window" button (editUntil), which it ignored before.
+-- Safe to run more than once. After 31 Dec 2026 the normal Thursday rule applies again by itself.
+create or replace function public.enforce_edit_window() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare d date; days int; deadline timestamptz; ds text; eu text; ext timestamptz;
+begin
+  if public.my_role() = 'super' then return new; end if;
+  -- the visit date: from the row being changed (never from the new data, so it can't be moved forward),
+  -- and for the private part, from the public row of the same slot
+  ds := case when tg_op = 'UPDATE' then old.data->>'date' else null end;
+  if ds is null or ds = '' then ds := (select data->>'date' from drafts where slot = new.slot); end if;
+  if ds is null or ds = '' then ds := new.data->>'date'; end if;
+  begin d := ds::date; exception when others then return new; end;
+  if d is null then return new; end if;
+  begin days := coalesce((select (data->>'teamDays')::int from config where id = 1), 4);
+  exception when others then days := 4; end;
+  deadline := ((d + days)::timestamp + interval '23 hours 59 minutes 59.999 seconds') at time zone 'Europe/London';
+  -- a super admin's extension, read from the stored public row (never from the new data)
+  eu := (select data->>'editUntil' from drafts where slot = new.slot);
+  begin ext := to_timestamp((eu::numeric) / 1000); exception when others then ext := null; end;
+  if ext is not null and ext > deadline then deadline := ext; end if;
+  -- Avi, 12 Dec 2026: every week open to the team until 31 Dec 2026, 23:59 UK time
+  deadline := greatest(deadline, ('2026-12-31 23:59:59.999'::timestamp) at time zone 'Europe/London');
+  if now() > deadline then
+    raise exception 'The edit window for this visit closed at % (UK time). Only a super admin can make changes now.',
+      to_char(deadline at time zone 'Europe/London', 'Dy DD Mon HH24:MI') using errcode = '42501';
+  end if;
+  return new;
+end $$;
+
+-- quick check: should say 2 triggers and true
+select (select count(*) from pg_trigger where tgname in ('drafts_window','drafts_private_window')) as lock_triggers,
+       (select prosrc like '%2026-12-31%' from pg_proc where proname = 'enforce_edit_window') as open_until_31_dec;
