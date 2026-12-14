@@ -458,3 +458,21 @@ end $$;
 -- quick check: should say 2 triggers and true
 select (select count(*) from pg_trigger where tgname in ('drafts_window','drafts_private_window')) as lock_triggers,
        (select prosrc like '%2026-12-31%' from pg_proc where proname = 'enforce_edit_window') as open_until_31_dec;
+
+-- ================================================================ update 14 Dec 2026
+-- Angel store audit, 14 Dec 2026 (Avi): videos on audit checks, actions and proof.
+-- Videos go in the same private "documents" bucket as PDFs and Word files, with the same access rules
+-- (super admins and HR open all; store manager mode opens "sm/..." only; the public link opens none).
+-- This raises the bucket's size limit from 10 MB to 50 MB per file and allows video types.
+-- PDFs and Word files are still checked for 10 MB in the page. Run once in Supabase > SQL Editor. Safe to run again.
+update storage.buckets
+set file_size_limit = 52428800,
+    allowed_mime_types = array[
+      'application/pdf',
+      'application/msword',
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      'video/mp4', 'video/quicktime', 'video/webm', 'video/3gpp']
+where id = 'documents';
+
+-- Check: should show 52428800 and 7 types.
+select file_size_limit, array_length(allowed_mime_types, 1) as types from storage.buckets where id = 'documents';
