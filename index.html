@@ -1148,7 +1148,7 @@ body:not([data-role]) .panel{visibility:hidden}
   <section class="panel stack" id="p-issues" role="tabpanel" aria-labelledby="t-issues">
     <div class="card stack">
       <div class="cardhead"><h2>Issues &amp; progress</h2><span class="tiny muted">Super admins only</span></div>
-      <div class="issbar"><label class="f">Show issues for<select id="isswk" aria-label="Week"></select></label><button type="button" class="btn sm" id="issreport">Download report (with photos)</button></div>
+      <div class="issbar"><label class="f">Show issues for<select id="isswk" aria-label="Week"></select></label><button type="button" class="btn sm" id="issreport">Download report (with photos)</button><button type="button" class="btn sm ghost" id="issba">Before &amp; after report</button></div>
       <p class="tiny muted" style="margin:0">Week 1 (16 to 22 Nov 2026) is the base week. Every issue stays open until it is marked Done, and records the week it was raised and the week it was closed.</p>
       <div class="isstabs" role="tablist" id="isstabs"></div>
     </div>
@@ -1396,7 +1396,7 @@ function lockInfo(S=st){
   return {phase: now<t1 ? "open" : "locked", t1, t2, base:tb, ext:+S.editUntil>tb};
 }
 function canEditNow(){ if(role==="viewer"||role==="loading") return false; if(OWNER()) return true; return lockInfo().phase==="open"; }
-const FREE = '#pvsignin,#pvsmbtn,[data-pvtog],[data-issmore],#pvslot,#pvweek,[data-pvops],[data-pvsec],[data-pvvisit],.pvnext,#v2week,.sendrow,[data-v2act],#isswk,#issreport,[data-isstab],[data-issopen],[data-isspage],[data-issf],[data-issgo],[data-doc],[data-ownf],.infobtn,.tab,.sechead,[data-jump],#copy,#showreport,#copytasks,#copymgmt,#dlmgmt,#dlcsv,#inccur,#syncnow,#photonow,#cancelreset,#cancelrestore,#mail_sm,#mail_mg,#dl_tasksheet,#firstdone,#firstall,[data-secjump],#rating,[data-bk],#lbprev,#lbnext,#lbclose,#firstclose,#firstopen,.mailcopy,.mailro,#needpill,[data-slot],#slotnew,#rp_from,#rp_to,[data-rq],#rp_tasks,#rp_taskcsv,#rp_mgmt,#rp_mgmtcsv,[data-taken],#dl_weekly,#vbclose';
+const FREE = '#pvsignin,#pvsmbtn,[data-pvtog],[data-issmore],#pvslot,#pvweek,[data-pvops],[data-pvsec],[data-pvvisit],.pvnext,#v2week,.sendrow,[data-v2act],#isswk,#issreport,#issba,#pvba,[data-isstab],[data-issopen],[data-isspage],[data-issf],[data-issgo],[data-doc],[data-ownf],.infobtn,.tab,.sechead,[data-jump],#copy,#showreport,#copytasks,#copymgmt,#dlmgmt,#dlcsv,#inccur,#syncnow,#photonow,#cancelreset,#cancelrestore,#mail_sm,#mail_mg,#dl_tasksheet,#firstdone,#firstall,[data-secjump],#rating,[data-bk],#lbprev,#lbnext,#lbclose,#firstclose,#firstopen,.mailcopy,.mailro,#needpill,[data-slot],#slotnew,#rp_from,#rp_to,[data-rq],#rp_tasks,#rp_taskcsv,#rp_mgmt,#rp_mgmtcsv,[data-taken],#dl_weekly,#vbclose';
 const OWNER_ONLY = '#superlist';
 const REAL_OWNER = '#openedit';
 const OWNER_ANY = '#taskowner,#passmark,#warnweeks,#sm_email,[data-mg],#reset,#donext,#doreset,#backup,#w_team,#w_admin,#w_hour';
@@ -3609,6 +3609,26 @@ function renderIssues(){ const el=$("issbody"); if(!el || !(OWNER() || SAVIEW())
   el.innerHTML=h; hydrate(); applyLock(); if(document.body.classList.contains("v2")) pvRender();
 }
 // Weekly report for the boss (Avi, 6 Dec 2026): summary, what changed, this week's issues, every open issue with its full history, closed this week.
+// Avi, 14 Dec 2026 (for the boss): a simple before-and-after. Every issue marked Done up to the chosen week:
+// the date it was first raised with all its photos, next to the date it was marked Done with all its photos. Nothing else.
+function baReport(){ const M=renderIssues.M || issueModel(); const Wx=M.W.find(x=>x.id===ISSV.wk) || M.W[M.W.length-1]; if(!Wx){ toast("No weeks yet."); return; }
+  const abs = u => /^data:/.test(u) ? u : new URL(u, location.href).href;
+  const im = L => (L||[]).map(p=>{ const u=photoSrcOf(p); return u?`<img src="${esc(abs(u))}" alt="">`:""; }).join("");
+  const vids = L => { const n=(L||[]).filter(d=>d.v).length, d=(L||[]).length-n; return n||d ? `<p class="x">${[n?`${n} video${n===1?"":"s"}`:"", d?`${d} document${d===1?"":"s"}`:""].filter(Boolean).join(" and ")} in the app</p>` : ""; };
+  const L=M.all.filter(I=>I.closed && I.closed<=Wx.id && I.how==="Marked Done").sort((a,b)=>a.closed<b.closed?1:a.closed>b.closed?-1:String(a.code).localeCompare(String(b.code),undefined,{numeric:true}));
+  const dt = d => new Date(d+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
+  const pics = I => { const r=I.trail[0]||{}, d=I.trail.filter(t=>t.wk===I.closed && t.st==="done").pop()||{}; return {r, d, bp:(r.photos&&r.photos.length?r.photos:I.photos)||[], ap:(d.photos&&d.photos.length?d.photos:I.after)||[]}; };
+  const noPic = L.filter(I=>{ const p=pics(I); return !p.bp.length && !p.ap.length; }).length, LP = L.filter(I=>{ const p=pics(I); return p.bp.length || p.ap.length; });
+  const card = I => { const {r, d, bp, ap}=pics(I);
+    return `<div class="i"><h2>${esc(I.code)} · ${esc(I.text)}</h2><div class="ba"><div class="b"><h3>BEFORE · raised ${esc(dt(I.opened))}</h3>${bp.length?`<div class="ph">${im(bp)}</div>`:`<p class="x">No photo</p>`}${vids(r.docs||I.docs)}</div>
+      <div class="a"><h3>AFTER · done ${esc(dt(I.closed))}</h3>${ap.length?`<div class="ph">${im(ap)}</div>`:`<p class="x">No photo</p>`}${vids(d.docs||I.afterDocs)}</div></div></div>`; };
+  const html=`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Angel before and after ${esc(wkOf(Wx.id))}</title><style>body{font:14px/1.4 Arial,sans-serif;margin:24px;color:#141a33}h1{font-size:20px;margin:0 0 4px}h2{font-size:15px;margin:0 0 8px}h3{font-size:13px;margin:0 0 6px;letter-spacing:.02em}.i{border:1px solid #ccd;border-radius:8px;padding:12px;margin:12px 0;page-break-inside:avoid}.ba{display:grid;grid-template-columns:1fr 1fr;gap:14px}.b h3{color:#b42318}.a h3{color:#1f7a3a}.b,.a{border-radius:6px;padding:8px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.b{background:#fdf0ef}.a{background:#eef8f1}.ph{display:flex;flex-wrap:wrap;gap:6px}.ph img{width:calc(33.3% - 4px);aspect-ratio:3/4;object-fit:cover;border-radius:4px}.x{color:#666;font-size:12px;margin:6px 0 0}</style></head><body>
+    <h1>Angel Supermarket: before and after</h1><p class="x">${LP.length} issue${LP.length===1?"":"s"} marked Done up to ${esc(wkOf(Wx.id))}, latest first.${noPic?` ${noPic} more marked Done have no photos, so they are left out.`:""}</p>
+    ${LP.length ? LP.map(card).join("") : "<p>No issues with photos marked Done yet.</p>"}
+    <script>window.onload=()=>setTimeout(()=>window.print(),800)<\/script></body></html>`;
+  const w=issueReport.win || window.open("", "_blank"); issueReport.win=null; if(w){ w.document.open(); w.document.write(html); w.document.close(); toast("Before and after report opened. Choose Save as PDF to download it."); return; }
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([html],{type:"text/html"})); a.download=`angel-before-after-${Wx.id}.html`; document.body.appendChild(a); a.click(); a.remove(); toast("Report downloaded. Open it and print to PDF.");
+}
 function issueReport(){ const M=renderIssues.M || issueModel(); const Wx=M.W.find(x=>x.id===ISSV.wk); if(!Wx) return; const base=M.W[0], wi=M.W.indexOf(Wx), Pv=wi>0 ? M.W[wi-1] : null;
   const openAt = w => I => I.opened<=w.id && (!I.closed || I.closed>w.id), atOpen=openAt(Wx);
   const wn = k => { const i=M.W.findIndex(x=>x.id===k); return i>=0 ? `Week ${i+1} (${wkOf(k)})` : wkOf(k); };
@@ -3681,6 +3701,7 @@ document.addEventListener("click", e=>{ const t=e.target;
   const pg=t.closest("[data-isspage]"); if(pg){ ISSV.page+=+pg.dataset.isspage; renderIssues(); $("p-issues").scrollIntoView({block:"start"}); return; }
   const go=t.closest("[data-issgo]"); if(go){ const sl=go.dataset.issgo; const after=()=>{ goTab("summary"); setTimeout(()=>{ const b=$("saveweek"); if(b) b.scrollIntoView({block:"center"}); },80); }; if(document.body.classList.contains("v2")){ (sl!==slot ? switchSlot(sl) : Promise.resolve()).then(()=>v2Go("sa-approve")); return; } if(sl!==slot) switchSlot(sl).then(after); else after(); return; }
   if(t.closest("#issreport")){ issueReport(); return; }
+  if(t.closest("#issba")){ baReport(); return; }
   if(t.closest("[data-ci],[data-hst]") && $("p-issues").classList.contains("on")) setTimeout(renderIssues,50);
 });
 document.addEventListener("change", e=>{ const t=e.target;
@@ -3856,11 +3877,11 @@ function pvHead(){ const scr=V2.screen, L=lockInfo(), yr=(st.date||"").slice(0,4
     const M=renderIssues.M;
     sub = `Week 1 (${wkRange(BASE_FROM)}) is the base week. Issues stay open until closed.`;
     const o=M.W.map((x,i)=>`<option value="${x.id}"${x.id===ISSV.wk?" selected":""}>Week ${i+1} · ${esc(wkOf(x.id))}</option>`).join("") + (canStartNext()?`<option value="__new">+ Start next week (${esc(wkRange(plusDays(weekStart(lastOpenDate()),7)))})</option>`:"");
-    right = `<label class="pvwk"><span>Week</span><select id="pvweek" aria-label="Week">${o}</select></label><button type="button" class="pvbtn" id="pvreport">Download report</button>`; }
+    right = `<label class="pvwk"><span>Week</span><select id="pvweek" aria-label="Week">${o}</select></label><button type="button" class="pvbtn" id="pvreport">Download report</button><button type="button" class="pvbtn" id="pvba">Before &amp; after</button>`; }
   else { sub = `Week ${wkRange(weekStart(st.date))}${/\d{4}/.test(wkRange(weekStart(st.date)))?"":" "+yr} · ${role==="viewer" ? "view only" : L.phase==="open" ? "you can edit until "+fmtWhen(L.t1) : "editing closed "+fmtWhen(L.t1)+(OWNER()?" (super admins can still edit)":"")}`;
     const [a,b]=pvStatus(); right = pvSlotSelect() + pvChip(a,b);
     // Avi, 7 Dec 2026: the HR/Ops login gets the same report download as the super admin, for the week on screen.
-    if((scr==="hr" && role==="super") || (scr==="sm" && role==="team")) right += `<button type="button" class="pvbtn" id="pvreport">Download report</button>`; }
+    if((scr==="hr" && role==="super") || (scr==="sm" && role==="team")) right += `<button type="button" class="pvbtn" id="pvreport">Download report</button><button type="button" class="pvbtn" id="pvba">Before &amp; after</button>`; }
   right += role==="viewer" ? `<button type="button" class="pvbtn" id="pvsignin">Sign in</button><button type="button" class="pvlink" id="pvsmbtn">Store manager</button>` : `<button type="button" class="pvlink" id="pvswitch">Switch login</button>`;
   const set=(id,v,html)=>{ const e=$(id); if(!e) return; if(html){ if(e.innerHTML!==v) e.innerHTML=v; } else if(e.textContent!==v) e.textContent=v; };
   set("pvtitle",T); set("pvsub",sub);
@@ -3969,6 +3990,8 @@ document.addEventListener("click", e=>{ const t=e.target;
   if(t.closest("#pvswitch")){ const b=$("signout"); if(b) b.click(); return; }
   if(t.closest("#pvsignin")){ const b=$("signin"); if(b) b.click(); return; }
   if(t.closest("#pvsmbtn")){ const b=$("smbtn"); if(b) b.click(); return; }
+  if(t.closest("#pvba")){ if(!OWNER() && V2.screen!=="sa") ISSV.wk=st.date; if(!ISSV.wk) ISSV.wk=st.date;
+    if(role==="team"){ const w=window.open("", "_blank"); loadSMP().then(()=>{ issueReport.win=w; baReport(); }); return; } baReport(); return; }
   if(t.closest("#pvreport")){ if(!OWNER() && V2.screen!=="sa") ISSV.wk=st.date; const go=()=>{ const b=$("issreport"); if(b) b.click(); };
     if(role==="team"){ const w=window.open("", "_blank"); loadSMP().then(()=>{ issueReport.win=w; go(); }); return; } go(); return; }
   const ps=t.closest("[data-pvsec]"); if(ps){ PV.hrops=false; setTimeout(pvRender,90); }
