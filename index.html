@@ -581,6 +581,7 @@ body.v2[data-step="sa-count"] #p-ops > :not(#ops-cnt){display:none!important}
 body.v2{padding-left:0!important}
 .histlist{margin:4px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.4}
 .histlist li > div{margin-top:2px}
+.olink{border-top:1px dashed var(--line,#d6d9e6);padding-top:8px;gap:6px}.olinks{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}.olinks li .btn{margin-left:6px;padding:2px 10px;min-height:0}
 .histlist .media{margin-top:4px}
 .histbox{display:flex;flex-direction:column;gap:4px}
 body.roview :is([data-clearnote],.x[data-rmk],.proofadd,.saverow,label.notebtn,.needc){display:none!important}
@@ -2273,6 +2274,7 @@ function obsReadHtml(o,i){ const k="x."+o.id, key=kk(k), a=st.act[k]||{}, f=(st.
     <div>${esc(o.text||"")||'<span class="muted">No details yet.</span>'}</div>
     ${(st.photos[k]||[]).length||((st.docs||{})[k]||[]).length?`<div class="media">${thumbs(k,st,false)}${docChips(k,st,false)}</div>`:""}
     ${(a.action||"").trim()?`<div><b>What the store manager must do:</b> ${esc(a.action)}</div>`:""}
+    ${olinkHtml(k)}
     <div class="tiny muted">Owner ${esc(normOwner(a.owner,k)||"Store manager")} · due ${esc(dueTxt(st.date))}</div>
     ${(role==="team"||OWNER()) && role!=="viewer" ? takenBox(k) : ""}
     <div class="saverow" data-sv="obs:${o.id}" hidden></div></div>`; }
@@ -2294,6 +2296,7 @@ function renderObs(){
         <label class="f">Deadline${dueBox("xd"+key, st.date)}</label>
       </div>
       <div class="flagwrap" id="fl${key}">${flagHtml(k)}</div>
+      ${olinkHtml(k)}
       <div class="saverow" data-sv="obs:${o.id}" hidden></div>
     </div>`; }).join("");
   hydrate();
@@ -2865,7 +2868,9 @@ function buildCarry(S){
   // Since 6 Dec 2026 (Avi): an action stays on the list every week until it is marked Done, even if the check scores well again.
   prev.forEach(c=>{ if(UNSCORED(c.k) || c.status==="done" || tasks.some(t=>t.k===c.k)) return;
     carry.push(Object.assign({}, c, {weeks:(c.weeks||1)+1, status:"", comment:"", own:false, taken:null})); });
-  return carry;
+  // Avi, 14 Dec 2026: observations linked as one issue come back as one row (the newest), not one row each.
+  let cn=k=>k; try{ const m=linkMapOf([S, st].concat(Object.values(HIST||{}))); try{ Object.assign(m, issueModel().links); }catch(e){} cn=k=>canonIn(m,k); }catch(e){}
+  const seen=new Set(); return carry.filter(c=>{ const K=cn(c.k); if(seen.has(K)) return false; seen.add(K); return true; });
 }
 // HR/Ops actions (Avi, 6 Dec 2026): every HR/Ops check answered No, and the actions agreed in 1.4, come back the following week
 // to mark Done, Partly done or Not done, and keep coming back until Done. Kept in "hrcarry", which only super admins and HR can read.
@@ -2883,7 +2888,10 @@ const mergeHrCarry = (fresh, old) => { const m={}; (old||[]).forEach(c=>m[c.k]=c
 // Keep ticks and comments already made on next week's copy of the tasks.
 // A status set at the check itself (own) wins; otherwise the status the team gave with "Action taken" is used.
 function mergeCarry(fresh, old){ const m={}; (old||[]).forEach(c=>m[c.k]=c);
-  return fresh.map(c=>{ const o=m[c.k]; return o ? Object.assign({}, c, {status: o.own ? (o.status||"") : (c.status || o.status || ""), comment:o.comment||"", own:!!o.own}) : c; }); }
+  const out=fresh.map(c=>{ const o=m[c.k]; return o ? Object.assign({}, c, {status: o.own ? (o.status||"") : (c.status || o.status || ""), comment:o.comment||"", own:!!o.own}) : c; });
+  // Avi, 14 Dec 2026: a row already marked before its observation was linked into another stays, so no comment is lost.
+  const fk=new Set(fresh.map(c=>linkCanon(c.k))); (old||[]).forEach(o=>{ if(!fresh.some(c=>c.k===o.k) && (o.status || String(o.comment||"").trim()) && fk.has(linkCanon(o.k))) out.push(o); });
+  return out; }
 async function startNext(){
   if(!OWNER()){ toast("Only a super admin can approve and finish a visit."); return; }
   if(slot!=="draft"){ toast("Switch to the earlier week to approve it. Next week is approved after that."); return; }
@@ -3416,22 +3424,59 @@ const critFirst = wk => (a,b) => critAt(b,wk)-critAt(a,wk);
 // Avi, 6 Dec 2026: one line per check, open from the week it was first raised until someone marks it Done
 // (a later good score or a Yes no longer closes it). The line shows the latest score and every week's comments and photos.
 const scoreLab = v => typeof v==="number" ? "Scored "+v : v==="na" ? "Scored N/A" : v==="no" ? "Answered No" : v==="yes" ? "Answered Yes" : "";
+// Avi, 14 Dec 2026: link an observation with another issue so they show as ONE line, week by week.
+// Nothing is moved or deleted: each week keeps its own observation, comments, photos, videos and documents;
+// the link only tells the issue list to put them on the same line. Links live in each week's "olinks"
+// ({observation key: {to: key it joins, at: time}}); the newest entry for a key wins, and to:"" means unlinked.
+function linkMapOf(L){ const best={}; L.forEach(S=>Object.entries((S&&S.olinks)||{}).forEach(([k,v])=>{ if(v && typeof v==="object" && (!best[k] || (v.at||0)>=(best[k].at||0))) best[k]=v; }));
+  const m={}; Object.entries(best).forEach(([k,v])=>{ if(v.to && v.to!==k) m[k]=v.to; }); return m; }
+const canonIn = (m,k) => { let c=k; const seen=new Set([k]); while(m[c] && !seen.has(m[c])){ c=m[c]; seen.add(c); } return c; };
+// Only Avi's and Yathu's sign-ins link and unlink; everyone sees the merged line.
+const linkOn = () => isAvi() && canEditNow();
+const isObsK = k => /^x\./.test(k||"");
+const lineLab = I => { const t=String(I.text||""); return `${I.code} ${t.length>70?t.slice(0,68)+"…":t} · ${I.who} · from ${wnOf(I.opened)}${I.closed?" · closed":""}`; };
+function olinkHtml(k){ let M; try{ M=issueModel(); }catch(e){ return ""; } const ck=canonIn(M.links||{}, k), I=M.all.filter(x=>x.k===ck).pop(), on=linkOn();
+  if(!I) return isObsK(k) && on ? `<div class="olink tiny muted">Type what you found first, then you can link it with another issue.</div>` : "";
+  const lst = I.links.length ? `<div class="tiny"><b>Linked as one issue:</b> <b class="num">${esc(I.code)}</b> ${esc(I.text)} (from ${esc(wnOf(I.opened))})</div><ul class="olinks">${I.links.map(l=>`<li class="tiny">${esc(wnOf(l.wk))}: ${esc(l.text)}${on?` <button type="button" class="btn sm ghost" data-ounlink="${esc(l.k)}">Unlink</button>`:""}</li>`).join("")}</ul><div class="tiny muted">Every week's comments, photos, videos and documents stay on the one line.</div>` : "";
+  if(!on) return lst ? `<div class="olink stack">${lst}</div>` : "";
+  if(!isObsK(k) && !isObsK(ck) && !I.links.length) return "";
+  const C=M.all.filter(x=>x!==I && sideOf(x)!=="hr" && x.k!=="cnt").sort((a,b)=>(isObsK(b.k)-isObsK(a.k)) || (!!a.closed-!!b.closed) || (a.opened<b.opened?1:a.opened>b.opened?-1:0));
+  const sel = C.length ? `<div class="rowbtns" style="align-items:flex-end"><label class="f" style="flex:1;min-width:220px">Link with another issue<select data-olsel="${esc(k)}"><option value="">Pick the same issue from another week…</option>${C.map(x=>`<option value="${esc(x.uid)}">${esc(lineLab(x))}</option>`).join("")}</select></label><button type="button" class="btn sm" data-olink="${esc(k)}">Link as one issue</button></div>` : "";
+  return `<div class="olink stack">${lst}${sel}</div>`; }
+function doLink(k, uid){ let M; try{ M=issueModel(); }catch(e){ return; } const A=M.all.filter(x=>x.k===canonIn(M.links||{},k)).pop(), B=M.all.find(x=>x.uid===uid);
+  if(!A || !B || A===B){ toast("Pick the issue to link it with."); return; }
+  // the observation joins a checklist check; two observations join the one raised first
+  const [from,to] = !isObsK(B.k) ? [A.k,B.k] : !isObsK(A.k) ? [B.k,A.k] : (A.opened<=B.opened ? [B.k,A.k] : [A.k,B.k]);
+  st.olinks = Object.assign({}, st.olinks||{}, {[from]:{to, at:Date.now(), by:(window.AUTH && AUTH.me && AUTH.me.name)||"Super admin"}});
+  logEvent(`Linked "${(from===A.k?A:B).text}" with "${(to===A.k?A:B).text}" as one issue`); afterLink("Linked as one issue. Every week's comments, photos, videos and documents are kept."); }
+function doUnlink(k){ st.olinks = Object.assign({}, st.olinks||{}, {[k]:{to:"", at:Date.now(), by:(window.AUTH && AUTH.me && AUTH.me.name)||"Super admin"}});
+  logEvent(`Unlinked an observation (${k}) from the issue it was linked with`); afterLink("Unlinked. It shows as its own issue again."); }
+function afterLink(msg){ save(); issueModel.c=null; renderIssues.M=null; try{ renderObs(); }catch(e){} try{ if(V2_ISS[V2.step]) renderIssues(); else renderIssues.M=issueModel(); pvRender(); }catch(e){} try{ renderTasks.done=false; renderTasks(); }catch(e){} toast(msg); }
+document.addEventListener("click", e=>{ const a=e.target.closest("[data-olink]"), u=e.target.closest("[data-ounlink]"); if((!a && !u) || !linkOn()) return;
+  if(u){ doUnlink(u.dataset.ounlink); return; }
+  const sel=[...document.querySelectorAll("[data-olsel]")].find(x=>x.dataset.olsel===a.dataset.olink && a.closest(".olink")===x.closest(".olink")); doLink(a.dataset.olink, sel ? sel.value : ""); });
+const linkCanon = k => { let m; try{ m=issueModel().links; }catch(e){ m=linkMapOf([st]); } return canonIn(m||{}, k); };
 function issueModel(){
   const key = weeks.map(w=>w.id+":"+(w.savedAt||0)+(w.approved||w.submitted?"a":"")).join()+"|"+openSlots().map(sl=>{ const S0 = sl===slot ? st : (HIST[sl]||lsGet(slotKey(sl))||{}); return sl+":"+(S0.date||"")+":"+(S0.updatedAt||0); }).join()+"|"+slot+"|"+role+"|"+(SMP?SMP.at:0);
   if(issueModel.c && issueModel.c.key===key) return issueModel.c.M;
-  const W=issueWeeks(), open={}, all=[];
+  const W=issueWeeks(), open={}, all=[], links=linkMapOf(W.map(x=>x.S).concat([st])), cn=k=>canonIn(links,k);
   W.forEach(x=>{ const S=x.S, P=S.photos||{}, D=S.docs||{}, raised=raisedIn(S), marks={};
-    liveCarry(S).forEach(c=>{ const pk=proofKey(c); marks[c.k]={status:c.status||"", comment:c.comment||"", photos:(P[pk]||[]).concat((c.taken&&c.taken.photos)||[]), docs:(D[pk]||[]).concat((c.taken&&c.taken.docs)||[])}; });
+    // two linked rows marked in the same week: keep every comment, photo, video and document; Done wins, then Partly done
+    const addMark=(k,m)=>{ const K=cn(k), o=marks[K]; if(!o){ marks[K]=m; return; } const rk={done:3,part:2,not:1}; if((rk[m.status]||0)>(rk[o.status]||0)) o.status=m.status;
+      o.comment=[o.comment,m.comment].map(c=>String(c||"").trim()).filter(Boolean).join(" · "); o.photos=o.photos.concat(m.photos); o.docs=o.docs.concat(m.docs); };
+    liveCarry(S).forEach(c=>{ const pk=proofKey(c); addMark(c.k, {status:c.status||"", comment:c.comment||"", photos:(P[pk]||[]).concat((c.taken&&c.taken.photos)||[]), docs:(D[pk]||[]).concat((c.taken&&c.taken.docs)||[])}); });
     (S.hrcarry||[]).forEach(c=>{ const pk=c.k+"!h"; marks[c.k]={status:c.status||"", comment:c.comment||"", photos:(P[pk]||[]).slice(), docs:(D[pk]||[]).slice()}; });
     Object.values(open).forEach(I=>{ const mk=marks[I.k];
       if(mk && (mk.status || mk.comment || mk.photos.length || mk.docs.length)){ I.trail.push({wk:x.id, st:mk.status||"", c:mk.comment, photos:mk.photos, docs:mk.docs}); if(mk.photos.length||mk.docs.length){ I.after=mk.photos; I.afterDocs=mk.docs; }
         if(mk.status==="done"){ I.closed=x.id; I.how="Marked Done"; delete open[I.k]; } else I.live=x.id; }
-      else if(!raised.some(r=>r.k===I.k)){ const lab=scoreLab((S.s||{})[I.k]); if(lab){ I.trail.push({wk:x.id, st:"fine", v:lab, c:(S.notes||{})[I.k]||"", photos:(P[I.k]||[]).slice(), docs:(D[I.k]||[]).slice()}); I.v=lab; } I.live=x.id; } });
+      else if(!raised.some(r=>cn(r.k)===I.k)){ const lab=scoreLab((S.s||{})[I.k]); if(lab){ I.trail.push({wk:x.id, st:"fine", v:lab, c:(S.notes||{})[I.k]||"", photos:(P[I.k]||[]).slice(), docs:(D[I.k]||[]).slice()}); I.v=lab; } I.live=x.id; } });
     raised.forEach(r=>{ const a=(S.act||{})[r.k]||{}, tk=r.k+"!t", taken=(a.tstatus||(a.tcomment||"").trim()||(P[tk]||[]).length||(D[tk]||[]).length) ? {st:a.tstatus||"", c:a.tcomment||"", photos:(P[tk]||[]).slice(), docs:(D[tk]||[]).slice()} : null;
-      const I=open[r.k]; if(I){ I.trail.push({wk:x.id, st:"again", v:r.v, c:r.note, action:r.action, photos:r.photos, docs:r.docs, taken}); I.live=x.id; I.v=r.v; if(r.photos.length) I.latest=r.photos; if(!r.flagOnly) I.flagOnly=false; return; }
-      const N=Object.assign({uid:r.k+"@"+x.id, opened:x.id, live:x.id, trail:[{wk:x.id, st:"raised", v:r.v, c:r.note, action:r.action, photos:r.photos, docs:r.docs, taken}], after:[], afterDocs:[]}, r); open[r.k]=N; all.push(N); });
+      const K=cn(r.k), lk = K!==r.k || (open[K] && open[K].lkAny) ? r.text : "", I=open[K];
+      if(I){ I.trail.push({wk:x.id, st:"again", v:r.v, c:r.note, lk, action:r.action, photos:r.photos, docs:r.docs, taken}); I.live=x.id; I.v=r.v; if(r.photos.length) I.latest=r.photos; if(!r.flagOnly) I.flagOnly=false; if(K!==r.k) I.links.push({k:r.k, wk:x.id, code:r.code, text:r.text}); return; }
+      const N=Object.assign({uid:r.k+"@"+x.id, opened:x.id, live:x.id, trail:[{wk:x.id, st:"raised", v:r.v, c:r.note, lk:K!==r.k?r.text:"", action:r.action, photos:r.photos, docs:r.docs, taken}], after:[], afterDocs:[]}, r, {k:K, links:K!==r.k?[{k:r.k, wk:x.id, code:r.code, text:r.text}]:[]});
+      if(Object.values(links).some(t=>cn(t)===K)) N.lkAny=true; open[K]=N; all.push(N); });
     // critical flags: an open flag marks the line critical; a resolved flag closes a line that only the flag raised
-    const FX=S.flags||{};
+    const FX={}; Object.entries(S.flags||{}).forEach(([k,f])=>{ const K=cn(k); if(!FX[K] || (flagOpen(f) && !flagOpen(FX[K]))) FX[K]=f; });
     Object.values(open).forEach(I=>{ const f=FX[I.k]; if(!f) return;
       if(flagOpen(f)){ I.crit={wk:x.id, why:f.why||"", by:f.by||"", at:f.at}; return; }
       if(I.crit && I.crit.wk===x.id) I.crit=null;
@@ -3439,11 +3484,11 @@ function issueModel(){
   });
   const last = W.length ? W[W.length-1].id : today();
   all.forEach(I=>{ I.weeksOpen = I.closed ? Math.max(1, weeksBetween(I.opened, I.closed)) : weeksBetween(I.opened, last)+1; });
-  const M={W, all, last}; issueModel.c={key, M}; return M;
+  const M={W, all, last, links}; issueModel.c={key, M}; return M;
 }
 // The merged line for one check as it stood before week S: open since, latest score, and the history so far.
 function issueAt(k, S=st){ let M; try{ M=issueModel(); }catch(e){ return null; }
-  const I=M.all.filter(I=>I.k===k && I.opened<S.date && (!I.closed || I.closed>=S.date)).pop(); if(!I) return null;
+  const ck=canonIn(M.links||{}, k), I=M.all.filter(I=>I.k===ck && I.opened<S.date && (!I.closed || I.closed>=S.date)).pop(); if(!I) return null;
   const tr=I.trail.filter(t=>t.wk<S.date), lv=tr.filter(t=>t.v).pop();
   return {first:I.opened, trail:tr, v:lv?lv.v:I.v, weeks:weeksBetween(I.opened, S.date), I}; }
 const wnOf = k => { const M=issueModel.c && issueModel.c.M, i=M ? M.W.findIndex(x=>x.id===k) : -1; return i>=0 ? `Week ${i+1} · ${wkOf(k)}` : wkOf(k); };
@@ -3451,7 +3496,7 @@ const histMedia = (P,D) => (P||[]).length||(D||[]).length ? `<div class="media">
 const HIST_LAB = {raised:"Raised", again:"Raised again", resolved:"Critical issue resolved by a super admin", done:"Marked Done", part:"Marked Partly done", not:"Marked Not done", "":"Comment added"};
 function histHtml(trail, wn){ if(!trail || !trail.length) return "";
   return `<ol class="histlist">${trail.map(t=>{ const lab = t.st==="fine" ? `${t.v}, still open until marked Done` : (t.st==="raised"||t.st==="again") ? (t.v||HIST_LAB[t.st]) : HIST_LAB[t.st]||t.st, tk=t.taken;
-    return `<li><b>${esc(wn?wn(t.wk):wkOf(t.wk))} · ${esc(lab)}</b>${t.c?`<div>${esc(t.c)}</div>`:""}${t.action?`<div><b>Action:</b> ${esc(t.action)}</div>`:""}${histMedia(t.photos,t.docs)}${tk?`<div class="tiny"><b>Action taken during the week${tk.st?": "+esc(TK_LABEL[tk.st]||tk.st):""}</b>${tk.c?` ${esc(tk.c)}`:""}</div>${histMedia(tk.photos,tk.docs)}`:""}</li>`; }).join("")}</ol>`; }
+    return `<li><b>${esc(wn?wn(t.wk):wkOf(t.wk))} · ${esc(lab)}</b>${t.lk?`<div><b>Observation:</b> ${esc(t.lk)}</div>`:""}${t.c?`<div>${esc(t.c)}</div>`:""}${t.action?`<div><b>Action:</b> ${esc(t.action)}</div>`:""}${histMedia(t.photos,t.docs)}${tk?`<div class="tiny"><b>Action taken during the week${tk.st?": "+esc(TK_LABEL[tk.st]||tk.st):""}</b>${tk.c?` ${esc(tk.c)}`:""}</div>${histMedia(tk.photos,tk.docs)}`:""}</li>`; }).join("")}</ol>`; }
 function editWinHtml(Wx){ const cur=Wx.slot===slot, S=cur?st:Wx.S, L=lockInfo(S);
   const pad=n=>String(n).padStart(2,"0"), d=new Date(Math.max(L.t1, Date.now())+864e5), dv=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T23:59`;
   return `<div class="card stack" id="editwin"><h3 style="margin:0">Edit window for the store manager and HR/Ops</h3>
@@ -3471,6 +3516,7 @@ function issRow(I, ctx){ const open=!!ISSV.open[I.uid]; const atW = ctx && ctx.w
     ${open?`<div class="issbody stack"><div class="ba"><div><b class="tiny">Before (${esc(fmtDate(I.opened))})</b><div class="media">${issThumbs(I.photos,"Before photo")||'<span class="tiny muted">No photo</span>'}${docChips("_",{docs:{_:I.docs||[]}},false)}</div>${I.note?`<div class="tiny">${esc(I.note)}</div>`:""}${I.action?`<div class="tiny"><b>Action:</b> ${esc(I.action)}</div>`:""}</div>
       <div><b class="tiny">After${I.closed?` (${esc(fmtDate(I.closed))})`:""}</b><div class="media">${issThumbs(I.after,"After photo")||'<span class="tiny muted">No photo yet</span>'}${docChips("_",{docs:{_:I.afterDocs||[]}},false)}</div></div></div>
       <div class="histbox"><div class="tiny"><b>Open since ${esc(wkOf(I.opened))}</b>${I.v?` · latest: <b>${esc(I.v)}</b>`:""} · history, oldest first</div>${histHtml(I.trail.filter(t=>!atW || t.wk<=atW), wnOf)}${I.closed && (!atW || I.closed<=atW)?`<div class="tiny"><b>Closed ${esc(wkOf(I.closed))}</b> (${esc(I.how)}), open ${I.weeksOpen} week${I.weeksOpen===1?"":"s"}</div>`:""}</div>
+      ${olinkHtml(I.k)}
       ${ctx && ctx.editable && !I.closed ? issActions(I) : ""}</div>`:""}</div>`; }
 // Close / keep open on the week being entered: the same status buttons as on Actions & tasks (or the HR/Ops card).
 function issActions(I){ const ci=(st.carry||[]).findIndex(c=>c.k===I.k), hi=(st.hrcarry||[]).findIndex(c=>c.k===I.k);
@@ -3546,7 +3592,7 @@ function issueReport(){ const M=renderIssues.M || issueModel(); const Wx=M.W.fin
   const im = L => (L||[]).map(p=>{ const u=photoSrcOf(p); return u?`<img src="${esc(abs(u))}" alt="">`:""; }).join("");
   const dc = L => (L||[]).length ? `<div><small>Documents: ${(L||[]).map(d=>esc(d.name||"document")).join(", ")}</small></div>` : "";
   const hist = I => `<ol>${I.trail.filter(t=>t.wk<=Wx.id).map(t=>{ const lab = t.st==="fine" ? `${t.v}, still open until marked Done` : (t.st==="raised"||t.st==="again") ? (t.v||HIST_LAB[t.st]) : (HIST_LAB[t.st]||t.st), tk=t.taken;
-      return `<li><b>${esc(wn(t.wk))}: ${esc(lab)}</b>${t.c?`<div>${esc(t.c)}</div>`:""}${t.action?`<div><b>Action:</b> ${esc(t.action)}</div>`:""}${(t.photos||[]).length?`<div class="ph">${im(t.photos)}</div>`:""}${dc(t.docs)}${tk?`<div><small>Action taken during the week${tk.st?": "+esc(TK_LABEL[tk.st]||tk.st):""}${tk.c?" · "+esc(tk.c):""}</small></div>${(tk.photos||[]).length?`<div class="ph">${im(tk.photos)}</div>`:""}`:""}</li>`; }).join("")}</ol>`;
+      return `<li><b>${esc(wn(t.wk))}: ${esc(lab)}</b>${t.lk?`<div><b>Observation:</b> ${esc(t.lk)}</div>`:""}${t.c?`<div>${esc(t.c)}</div>`:""}${t.action?`<div><b>Action:</b> ${esc(t.action)}</div>`:""}${(t.photos||[]).length?`<div class="ph">${im(t.photos)}</div>`:""}${dc(t.docs)}${tk?`<div><small>Action taken during the week${tk.st?": "+esc(TK_LABEL[tk.st]||tk.st):""}${tk.c?" · "+esc(tk.c):""}</small></div>${(tk.photos||[]).length?`<div class="ph">${im(tk.photos)}</div>`:""}`:""}</li>`; }).join("")}</ol>`;
   const card = I => { const cl=I.closed && I.closed<=Wx.id, cr=critAt(I,Wx.id); return `<div class="i${cr?" c":""}"><div>${cr?`<span class="cp">⚑ CRITICAL</span> `:""}<b>${esc(I.code)}</b> ${esc(I.text)}</div>${cr&&I.crit.why?`<div class="r">${esc(I.crit.why)}</div>`:""}<div><small>${esc(I.sec||"")} · ${esc(I.who)} · latest: ${esc(I.v||"")} · open since ${esc(wkOf(I.opened))}${cl?` · closed ${esc(wkOf(I.closed))} after ${I.weeksOpen} week${I.weeksOpen===1?"":"s"}`:` · open ${weeksBetween(I.opened,Wx.id)+1} week${weeksBetween(I.opened,Wx.id)?"s":""}`}</small></div>${hist(I)}</div>`; };
   const sec=(t,L,note)=>`<h2>${t} (${L.length})</h2>${note?`<p><small>${note}</small></p>`:""}${L.map(card).join("")||"<p><small>None.</small></p>"}`;
   const nw=M.all.filter(I=>I.opened===Wx.id), still=M.all.filter(I=>I.opened<Wx.id && atOpen(I)).sort((a,b)=>a.opened<b.opened?-1:1), closed=M.all.filter(I=>I.closed===Wx.id);
