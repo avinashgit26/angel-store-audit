@@ -559,7 +559,7 @@ body.v2[data-step="sm-last"] #p-tasks > :not([data-carrycard]){display:none!impo
 body.v2[data-step="sm-audit"] #obsbox,body.v2[data-step="sm-audit"] .sec.own-hr,body.v2[data-step="sm-audit"] .check.privrow{display:none!important}
 body.v2[data-step="sm-audit"] #sections:has(> .sec.open) > .sec:not(.open){display:none}
 body.v2[data-step="sm-obs"] #p-audit > :not(#obsbox),body.v2[data-step="sa-obs"] #p-audit > :not(#obsbox){display:none!important}
-/* Avi, 7 Dec 2026: the stock count is Avi's own; other super admins see it in the report. */
+/* Avi, 7 Dec 2026: the stock count is Avi's own (and Yathu's since 14 Dec 2026); others see it in the report. */
 body:not(.isavi) #ops-cnt,body:not(.isavi) [data-jump="ops-cnt"]{display:none!important}
 body.v2[data-step="hr-last"] #p-ops > :not(#hrcarrycard):not(#hrempty){display:none!important}
 body.v2[data-step="hr-checks"] #p-audit > :is(#obsbox,#visitcard,#auditweek){display:none!important}
@@ -1958,7 +1958,9 @@ const cleanOn = (S=st) => !S || !S.date || weekStart(S.date) >= CLEAN_FROM;
 const OPS_FROM = {"o.18":"2026-11-30","o.19":"2026-11-30","6.8":"2026-12-07","6.9":"2026-12-07"};
 const gone = (k,S=st) => (RETIRED[k]!==undefined && cleanOn(S)) || (OPS_FROM[k]!==undefined && !!(S||{}).date && weekStart(S.date) < OPS_FROM[k]);
 // Avi's own sign-in only (compared as a short hash so the address isn't written in this public page). Display only.
-const isAvi = () => { try{ const t=String((window.AUTH && AUTH.me && AUTH.me.email)||"").trim().toLowerCase(); let h=5381; for(let i=0;i<t.length;i++) h=((h<<5)+h+t.charCodeAt(i))|0; return (h>>>0).toString(36)+t.length.toString(36)==="1ov9of1q"; }catch(e){ return false; } };
+// Avi, 14 Dec 2026: Yathu's sign-in gets everything Avi's has (My observations, stock count editing, removed-item review).
+const AVI_LOGINS = new Set(["1ov9of1q","4qabcsj"]);
+const isAvi = () => { try{ const t=String((window.AUTH && AUTH.me && AUTH.me.email)||"").trim().toLowerCase(); let h=5381; for(let i=0;i<t.length;i++) h=((h<<5)+h+t.charCodeAt(i))|0; return AVI_LOGINS.has((h>>>0).toString(36)+t.length.toString(36)); }catch(e){ return false; } };
 const retired = (k,S=st) => gone(k,S) && !(isAvi() && hasInput(k,S));
 const keptNote = (k,S=st) => gone(k,S) && !retired(k,S) ? `<div class="keptnote">Only you can see this. Removed item${RETIRED[k]?` (now covered by ${esc(RETIRED[k])})`:""}, shown because it still has input this week. It no longer counts in the score, tasks or reports. Nothing stored was changed.</div>` : "";
 const scoredW = (S=st) => SECTIONS.reduce((a,s,i)=>a+(SCORED_SEC(i,S)?s.w:0),0);
