@@ -168,6 +168,8 @@ textarea{resize:vertical;min-height:38px}
 .lightbox.on{display:flex}
 .lightbox img{max-width:100%;max-height:90vh;border-radius:8px}
 .lightbox video{max-width:100%;max-height:85vh;border-radius:8px;background:#000}
+.vcbox{background:#fff;color:#111;border-radius:12px;padding:18px;max-width:420px;width:100%;font-size:14px}
+.vcprog{height:8px;background:#e6e9f0;border-radius:4px;overflow:hidden}.vcprog span{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
 .vidmsg{color:#fff;text-align:center;font-size:14px;max-width:420px}.vidmsg a{color:#9cc3ff}
 
 /* findings */
@@ -1238,6 +1240,7 @@ body:not([data-role]) .panel{visibility:hidden}
   </div>
 </div>
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo"><button type="button" class="lbnav lbprev" id="lbprev" aria-label="Previous photo">‹</button><img id="lightimg" alt="Enlarged photo"><button type="button" class="lbnav lbnext" id="lbnext" aria-label="Next photo">›</button><span class="lbcount" id="lbcount"></span><button type="button" class="lbclose" id="lbclose" aria-label="Close">✕</button></div>
+<div class="lightbox" id="vconv" role="dialog" aria-modal="true" aria-label="Convert video"><div class="vcbox stack"><b>Convert video</b><div id="vcmsg"></div><div class="vcprog" hidden><span id="vcbar"></span></div><div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn ghost" id="vcno">Cancel</button><button type="button" class="btn" id="vcgo">Convert</button></div></div></div>
 <div class="lightbox" id="vidbox" role="dialog" aria-modal="true" aria-label="Video"><div class="stack" style="align-items:center;gap:10px"><video id="lightvid" controls playsinline preload="metadata"></video><div class="vidmsg" id="vidmsg"></div></div><button type="button" class="lbclose" id="vbclose" aria-label="Close">✕</button></div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -1261,7 +1264,7 @@ body:not([data-role]) .panel{visibility:hidden}
 
 <script src="config.js?v=4ae33b4376"></script>
 <script src="vendor/supabase.js?v=34035ac76d"></script>
-<script src="js/backend.js?v=vid14dec01"></script>
+<script src="js/backend.js?v=vid14dec02"></script>
 <script>
 const SECTIONS = [
  {n:"Sales & revenue performance",w:10,c:["Weekly sales target achieved, compared with actual sales","Sales compared with previous week and same week last year","Weekly sales by all retail categories reviewed and action taken","Commission income reported separately from shop sales","Average transaction value and transaction count reviewed","Top-selling and underperforming products identified","Peak-hour and overnight sales performance reviewed","Actions agreed to improve next week's sales"],ord:[0,1,2,7,3,4,5,6]},
@@ -1807,7 +1810,61 @@ const DOC_ACCEPT = ".pdf,.doc,.docx,application/pdf,application/msword,applicati
 function docLabel(k, txt){ const key=kk(k); return `<label class="notebtn" for="df${key}">${txt||"+ Add document"}</label><input type="file" id="df${key}" accept="${DOC_ACCEPT}" multiple data-dk="${k}" class="vh">`; }
 function docChips(k, S=st, removable=true){ return ((S.docs||{})[k]||[]).map((d,i)=>`<span class="docchip">${d.v?`<button type="button" class="doclink vid" data-doc="${esc(d.p)}" data-vid="1" title="Play video ${esc(d.n)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="14" height="14" rx="2"/><path d="M16 10l6-4v12l-6-4z"/></svg><span>Video: ${esc(d.n)}</span></button>`:`<button type="button" class="doclink" data-doc="${esc(d.p)}" title="Open ${esc(d.n)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg><span>${esc(d.n)}</span></button>`}${removable?`<button type="button" class="docrm" data-rdk="${k}" data-rdi="${i}" aria-label="Remove ${esc(d.n)}">&times;</button>`:""}</span>`).join(""); }
 const VID_ACCEPT = "video/*,.mp4,.mov,.m4v,.webm,.3gp";
-const VID_RE = /\.(mp4|mov|m4v|webm|3gp)$/i, VID_MB = 50;
+const VID_RE = /\.(mp4|mov|m4v|webm|3gp)$/i, VID_MB = 50, VID_IN_MB = 300;
+// Finds the video codec from the file's header boxes: "hevc" (iPhone High Efficiency), "avc" (standard H.264) or "".
+async function sniffVideoCodec(f){
+  const scan = async (a,b) => { const u=new Uint8Array(await f.slice(a,b).arrayBuffer()); let h=false, v=false;
+    for(let i=0;i+4<=u.length;i++){ const c=u[i]; if(c!==0x68 && c!==0x61) continue; const t=String.fromCharCode(u[i],u[i+1],u[i+2],u[i+3]); if(t==="hvc1"||t==="hev1") h=true; else if(t==="avc1") v=true; }
+    return h?"hevc":v?"avc":""; };
+  const W=4*1024*1024; return (await scan(0, Math.min(f.size,W))) || (f.size>W ? await scan(Math.max(W,f.size-W), f.size) : "");
+}
+var VID_OUT_OK = c => c==="avc"; // only standard H.264 plays everywhere
+function recMime(){ if(!window.MediaRecorder || !MediaRecorder.isTypeSupported) return "";
+  return ["video/mp4;codecs=avc1.42E01F,mp4a.40.2","video/mp4;codecs=avc1,mp4a.40.2","video/mp4;codecs=avc1","video/mp4"].find(t=>{ try{ return MediaRecorder.isTypeSupported(t); }catch(e){ return false; } })||""; }
+// Re-records the video in standard MP4 (H.264, up to 1280 px, sound kept). Runs on the phone, as long as the video lasts.
+// The person taps Convert first, because phones only play sound and video after a tap.
+function convertVideo(file, hevc){
+  return new Promise(resolve=>{
+    const box=$("vconv"), msg=$("vcmsg"), bar=$("vcbar"), go=$("vcgo"), no=$("vcno"), mime=recMime();
+    const big = file.size>VID_MB*1024*1024;
+    let busy=false, cancelled=false, url=null, ac=null, rec=null, v=null;
+    const done = r => { box.classList.remove("on"); go.onclick=no.onclick=null; try{ v&&v.pause(); }catch(e){} try{ ac&&ac.close(); }catch(e){} if(url) URL.revokeObjectURL(url); resolve(r); };
+    if(!mime){ toast(hevc ? "This iPhone video is in High Efficiency format and this browser can't convert it. On the iPhone go to Settings > Camera > Formats and pick Most Compatible, then record again." : `Each video must be ${VID_MB} MB or smaller. Keep clips short (about 30 seconds).`); resolve(null); return; }
+    msg.textContent = (hevc ? "This iPhone video is in High Efficiency format, which some computers can't play. " : "This video is larger than 50 MB. ")+"Tap Convert to change it to a standard video everyone can play. It takes about as long as the video lasts. Keep this screen open.";
+    bar.style.width="0%"; bar.parentNode.hidden=true; go.hidden=false; go.disabled=false; box.classList.add("on");
+    no.onclick=()=>{ cancelled=true; try{ rec&&rec.state!=="inactive"&&rec.stop(); }catch(e){} done(null); };
+    go.onclick=async()=>{ if(busy) return; busy=true; go.hidden=true; bar.parentNode.hidden=false; msg.textContent="Converting video… keep this screen open.";
+      try{
+        ac = new (window.AudioContext||window.webkitAudioContext)(); try{ await ac.resume(); }catch(e){}
+        v=document.createElement("video"); v.playsInline=true; v.setAttribute("playsinline",""); v.preload="auto"; url=URL.createObjectURL(file); v.src=url;
+        await new Promise((ok,bad)=>{ v.onloadedmetadata=ok; v.onerror=()=>bad(new Error("decode")); setTimeout(()=>bad(new Error("timeout")),20000); });
+        // the size is only reliable once a frame has loaded (phone videos are often portrait)
+        if(!v.videoWidth || v.readyState<2) await new Promise(ok=>{ v.onloadeddata=ok; v.load(); setTimeout(ok,8000); });
+        if(!v.videoWidth){ await v.play(); await new Promise(ok=>{ const t=()=>v.videoWidth?ok():setTimeout(t,50); t(); setTimeout(ok,5000); }); v.pause(); v.currentTime=0; await new Promise(ok=>{ v.onseeked=ok; setTimeout(ok,2000); }); }
+        if(!v.videoWidth) throw new Error("no picture"); // this browser can't show the video's picture
+        const sc=Math.min(1, 1280/Math.max(v.videoWidth||1280, v.videoHeight||720)), cw=Math.round((v.videoWidth||1280)*sc/2)*2, ch=Math.round((v.videoHeight||720)*sc/2)*2;
+        const cv=document.createElement("canvas"); cv.width=cw; cv.height=ch; const g=cv.getContext("2d");
+        const stream=cv.captureStream(30);
+        try{ const src=ac.createMediaElementSource(v), dst=ac.createMediaStreamDestination(); src.connect(dst); dst.stream.getAudioTracks().forEach(t=>stream.addTrack(t)); }catch(e){}
+        const chunks=[]; rec=new MediaRecorder(stream,{mimeType:mime, videoBitsPerSecond:2500000, audioBitsPerSecond:128000});
+        rec.ondataavailable=e=>{ if(e.data && e.data.size) chunks.push(e.data); };
+        const stopped=new Promise(r=>{ rec.onstop=r; });
+        const draw=()=>{ if(cancelled) return; try{ g.drawImage(v,0,0,cw,ch); }catch(e){} const d=v.duration; if(d && isFinite(d)) bar.style.width=Math.min(100, v.currentTime/d*100).toFixed(0)+"%";
+          if(!v.ended) (v.requestVideoFrameCallback ? v.requestVideoFrameCallback(draw) : requestAnimationFrame(draw)); };
+        g.fillStyle="#000"; g.fillRect(0,0,cw,ch);
+        rec.start(1000); await v.play(); draw();
+        await new Promise(r=>{ v.onended=r; });
+        await new Promise(r=>setTimeout(r,300)); if(rec.state!=="inactive") rec.stop(); await stopped;
+        if(cancelled) return;
+        const out=new File(chunks, (file.name||"video").replace(/\.[^.]+$/,"")+".mp4", {type:"video/mp4"});
+        if(!out.size){ throw new Error("empty"); }
+        let oc=""; try{ oc=await sniffVideoCodec(out); }catch(e){} if(!VID_OUT_OK(oc)) throw new Error("codec "+oc);
+        if(out.size>VID_MB*1024*1024){ toast(`The converted video is still over ${VID_MB} MB. Please record a shorter clip.`); done(null); return; }
+        done(out);
+      }catch(e){ if(cancelled) return; toast(hevc ? "This video couldn't be converted here. On the iPhone go to Settings > Camera > Formats and pick Most Compatible, then record again." : "This video couldn't be converted. Please record a shorter clip."); done(null); }
+    };
+  });
+}
 function vidLabel(k){ const key=kk(k); return `<label class="notebtn" for="vf${key}">+ Add video</label><input type="file" id="vf${key}" accept="${VID_ACCEPT}" data-vk="${k}" class="vh">`; }
 function mediaHtml(k){ return thumbs(k)+docChips(k)+photoLabel(k)+docLabel(k)+vidLabel(k); }
 let docsP = null;
@@ -1829,15 +1886,20 @@ async function handleDocs(k, files){
 async function handleVideos(k, files){
   const list=[...files].slice(0,3); if(!list.length) return;
   if(list.some(f=>!VID_RE.test(f.name||"") && !/^video\//.test(f.type||""))){ toast("Only video files (.mp4, .mov, .webm) can be added here."); return; }
-  if(list.some(f=>f.size>VID_MB*1024*1024)){ toast(`Each video must be ${VID_MB} MB or smaller. Keep clips short (about 30 seconds) or record at a lower quality.`); return; }
+  if(list.some(f=>f.size>VID_IN_MB*1024*1024)){ toast(`Each video must be ${VID_IN_MB} MB or smaller. Keep clips short (about 30 seconds).`); return; }
   const api = await (docsP ||= cu("docs")); if(!api){ toast("Videos can be added on the live site only."); return; }
-  toast("Adding video… this can take a minute on a slow connection."); let ok=0, queued=0;
-  for(const f0 of list){ const f = VID_RE.test(f0.name||"") ? f0 : new File([f0], (f0.name||"video")+"."+((f0.type||"").split("/")[1]==="quicktime"?"mov":"mp4"), {type:f0.type});
+  let ok=0, queued=0, skipped=0;
+  for(const f0 of list){ let f = VID_RE.test(f0.name||"") ? f0 : new File([f0], (f0.name||"video")+"."+((f0.type||"").split("/")[1]==="quicktime"?"mov":"mp4"), {type:f0.type});
+    // iPhone "High Efficiency" (HEVC) videos don't play on every PC or browser: convert them to standard MP4 (H.264) first.
+    let codec=""; try{ codec = await sniffVideoCodec(f); }catch(e){}
+    if(codec==="hevc" || f.size>VID_MB*1024*1024){ const c = await convertVideo(f, codec==="hevc"); if(!c){ skipped++; continue; } f=c; }
+    toast("Adding video… this can take a minute on a slow connection.");
     const path=await uploadDocTries(api, f, k);
     if(path){ ((st.docs ||= {})[k] ||= []).push({p:path, n:f.name, sz:f.size, v:1}); ok++; }
     else if(await queueDoc(k, f, 1)) queued++; }
   if(ok && k.endsWith("!t")) stampTaken(k.slice(0,-2));
   save(); renderMedia(k); renderTasks.done=false; renderTasks(); refreshFirst();
+  if(skipped && !ok && !queued) return;
   toast(ok===list.length ? (ok>1?"Videos added.":"Video added.") : queued ? `${queued} video${queued>1?"s":""} couldn't be uploaded yet. ${queued>1?"They are":"It is"} kept on this device and will upload automatically when the connection is back.` : "A video couldn't be added. If this keeps happening, a super admin needs to run the video update in Supabase.");
 }
 async function openVideo(path){

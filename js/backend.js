@@ -272,8 +272,10 @@
     async upload(file, priv){
       const ext = ((file.name || "").match(/\.(pdf|docx?|mp4|m4v|mov|webm|3gp)$/i) || [, ""])[1].toLowerCase();
       if(!DOC_TYPES[ext]) throw new Error("type");
-      const path = `${priv ? "priv" : "sm"}/${new Date().toISOString().slice(0, 10)}/${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}.${ext}`;
-      const r = await sb.storage.from("documents").upload(path, file, { contentType: DOC_TYPES[ext], upsert: false });
+      // iPhone .mov files are stored as .mp4 (same H.264 inside), so Chrome, Edge and Firefox play them too.
+      const sext = ext === "mov" || ext === "m4v" ? "mp4" : ext;
+      const path = `${priv ? "priv" : "sm"}/${new Date().toISOString().slice(0, 10)}/${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}.${sext}`;
+      const r = await sb.storage.from("documents").upload(path, file, { contentType: DOC_TYPES[sext], upsert: false });
       if(r.error) throw fail(r.error);
       return path;
     },
