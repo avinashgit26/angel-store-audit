@@ -266,10 +266,11 @@
     }
   };
   // Documents (PDF / Word) live in the private "documents" bucket and open through short-lived links.
-  const DOC_TYPES = { pdf: "application/pdf", doc: "application/msword", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" };
+  const DOC_TYPES = { pdf: "application/pdf", doc: "application/msword", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    mp4: "video/mp4", m4v: "video/mp4", mov: "video/quicktime", webm: "video/webm", "3gp": "video/3gpp" };
   const docs = {
     async upload(file, priv){
-      const ext = ((file.name || "").match(/\.(pdf|docx?)$/i) || [, ""])[1].toLowerCase();
+      const ext = ((file.name || "").match(/\.(pdf|docx?|mp4|m4v|mov|webm|3gp)$/i) || [, ""])[1].toLowerCase();
       if(!DOC_TYPES[ext]) throw new Error("type");
       const path = `${priv ? "priv" : "sm"}/${new Date().toISOString().slice(0, 10)}/${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}.${ext}`;
       const r = await sb.storage.from("documents").upload(path, file, { contentType: DOC_TYPES[ext], upsert: false });
